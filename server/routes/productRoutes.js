@@ -1,0 +1,12 @@
+const router = require("express").Router();
+const ctrl = require("../controllers/productController");
+const { protect, ownerOnly } = require("../middleware/auth");
+router.use(protect);
+router.get("/", ctrl.getAllProducts);
+router.get("/low-stock", ctrl.getLowStock);
+router.get("/:id", ctrl.getProductById);
+router.post("/", ownerOnly, ctrl.createProduct);
+router.put("/:id", ownerOnly, ctrl.updateProduct);
+router.post("/:id/add-stock", ctrl.addStock);
+router.delete("/:id", ownerOnly, ctrl.deleteProduct);
+module.exports = router;
