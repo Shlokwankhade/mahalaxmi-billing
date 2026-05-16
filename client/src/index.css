@@ -180,3 +180,49 @@
 @keyframes logoGlow  { 0%,100%{filter:drop-shadow(0 0 8px rgba(232,93,36,0.3))}50%{filter:drop-shadow(0 0 20px rgba(232,93,36,0.5))} }
 @keyframes scanLine  { 0%{transform:translateY(-100%)}100%{transform:translateY(400%)} }
 @keyframes gradAnim  { 0%,100%{filter:hue-rotate(0deg)}50%{filter:hue-rotate(10deg)} }
+/* ============ MOBILE RESPONSIVE ============ */
+@media (max-width: 768px) {
+  /* Layout sidebar becomes drawer */
+  .mobile-sidebar-open { transform: translateX(0) !important; }
+
+  /* Stat grids */
+  .stat-grid-4 { grid-template-columns: repeat(2, 1fr) !important; }
+  .stat-grid-3 { grid-template-columns: repeat(2, 1fr) !important; }
+  .stat-grid-2 { grid-template-columns: 1fr !important; }
+
+  /* Tables - horizontal scroll */
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+  /* Cards padding */
+  .card { padding: 12px !important; }
+
+  /* Page padding */
+  .page-pad { padding: 16px !important; }
+
+  /* Two column grids become one */
+  .two-col { grid-template-columns: 1fr !important; }
+
+  /* Minimum touch target */
+  button, a { min-height: 40px; }
+
+  /* Font size minimums */
+  .mobile-text-sm { font-size: 13px !important; }
+
+  /* Hide labels on small screens */
+  .hide-mobile { display: none !important; }
+
+  /* Full width modals */
+  .modal-inner { width: calc(100vw - 32px) !important; max-width: 100% !important; max-height: 90vh !important; overflow-y: auto !important; }
+}
+
+@media (max-width: 480px) {
+  .stat-grid-4 { grid-template-columns: 1fr 1fr !important; }
+  .hero-title { font-size: 32px !important; }
+  .hero-sub { font-size: 13px !important; }
+  .landing-features { grid-template-columns: 1fr !important; }
+  .landing-panels { grid-template-columns: 1fr !important; }
+  .landing-steps { grid-template-columns: 1fr 1fr !important; }
+  .landing-testi { grid-template-columns: 1fr !important; }
+  .landing-btns { flex-direction: column !important; align-items: stretch !important; }
+  .landing-btns button { width: 100% !important; justify-content: center; }
+}
