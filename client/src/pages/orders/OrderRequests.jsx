@@ -36,10 +36,10 @@ export default function OrderRequests() {
   };
 
   return (
-    <div style={{padding:24,maxWidth:1100,fontFamily:"Inter,system-ui,sans-serif"}}>
+    <div style={{padding:24,maxWidth:1100,fontFamily:"Inter,system-ui,sans-serif",background:"#0a0a12",minHeight:"100%",color:"white"}}>
       <div style={{marginBottom:20}}>
-        <h1 style={{fontSize:20,fontWeight:800,color:"#111827",margin:0}}>Order Requests</h1>
-        <p style={{fontSize:12,color:"#9ca3af",margin:"4px 0 0"}}>Orders placed by shops through the customer portal</p>
+        <h1 style={{fontSize:20,fontWeight:800,color:"white",margin:0}}>Order Requests</h1>
+        <p style={{fontSize:12,color:"rgba(255,255,255,0.35)",margin:"4px 0 0"}}>Orders placed by shops through the customer portal</p>
       </div>
 
       <div style={{display:"flex",gap:4,marginBottom:16,background:"#f3f4f6",borderRadius:10,padding:4,width:"fit-content"}}>
@@ -50,19 +50,19 @@ export default function OrderRequests() {
         ))}
       </div>
 
-      {loading ? <div style={{textAlign:"center",padding:48,color:"#9ca3af"}}>Loading...</div>
-      : orders.length===0 ? <div style={{textAlign:"center",padding:48,color:"#9ca3af",background:"white",borderRadius:12,border:"0.5px solid #f0f0f0"}}>No {filter} orders</div>
+      {loading ? <div style={{textAlign:"center",padding:48,color:"rgba(255,255,255,0.35)"}}>Loading...</div>
+      : orders.length===0 ? <div style={{textAlign:"center",padding:48,color:"rgba(255,255,255,0.35)",background:"#111120",borderRadius:12,border:"0.5px solid #f0f0f0"}}>No {filter} orders</div>
       : (
         <div style={{display:"flex",flexDirection:"column",gap:10}}>
           {orders.map(order=>(
-            <div key={order.id} style={{background:"white",border:"0.5px solid #f0f0f0",borderRadius:12,padding:16}}>
+            <div key={order.id} style={{background:"#111120",border:"0.5px solid rgba(255,255,255,0.07)",borderRadius:14,padding:16}}>
               <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",marginBottom:10}}>
                 <div>
                   <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:4}}>
-                    <p style={{fontSize:14,fontWeight:800,color:"#111827",margin:0}}>{order.customer_name}</p>
+                    <p style={{fontSize:14,fontWeight:800,color:"white",margin:0}}>{order.customer_name}</p>
                     {statusBadge(order.status)}
                   </div>
-                  <p style={{fontSize:11,color:"#9ca3af",margin:0}}>{new Date(order.created_at).toLocaleString("en-IN")} · {Array.isArray(order.items)?order.items.length:0} items</p>
+                  <p style={{fontSize:11,color:"rgba(255,255,255,0.35)",margin:0}}>{new Date(order.created_at).toLocaleString("en-IN")} · {Array.isArray(order.items)?order.items.length:0} items</p>
                   {order.notes && <p style={{fontSize:11,color:"#6b7280",margin:"4px 0 0"}}>Note: {order.notes}</p>}
                 </div>
                 <div style={{textAlign:"right"}}>

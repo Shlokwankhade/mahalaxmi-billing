@@ -60,10 +60,10 @@ export default function PriceManager() {
   );
 
   return (
-    <div style={{padding:24,maxWidth:1100,fontFamily:"Inter,system-ui,sans-serif"}}>
+    <div style={{padding:24,maxWidth:1100,fontFamily:"Inter,system-ui,sans-serif",background:"#0a0a12",minHeight:"100%",color:"white"}}>
       <div style={{marginBottom:20}}>
-        <h1 style={{fontSize:20,fontWeight:800,color:"#111827",margin:0}}>Price Manager</h1>
-        <p style={{fontSize:12,color:"#9ca3af",margin:"4px 0 0"}}>Set global prices or custom prices per shop</p>
+        <h1 style={{fontSize:20,fontWeight:800,color:"white",margin:0}}>Price Manager</h1>
+        <p style={{fontSize:12,color:"rgba(255,255,255,0.35)",margin:"4px 0 0"}}>Set global prices or custom prices per shop</p>
       </div>
 
       {/* Tabs */}
@@ -77,8 +77,8 @@ export default function PriceManager() {
 
       {/* Customer selector for custom tab */}
       {tab==="custom" && (
-        <div style={{background:"white",border:"0.5px solid #f0f0f0",borderRadius:12,padding:16,marginBottom:16}}>
-          <p style={{fontSize:13,fontWeight:700,color:"#111827",marginBottom:10}}>Select Shop</p>
+        <div style={{background:"#111120",border:"0.5px solid rgba(255,255,255,0.07)",borderRadius:14,padding:16,marginBottom:16}}>
+          <p style={{fontSize:13,fontWeight:700,color:"white",marginBottom:10}}>Select Shop</p>
           <div style={{display:"flex",flexWrap:"wrap",gap:8}}>
             {customers.map(c => (
               <button key={c.id} onClick={()=>setSelectedCustomer(c)} style={{padding:"7px 14px",borderRadius:8,border:"0.5px solid",fontSize:11,fontWeight:600,cursor:"pointer",transition:"all 0.15s",background:selectedCustomer?.id===c.id?"#e85d24":"white",color:selectedCustomer?.id===c.id?"white":"#374151",borderColor:selectedCustomer?.id===c.id?"#e85d24":"#e5e7eb"}}>
@@ -95,29 +95,29 @@ export default function PriceManager() {
       )}
 
       {/* Search */}
-      <div style={{background:"white",border:"0.5px solid #f0f0f0",borderRadius:12,padding:12,marginBottom:12,display:"flex",gap:10,alignItems:"center"}}>
-        <Search style={{width:16,height:16,color:"#9ca3af",flexShrink:0}} />
-        <input style={{flex:1,border:"none",outline:"none",fontSize:13,color:"#111827"}} placeholder="Search products by name or SKU..." value={search} onChange={e=>setSearch(e.target.value)} />
+      <div style={{background:"#111120",border:"0.5px solid rgba(255,255,255,0.07)",borderRadius:14,padding:12,marginBottom:12,display:"flex",gap:10,alignItems:"center"}}>
+        <Search style={{width:16,height:16,color:"rgba(255,255,255,0.35)",flexShrink:0}} />
+        <input style={{flex:1,border:"none",outline:"none",fontSize:13,color:"white"}} placeholder="Search products by name or SKU..." value={search} onChange={e=>setSearch(e.target.value)} />
       </div>
 
       {/* Table */}
-      <div style={{background:"white",border:"0.5px solid #f0f0f0",borderRadius:12,overflow:"hidden"}}>
+      <div style={{background:"#111120",border:"0.5px solid rgba(255,255,255,0.07)",borderRadius:14,overflow:"hidden"}}>
         <table style={{width:"100%",borderCollapse:"collapse",fontSize:12}}>
           <thead>
-            <tr style={{background:"#f9fafb",borderBottom:"0.5px solid #f0f0f0"}}>
-              <th style={{padding:"10px 16px",textAlign:"left",fontSize:11,fontWeight:600,color:"#9ca3af",textTransform:"uppercase",letterSpacing:"0.05em"}}>Product</th>
-              <th style={{padding:"10px 8px",textAlign:"left",fontSize:11,fontWeight:600,color:"#9ca3af",textTransform:"uppercase"}}>SKU</th>
-              <th style={{padding:"10px 8px",textAlign:"left",fontSize:11,fontWeight:600,color:"#9ca3af",textTransform:"uppercase"}}>Category</th>
-              <th style={{padding:"10px 8px",textAlign:"right",fontSize:11,fontWeight:600,color:"#9ca3af",textTransform:"uppercase"}}>Buying Price</th>
-              <th style={{padding:"10px 8px",textAlign:"right",fontSize:11,fontWeight:600,color:"#9ca3af",textTransform:"uppercase"}}>{tab==="global"?"Selling Price":"Global Price"}</th>
-              {tab==="custom" && <th style={{padding:"10px 8px",textAlign:"right",fontSize:11,fontWeight:600,color:"#9ca3af",textTransform:"uppercase"}}>Custom Price</th>}
-              <th style={{padding:"10px 8px",textAlign:"right",fontSize:11,fontWeight:600,color:"#9ca3af",textTransform:"uppercase"}}>Margin</th>
-              {tab==="global" && <th style={{padding:"10px 16px",textAlign:"center",fontSize:11,fontWeight:600,color:"#9ca3af",textTransform:"uppercase"}}>Action</th>}
+            <tr style={{background:"rgba(255,255,255,0.03)",borderBottom:"0.5px solid #f0f0f0"}}>
+              <th style={{padding:"10px 16px",textAlign:"left",fontSize:11,fontWeight:600,color:"rgba(255,255,255,0.35)",textTransform:"uppercase",letterSpacing:"0.05em"}}>Product</th>
+              <th style={{padding:"10px 8px",textAlign:"left",fontSize:11,fontWeight:600,color:"rgba(255,255,255,0.35)",textTransform:"uppercase"}}>SKU</th>
+              <th style={{padding:"10px 8px",textAlign:"left",fontSize:11,fontWeight:600,color:"rgba(255,255,255,0.35)",textTransform:"uppercase"}}>Category</th>
+              <th style={{padding:"10px 8px",textAlign:"right",fontSize:11,fontWeight:600,color:"rgba(255,255,255,0.35)",textTransform:"uppercase"}}>Buying Price</th>
+              <th style={{padding:"10px 8px",textAlign:"right",fontSize:11,fontWeight:600,color:"rgba(255,255,255,0.35)",textTransform:"uppercase"}}>{tab==="global"?"Selling Price":"Global Price"}</th>
+              {tab==="custom" && <th style={{padding:"10px 8px",textAlign:"right",fontSize:11,fontWeight:600,color:"rgba(255,255,255,0.35)",textTransform:"uppercase"}}>Custom Price</th>}
+              <th style={{padding:"10px 8px",textAlign:"right",fontSize:11,fontWeight:600,color:"rgba(255,255,255,0.35)",textTransform:"uppercase"}}>Margin</th>
+              {tab==="global" && <th style={{padding:"10px 16px",textAlign:"center",fontSize:11,fontWeight:600,color:"rgba(255,255,255,0.35)",textTransform:"uppercase"}}>Action</th>}
             </tr>
           </thead>
           <tbody>
-            {loading ? <tr><td colSpan={7} style={{textAlign:"center",padding:32,color:"#9ca3af"}}>Loading...</td></tr>
-            : filtered.length===0 ? <tr><td colSpan={7} style={{textAlign:"center",padding:32,color:"#9ca3af"}}>No products found</td></tr>
+            {loading ? <tr><td colSpan={7} style={{textAlign:"center",padding:32,color:"rgba(255,255,255,0.35)"}}>Loading...</td></tr>
+            : filtered.length===0 ? <tr><td colSpan={7} style={{textAlign:"center",padding:32,color:"rgba(255,255,255,0.35)"}}>No products found</td></tr>
             : filtered.map(p => {
               const buyPrice = p.buying_price;
               const sellPrice = tab==="global" ? p.selling_price : (p.effective_price||p.selling_price);
@@ -126,21 +126,21 @@ export default function PriceManager() {
               return (
                 <tr key={p.id} style={{borderBottom:"0.5px solid #f9fafb"}}>
                   <td style={{padding:"10px 16px"}}>
-                    <div style={{fontWeight:600,color:"#111827"}}>{p.name}</div>
-                    <div style={{fontSize:10,color:"#9ca3af"}}>{p.brand}</div>
+                    <div style={{fontWeight:600,color:"white"}}>{p.name}</div>
+                    <div style={{fontSize:10,color:"rgba(255,255,255,0.35)"}}>{p.brand}</div>
                   </td>
                   <td style={{padding:"10px 8px",fontFamily:"monospace",fontSize:10,color:"#6b7280"}}>{p.sku}</td>
                   <td style={{padding:"10px 8px"}}><span style={{background:"#f3f4f6",color:"#6b7280",padding:"2px 8px",borderRadius:20,fontSize:10,textTransform:"capitalize"}}>{p.category}</span></td>
-                  <td style={{padding:"10px 8px",textAlign:"right",color:"#9ca3af"}}>
+                  <td style={{padding:"10px 8px",textAlign:"right",color:"rgba(255,255,255,0.35)"}}>
                     {tab==="global" ? (
                       <input type="number" defaultValue={buyPrice} onBlur={e=>updateGlobalPrice(p.id,"buying_price",e.target.value)}
-                        style={{width:80,border:"0.5px solid #e5e7eb",borderRadius:6,padding:"4px 8px",textAlign:"right",fontSize:11,outline:"none"}} />
+                        style={{width:80,border:"0.5px solid rgba(255,255,255,0.1)",borderRadius:6,padding:"4px 8px",textAlign:"right",fontSize:11,outline:"none"}} />
                     ) : <span>Rs.{buyPrice}</span>}
                   </td>
                   <td style={{padding:"10px 8px",textAlign:"right"}}>
                     {tab==="global" ? (
                       <input type="number" defaultValue={p.selling_price} onBlur={e=>updateGlobalPrice(p.id,"selling_price",e.target.value)}
-                        style={{width:80,border:"0.5px solid #e5e7eb",borderRadius:6,padding:"4px 8px",textAlign:"right",fontSize:11,fontWeight:600,outline:"none",color:"#111827"}} />
+                        style={{width:80,border:"0.5px solid rgba(255,255,255,0.1)",borderRadius:6,padding:"4px 8px",textAlign:"right",fontSize:11,fontWeight:600,outline:"none",color:"white"}} />
                     ) : <span style={{fontWeight:600}}>Rs.{p.selling_price}</span>}
                   </td>
                   {tab==="custom" && (

@@ -5,32 +5,35 @@
 
 @layer base {
   *, *::before, *::after { box-sizing: border-box; }
-  body { @apply bg-gray-50 font-sans text-gray-900 antialiased; }
+  body { font-family: "Inter", system-ui, sans-serif; background: #0a0a12; color: white; -webkit-font-smoothing: antialiased; }
   ::-webkit-scrollbar { width: 4px; height: 4px; }
   ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { @apply bg-gray-300 rounded-full; }
+  ::-webkit-scrollbar-thumb { background: rgba(232,93,36,0.4); border-radius: 99px; }
 }
 
 @layer components {
-  .btn-primary { @apply inline-flex items-center gap-2 px-4 py-2 bg-brand-500 hover:bg-brand-600 active:scale-95 text-white text-sm font-semibold rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm; }
-  .btn-secondary { @apply inline-flex items-center gap-2 px-4 py-2 bg-white hover:bg-gray-50 active:scale-95 text-gray-700 text-sm font-medium rounded-lg border border-gray-200 transition-all duration-200 shadow-sm; }
-  .btn-danger { @apply inline-flex items-center gap-2 px-4 py-2 bg-red-500 hover:bg-red-600 active:scale-95 text-white text-sm font-semibold rounded-lg transition-all duration-200; }
-  .btn-ghost { @apply inline-flex items-center gap-2 px-4 py-2 hover:bg-gray-100 active:scale-95 text-gray-600 text-sm font-medium rounded-lg transition-all duration-200; }
-  .card { @apply bg-white rounded-xl border border-gray-100 shadow-sm; }
-  .card-dark { @apply bg-dark-800 rounded-xl border border-white/8; }
-  .input { @apply w-full bg-white border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all; }
-  .input-dark { @apply w-full bg-dark-700 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all; }
-  .label { @apply block text-xs font-semibold text-gray-600 mb-1.5; }
-  .label-dark { @apply block text-xs font-semibold text-gray-400 mb-1.5; }
-  .stat-card { @apply bg-white rounded-xl border border-gray-100 shadow-sm p-5; }
-  .badge-paid { @apply inline-flex items-center px-2.5 py-0.5 bg-green-100 text-green-800 rounded-full text-xs font-bold; }
-  .badge-unpaid { @apply inline-flex items-center px-2.5 py-0.5 bg-red-100 text-red-800 rounded-full text-xs font-bold; }
-  .badge-partial { @apply inline-flex items-center px-2.5 py-0.5 bg-yellow-100 text-yellow-800 rounded-full text-xs font-bold; }
-  .badge-pending { @apply inline-flex items-center px-2.5 py-0.5 bg-blue-100 text-blue-800 rounded-full text-xs font-bold; }
-  .table-head { @apply bg-gray-50 border-b border-gray-100; }
-  .table-row { @apply border-b border-gray-50 hover:bg-gray-50 transition-colors last:border-0; }
-  .th { @apply px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide; }
-  .td { @apply px-4 py-3 text-sm text-gray-700; }
-  .sidebar-dark { background: #111827; }
-  .glow-orange { box-shadow: 0 0 40px rgba(232,93,36,0.15); }
+  .btn-primary { display:inline-flex;align-items:center;gap:6px;padding:9px 18px;background:#e85d24;color:white;font-size:13px;font-weight:700;border-radius:9px;border:none;cursor:pointer;transition:all 0.15s;font-family:inherit; }
+  .btn-primary:hover { background:#d14520;transform:translateY(-1px); }
+  .btn-primary:disabled { opacity:0.4;cursor:not-allowed;transform:none; }
+  .btn-secondary { display:inline-flex;align-items:center;gap:6px;padding:9px 18px;background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.7);font-size:13px;font-weight:500;border-radius:9px;border:0.5px solid rgba(255,255,255,0.1);cursor:pointer;transition:all 0.15s;font-family:inherit; }
+  .btn-secondary:hover { background:rgba(255,255,255,0.09);color:white; }
+  .btn-danger { display:inline-flex;align-items:center;gap:6px;padding:9px 18px;background:rgba(248,113,113,0.15);color:#f87171;font-size:13px;font-weight:600;border-radius:9px;border:0.5px solid rgba(248,113,113,0.25);cursor:pointer;transition:all 0.15s;font-family:inherit; }
+  .btn-danger:hover { background:rgba(248,113,113,0.25); }
+  .card { background:#111120;border-radius:14px;border:0.5px solid rgba(255,255,255,0.07); }
+  .input { width:100%;background:rgba(255,255,255,0.04);border:0.5px solid rgba(255,255,255,0.1);border-radius:9px;padding:10px 14px;font-size:13px;color:white;outline:none;transition:border-color 0.2s;font-family:inherit; }
+  .input:focus { border-color:rgba(232,93,36,0.5);box-shadow:0 0 0 3px rgba(232,93,36,0.08); }
+  .input::placeholder { color:rgba(255,255,255,0.25); }
+  .input option { background:#1a1a2e;color:white; }
+  .label { display:block;font-size:11px;font-weight:600;color:rgba(255,255,255,0.45);margin-bottom:7px; }
+  .stat-card { background:#111120;border-radius:14px;border:0.5px solid rgba(255,255,255,0.07);padding:16px; }
+  .badge-paid { display:inline-flex;align-items:center;padding:3px 10px;background:rgba(34,197,94,0.12);color:#4ade80;border-radius:99px;font-size:10px;font-weight:700;border:0.5px solid rgba(34,197,94,0.2); }
+  .badge-unpaid { display:inline-flex;align-items:center;padding:3px 10px;background:rgba(248,113,113,0.12);color:#f87171;border-radius:99px;font-size:10px;font-weight:700;border:0.5px solid rgba(248,113,113,0.2); }
+  .badge-partial { display:inline-flex;align-items:center;padding:3px 10px;background:rgba(251,191,36,0.12);color:#fbbf24;border-radius:99px;font-size:10px;font-weight:700;border:0.5px solid rgba(251,191,36,0.2); }
+  .badge-pending { display:inline-flex;align-items:center;padding:3px 10px;background:rgba(96,165,250,0.12);color:#60a5fa;border-radius:99px;font-size:10px;font-weight:700;border:0.5px solid rgba(96,165,250,0.2); }
+  .dark-table { width:100%;border-collapse:collapse;font-size:12px; }
+  .dark-table thead tr { background:rgba(255,255,255,0.03);border-bottom:0.5px solid rgba(255,255,255,0.06); }
+  .dark-table th { padding:11px 14px;text-align:left;font-size:10px;font-weight:600;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:0.05em; }
+  .dark-table tbody tr { border-bottom:0.5px solid rgba(255,255,255,0.04);transition:background 0.15s; }
+  .dark-table tbody tr:hover { background:rgba(255,255,255,0.03); }
+  .dark-table td { padding:12px 14px;color:rgba(255,255,255,0.7); }
 }

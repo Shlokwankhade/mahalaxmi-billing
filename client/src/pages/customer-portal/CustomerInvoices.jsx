@@ -34,43 +34,43 @@ export default function CustomerInvoices() {
   return (
     <div>
       <div style={{marginBottom:20}}>
-        <h1 style={{fontSize:20,fontWeight:800,color:"#111827",margin:0}}>My Invoices</h1>
-        <p style={{fontSize:12,color:"#9ca3af",margin:"4px 0 0"}}>All invoices from Mahalaxmi Mobile Accessories</p>
+        <h1 style={{fontSize:20,fontWeight:800,color:"white",margin:0}}>My Invoices</h1>
+        <p style={{fontSize:12,color:"rgba(255,255,255,0.35)",margin:"4px 0 0"}}>All invoices from Mahalaxmi Mobile Accessories</p>
       </div>
 
       <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,marginBottom:20}}>
-        <div style={{background:"white",border:"0.5px solid #f0f0f0",borderRadius:12,padding:16}}>
-          <p style={{fontSize:11,color:"#9ca3af",margin:0}}>Total Purchased</p>
+        <div style={{background:"#111120",border:"0.5px solid rgba(255,255,255,0.07)",borderRadius:12,padding:16}}>
+          <p style={{fontSize:11,color:"rgba(255,255,255,0.35)",margin:0}}>Total Purchased</p>
           <p style={{fontSize:22,fontWeight:800,color:"#15803d",margin:"4px 0 0"}}>Rs.{total.toLocaleString("en-IN")}</p>
         </div>
-        <div style={{background:"white",border:"0.5px solid #f0f0f0",borderRadius:12,padding:16}}>
-          <p style={{fontSize:11,color:"#9ca3af",margin:0}}>Outstanding Due</p>
+        <div style={{background:"#111120",border:"0.5px solid rgba(255,255,255,0.07)",borderRadius:12,padding:16}}>
+          <p style={{fontSize:11,color:"rgba(255,255,255,0.35)",margin:0}}>Outstanding Due</p>
           <p style={{fontSize:22,fontWeight:800,color:due>0?"#b91c1c":"#15803d",margin:"4px 0 0"}}>Rs.{due.toLocaleString("en-IN")}</p>
         </div>
       </div>
 
-      <div style={{background:"white",border:"0.5px solid #f0f0f0",borderRadius:12,padding:12,marginBottom:12,display:"flex",gap:10,alignItems:"center"}}>
-        <Search style={{width:14,height:14,color:"#9ca3af"}} />
+      <div style={{background:"#111120",border:"0.5px solid rgba(255,255,255,0.07)",borderRadius:12,padding:12,marginBottom:12,display:"flex",gap:10,alignItems:"center"}}>
+        <Search style={{width:14,height:14,color:"rgba(255,255,255,0.35)"}} />
         <input style={{flex:1,border:"none",outline:"none",fontSize:13}} placeholder="Search invoice number..." value={search} onChange={e=>setSearch(e.target.value)} />
       </div>
 
-      <div style={{background:"white",border:"0.5px solid #f0f0f0",borderRadius:12,overflow:"hidden"}}>
+      <div style={{background:"#111120",border:"0.5px solid rgba(255,255,255,0.07)",borderRadius:12,overflow:"hidden"}}>
         <table style={{width:"100%",borderCollapse:"collapse",fontSize:12}}>
           <thead>
-            <tr style={{background:"#f9fafb",borderBottom:"0.5px solid #f0f0f0"}}>
+            <tr style={{background:"#0a0a12",borderBottom:"0.5px solid #f0f0f0"}}>
               {["Invoice #","Date","Items","Total","Paid","Due","Status","PDF"].map(h=>(
-                <th key={h} style={{padding:"10px 14px",textAlign:["Total","Paid","Due"].includes(h)?"right":"left",fontSize:10,fontWeight:600,color:"#9ca3af",textTransform:"uppercase"}}>{h}</th>
+                <th key={h} style={{padding:"10px 14px",textAlign:["Total","Paid","Due"].includes(h)?"right":"left",fontSize:10,fontWeight:600,color:"rgba(255,255,255,0.35)",textTransform:"uppercase"}}>{h}</th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {loading ? <tr><td colSpan={8} style={{textAlign:"center",padding:32,color:"#9ca3af"}}>Loading...</td></tr>
-            : filtered.length===0 ? <tr><td colSpan={8} style={{textAlign:"center",padding:32,color:"#9ca3af"}}>No invoices found</td></tr>
+            {loading ? <tr><td colSpan={8} style={{textAlign:"center",padding:32,color:"rgba(255,255,255,0.35)"}}>Loading...</td></tr>
+            : filtered.length===0 ? <tr><td colSpan={8} style={{textAlign:"center",padding:32,color:"rgba(255,255,255,0.35)"}}>No invoices found</td></tr>
             : filtered.map(inv=>(
               <tr key={inv.id} style={{borderBottom:"0.5px solid #f9fafb"}}>
                 <td style={{padding:"12px 14px",fontFamily:"monospace",fontSize:11,fontWeight:700,color:"#e85d24"}}>{inv.invoice_number}</td>
-                <td style={{padding:"12px 14px",color:"#6b7280",fontSize:11}}>{new Date(inv.created_at).toLocaleDateString("en-IN")}</td>
-                <td style={{padding:"12px 14px",color:"#6b7280"}}>{inv.invoice_items?.length||0} items</td>
+                <td style={{padding:"12px 14px",color:"rgba(255,255,255,0.4)",fontSize:11}}>{new Date(inv.created_at).toLocaleDateString("en-IN")}</td>
+                <td style={{padding:"12px 14px",color:"rgba(255,255,255,0.4)"}}>{inv.invoice_items?.length||0} items</td>
                 <td style={{padding:"12px 14px",textAlign:"right",fontWeight:700}}>Rs.{Number(inv.grand_total).toLocaleString("en-IN")}</td>
                 <td style={{padding:"12px 14px",textAlign:"right",color:"#15803d",fontWeight:600}}>Rs.{Number(inv.amount_paid).toLocaleString("en-IN")}</td>
                 <td style={{padding:"12px 14px",textAlign:"right",color:inv.amount_due>0?"#b91c1c":"#15803d",fontWeight:700}}>Rs.{Number(inv.amount_due).toLocaleString("en-IN")}</td>
