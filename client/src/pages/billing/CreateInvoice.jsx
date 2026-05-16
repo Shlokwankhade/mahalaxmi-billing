@@ -112,10 +112,10 @@ export default function CreateInvoice() {
   };
 
   return (
-    <div style={{padding:24,maxWidth:1200,fontFamily:"Inter,system-ui,sans-serif",background:"#0a0a12",minHeight:"100%",color:"white"}}>
+    <div style={{padding:24,maxWidth:1200,fontFamily:"Inter,system-ui,sans-serif",background:"var(--bg)"}}>
       <div style={{marginBottom:20}}>
-        <h1 style={{fontSize:20,fontWeight:800,color:"white",margin:0}}>New Invoice</h1>
-        <p style={{fontSize:12,color:"rgba(255,255,255,0.35)",margin:"4px 0 0"}}>Create invoice and download PDF automatically</p>
+        <h1 style={{fontSize:20,fontWeight:800,color:"var(--text)",margin:0}}>New Invoice</h1>
+        <p style={{fontSize:12,color:"var(--text-muted)",margin:"4px 0 0"}}>Create invoice and download PDF automatically</p>
       </div>
 
       {success && (
@@ -128,7 +128,7 @@ export default function CreateInvoice() {
             </div>
           </div>
           <div style={{display:"flex",gap:8}}>
-            <button onClick={()=>downloadPDF(success.id,success.invoice_number)} style={{display:"flex",alignItems:"center",gap:6,padding:"7px 14px",background:"#15803d",color:"white",border:"none",borderRadius:8,fontSize:12,fontWeight:700,cursor:"pointer"}}>
+            <button onClick={()=>downloadPDF(success.id,success.invoice_number)} style={{display:"flex",alignItems:"center",gap:6,padding:"7px 14px",background:"#15803d",color:"var(--text)",border:"none",borderRadius:8,fontSize:12,fontWeight:700,cursor:"pointer"}}>
               <FileDown style={{width:14,height:14}} /> Download Again
             </button>
             <button onClick={()=>setSuccess(null)} style={{padding:"7px 12px",background:"transparent",color:"#15803d",border:"0.5px solid #86efac",borderRadius:8,fontSize:12,cursor:"pointer"}}>Dismiss</button>
@@ -141,18 +141,18 @@ export default function CreateInvoice() {
         <div style={{display:"flex",flexDirection:"column",gap:14}}>
 
           {/* Customer */}
-          <div style={{background:"#111120",border:"0.5px solid rgba(255,255,255,0.07)",borderRadius:14,padding:16}}>
-            <p style={{fontSize:13,fontWeight:700,color:"white",marginBottom:12}}>Customer / Shop</p>
+          <div style={{background:"var(--bg-card)",border:"0.5px solid var(--border)",borderRadius:14,padding:16}}>
+            <p style={{fontSize:13,fontWeight:700,color:"var(--text)",marginBottom:12}}>Customer / Shop</p>
             {selectedCustomer ? (
               <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",background:"#fff7f3",border:"0.5px solid #fed7aa",borderRadius:10,padding:"12px 14px"}}>
                 <div style={{display:"flex",alignItems:"center",gap:10}}>
-                  <div style={{width:36,height:36,background:"#e85d24",borderRadius:10,display:"flex",alignItems:"center",justifyContent:"center",fontSize:14,fontWeight:800,color:"white",flexShrink:0}}>
+                  <div style={{width:36,height:36,background:"#e85d24",borderRadius:10,display:"flex",alignItems:"center",justifyContent:"center",fontSize:14,fontWeight:800,color:"var(--text)",flexShrink:0}}>
                     {(selectedCustomer.shop_name||selectedCustomer.name)[0]?.toUpperCase()}
                   </div>
                   <div>
-                    <p style={{fontSize:13,fontWeight:700,color:"white",margin:0}}>{selectedCustomer.name}</p>
-                    {selectedCustomer.shop_name && <p style={{fontSize:11,color:"rgba(255,255,255,0.35)",margin:"2px 0 0"}}>{selectedCustomer.shop_name}</p>}
-                    <p style={{fontSize:11,color:"rgba(255,255,255,0.35)",margin:"2px 0 0"}}>{selectedCustomer.phone}</p>
+                    <p style={{fontSize:13,fontWeight:700,color:"var(--text)",margin:0}}>{selectedCustomer.name}</p>
+                    {selectedCustomer.shop_name && <p style={{fontSize:11,color:"var(--text-muted)",margin:"2px 0 0"}}>{selectedCustomer.shop_name}</p>}
+                    <p style={{fontSize:11,color:"var(--text-muted)",margin:"2px 0 0"}}>{selectedCustomer.phone}</p>
                   </div>
                 </div>
                 <button onClick={()=>setSelectedCustomer(null)} style={{fontSize:12,fontWeight:600,color:"#e85d24",background:"none",border:"none",cursor:"pointer"}}>Change</button>
@@ -160,17 +160,17 @@ export default function CreateInvoice() {
             ) : (
               <div>
                 <div style={{position:"relative",marginBottom:8}}>
-                  <Search style={{position:"absolute",left:10,top:"50%",transform:"translateY(-50%)",width:14,height:14,color:"rgba(255,255,255,0.35)"}} />
-                  <input style={{width:"100%",border:"0.5px solid rgba(255,255,255,0.1)",borderRadius:9,padding:"9px 12px 9px 32px",fontSize:12,outline:"none",background:"rgba(255,255,255,0.04)"}}
+                  <Search style={{position:"absolute",left:10,top:"50%",transform:"translateY(-50%)",width:14,height:14,color:"var(--text-muted)"}} />
+                  <input style={{width:"100%",border:"0.5px solid var(--border-md)",borderRadius:9,padding:"9px 12px 9px 32px",fontSize:12,outline:"none",background:"var(--bg-input)"}}
                     placeholder="Search customer by name, shop or phone..."
                     value={customerSearch}
                     onChange={e=>{setCustomerSearch(e.target.value);setShowCustomerList(true)}}
                     onFocus={()=>setShowCustomerList(true)} />
                 </div>
                 {showCustomerList && customerSearch && (
-                  <div style={{border:"0.5px solid rgba(255,255,255,0.1)",borderRadius:9,maxHeight:200,overflowY:"auto",marginBottom:8,background:"#111120",boxShadow:"0 4px 12px rgba(0,0,0,0.08)"}}>
+                  <div style={{border:"0.5px solid var(--border-md)",borderRadius:9,maxHeight:200,overflowY:"auto",marginBottom:8,background:"var(--bg-card)",boxShadow:"0 4px 12px rgba(0,0,0,0.08)"}}>
                     {filteredCust.length===0 ? (
-                      <div style={{padding:"12px 16px",fontSize:12,color:"rgba(255,255,255,0.35)",textAlign:"center"}}>
+                      <div style={{padding:"12px 16px",fontSize:12,color:"var(--text-muted)",textAlign:"center"}}>
                         No customer found
                         <button onClick={()=>setShowNewCustomer(true)} style={{display:"block",margin:"6px auto 0",fontSize:12,fontWeight:700,color:"#e85d24",background:"none",border:"none",cursor:"pointer"}}>+ Add New Customer</button>
                       </div>
@@ -179,8 +179,8 @@ export default function CreateInvoice() {
                         style={{width:"100%",textAlign:"left",padding:"10px 14px",border:"none",background:"transparent",cursor:"pointer",borderBottom:"0.5px solid #f9fafb",transition:"background 0.1s"}}
                         onMouseEnter={e=>e.currentTarget.style.background="#f9fafb"}
                         onMouseLeave={e=>e.currentTarget.style.background="transparent"}>
-                        <p style={{fontSize:12,fontWeight:700,color:"white",margin:0}}>{c.name} {c.shop_name&&<span style={{color:"rgba(255,255,255,0.35)",fontWeight:400}}>— {c.shop_name}</span>}</p>
-                        <p style={{fontSize:10,color:"rgba(255,255,255,0.35)",margin:"2px 0 0"}}>{c.phone} · {c.type}</p>
+                        <p style={{fontSize:12,fontWeight:700,color:"var(--text)",margin:0}}>{c.name} {c.shop_name&&<span style={{color:"var(--text-muted)",fontWeight:400}}>— {c.shop_name}</span>}</p>
+                        <p style={{fontSize:10,color:"var(--text-muted)",margin:"2px 0 0"}}>{c.phone} · {c.type}</p>
                       </button>
                     ))}
                   </div>
@@ -189,13 +189,13 @@ export default function CreateInvoice() {
                   <Plus style={{width:14,height:14}} /> Add New Customer
                 </button>
                 {showNewCustomer && (
-                  <div style={{marginTop:12,padding:14,background:"rgba(255,255,255,0.04)",borderRadius:10,border:"0.5px solid rgba(255,255,255,0.1)"}}>
-                    <p style={{fontSize:12,fontWeight:700,color:"white",marginBottom:10}}>Quick Add Customer</p>
+                  <div style={{marginTop:12,padding:14,background:"var(--bg-input)",borderRadius:10,border:"0.5px solid var(--border-md)"}}>
+                    <p style={{fontSize:12,fontWeight:700,color:"var(--text)",marginBottom:10}}>Quick Add Customer</p>
                     <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,marginBottom:10}}>
-                      <div><label style={{fontSize:10,fontWeight:600,color:"#6b7280",display:"block",marginBottom:4}}>Name *</label><input className="input" value={newCust.name} onChange={e=>setNewCust({...newCust,name:e.target.value})} /></div>
-                      <div><label style={{fontSize:10,fontWeight:600,color:"#6b7280",display:"block",marginBottom:4}}>Phone *</label><input className="input" value={newCust.phone} onChange={e=>setNewCust({...newCust,phone:e.target.value})} /></div>
-                      <div><label style={{fontSize:10,fontWeight:600,color:"#6b7280",display:"block",marginBottom:4}}>Shop Name</label><input className="input" value={newCust.shop_name} onChange={e=>setNewCust({...newCust,shop_name:e.target.value})} /></div>
-                      <div><label style={{fontSize:10,fontWeight:600,color:"#6b7280",display:"block",marginBottom:4}}>Type</label>
+                      <div><label style={{fontSize:10,fontWeight:600,color:"var(--text-sub)",display:"block",marginBottom:4}}>Name *</label><input className="input" value={newCust.name} onChange={e=>setNewCust({...newCust,name:e.target.value})} /></div>
+                      <div><label style={{fontSize:10,fontWeight:600,color:"var(--text-sub)",display:"block",marginBottom:4}}>Phone *</label><input className="input" value={newCust.phone} onChange={e=>setNewCust({...newCust,phone:e.target.value})} /></div>
+                      <div><label style={{fontSize:10,fontWeight:600,color:"var(--text-sub)",display:"block",marginBottom:4}}>Shop Name</label><input className="input" value={newCust.shop_name} onChange={e=>setNewCust({...newCust,shop_name:e.target.value})} /></div>
+                      <div><label style={{fontSize:10,fontWeight:600,color:"var(--text-sub)",display:"block",marginBottom:4}}>Type</label>
                         <select className="input" value={newCust.type} onChange={e=>setNewCust({...newCust,type:e.target.value})}>
                           <option value="retail">Retail</option><option value="wholesale">Wholesale</option><option value="shop">Shop</option>
                         </select>
@@ -212,32 +212,32 @@ export default function CreateInvoice() {
           </div>
 
           {/* Products */}
-          <div style={{background:"#111120",border:"0.5px solid rgba(255,255,255,0.07)",borderRadius:14,padding:16}}>
-            <p style={{fontSize:13,fontWeight:700,color:"white",marginBottom:12}}>Products</p>
+          <div style={{background:"var(--bg-card)",border:"0.5px solid var(--border)",borderRadius:14,padding:16}}>
+            <p style={{fontSize:13,fontWeight:700,color:"var(--text)",marginBottom:12}}>Products</p>
             <div style={{position:"relative",marginBottom:12}}>
-              <Search style={{position:"absolute",left:10,top:"50%",transform:"translateY(-50%)",width:14,height:14,color:"rgba(255,255,255,0.35)"}} />
-              <input style={{width:"100%",border:"0.5px solid rgba(255,255,255,0.1)",borderRadius:9,padding:"9px 12px 9px 32px",fontSize:12,outline:"none",background:"rgba(255,255,255,0.04)"}}
+              <Search style={{position:"absolute",left:10,top:"50%",transform:"translateY(-50%)",width:14,height:14,color:"var(--text-muted)"}} />
+              <input style={{width:"100%",border:"0.5px solid var(--border-md)",borderRadius:9,padding:"9px 12px 9px 32px",fontSize:12,outline:"none",background:"var(--bg-input)"}}
                 placeholder="Search and add products by name or SKU..."
                 value={productSearch}
                 onChange={e=>{setProductSearch(e.target.value);setShowProductList(true)}}
                 onFocus={()=>setShowProductList(true)} />
             </div>
             {showProductList && productSearch && (
-              <div style={{border:"0.5px solid rgba(255,255,255,0.1)",borderRadius:9,maxHeight:220,overflowY:"auto",marginBottom:12,background:"#111120",boxShadow:"0 4px 12px rgba(0,0,0,0.08)"}}>
-                {filteredProd.length===0 ? <div style={{padding:"12px 16px",fontSize:12,color:"rgba(255,255,255,0.35)",textAlign:"center"}}>No products in stock</div>
+              <div style={{border:"0.5px solid var(--border-md)",borderRadius:9,maxHeight:220,overflowY:"auto",marginBottom:12,background:"var(--bg-card)",boxShadow:"0 4px 12px rgba(0,0,0,0.08)"}}>
+                {filteredProd.length===0 ? <div style={{padding:"12px 16px",fontSize:12,color:"var(--text-muted)",textAlign:"center"}}>No products in stock</div>
                 : filteredProd.map(p=>(
                   <button key={p.id} onClick={()=>addItem(p)}
                     style={{width:"100%",textAlign:"left",padding:"10px 14px",border:"none",background:"transparent",cursor:"pointer",borderBottom:"0.5px solid #f9fafb",display:"flex",alignItems:"center",gap:10}}
                     onMouseEnter={e=>e.currentTarget.style.background="#f9fafb"}
                     onMouseLeave={e=>e.currentTarget.style.background="transparent"}>
-                    <div style={{width:32,height:32,borderRadius:7,overflow:"hidden",background:"#f3f4f6",flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center"}}>
+                    <div style={{width:32,height:32,borderRadius:7,overflow:"hidden",background:"var(--bg-hover)",flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center"}}>
                       {p.image_url ? <img src={p.image_url} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}} /> : <Package style={{width:14,height:14,color:"#d1d5db"}} />}
                     </div>
                     <div style={{flex:1}}>
-                      <p style={{fontSize:12,fontWeight:700,color:"white",margin:0}}>{p.name}</p>
-                      <p style={{fontSize:10,color:"rgba(255,255,255,0.35)",margin:"2px 0 0"}}>{p.sku} · {p.available_stock} in stock</p>
+                      <p style={{fontSize:12,fontWeight:700,color:"var(--text)",margin:0}}>{p.name}</p>
+                      <p style={{fontSize:10,color:"var(--text-muted)",margin:"2px 0 0"}}>{p.sku} · {p.available_stock} in stock</p>
                     </div>
-                    <span style={{fontSize:13,fontWeight:800,color:"white",flexShrink:0}}>Rs.{p.selling_price}</span>
+                    <span style={{fontSize:13,fontWeight:800,color:"var(--text)",flexShrink:0}}>Rs.{p.selling_price}</span>
                   </button>
                 ))}
               </div>
@@ -252,12 +252,12 @@ export default function CreateInvoice() {
               <div style={{overflowX:"auto"}}>
                 <table style={{width:"100%",borderCollapse:"collapse",fontSize:12}}>
                   <thead>
-                    <tr style={{background:"rgba(255,255,255,0.04)",borderBottom:"0.5px solid #f0f0f0"}}>
-                      <th style={{padding:"8px 10px",textAlign:"left",fontSize:10,fontWeight:600,color:"rgba(255,255,255,0.35)",textTransform:"uppercase"}}>Product</th>
-                      <th style={{padding:"8px 6px",textAlign:"center",fontSize:10,fontWeight:600,color:"rgba(255,255,255,0.35)",textTransform:"uppercase",width:80}}>Qty</th>
-                      <th style={{padding:"8px 6px",textAlign:"center",fontSize:10,fontWeight:600,color:"rgba(255,255,255,0.35)",textTransform:"uppercase",width:90}}>Price</th>
-                      <th style={{padding:"8px 6px",textAlign:"center",fontSize:10,fontWeight:600,color:"rgba(255,255,255,0.35)",textTransform:"uppercase",width:70}}>Disc%</th>
-                      <th style={{padding:"8px 6px",textAlign:"right",fontSize:10,fontWeight:600,color:"rgba(255,255,255,0.35)",textTransform:"uppercase",width:90}}>Total</th>
+                    <tr style={{background:"var(--bg-input)",borderBottom:"0.5px solid #f0f0f0"}}>
+                      <th style={{padding:"8px 10px",textAlign:"left",fontSize:10,fontWeight:600,color:"var(--text-muted)",textTransform:"uppercase"}}>Product</th>
+                      <th style={{padding:"8px 6px",textAlign:"center",fontSize:10,fontWeight:600,color:"var(--text-muted)",textTransform:"uppercase",width:80}}>Qty</th>
+                      <th style={{padding:"8px 6px",textAlign:"center",fontSize:10,fontWeight:600,color:"var(--text-muted)",textTransform:"uppercase",width:90}}>Price</th>
+                      <th style={{padding:"8px 6px",textAlign:"center",fontSize:10,fontWeight:600,color:"var(--text-muted)",textTransform:"uppercase",width:70}}>Disc%</th>
+                      <th style={{padding:"8px 6px",textAlign:"right",fontSize:10,fontWeight:600,color:"var(--text-muted)",textTransform:"uppercase",width:90}}>Total</th>
                       <th style={{width:32}}></th>
                     </tr>
                   </thead>
@@ -266,28 +266,28 @@ export default function CreateInvoice() {
                       <tr key={idx} style={{borderBottom:"0.5px solid #f9fafb"}}>
                         <td style={{padding:"10px"}}>
                           <div style={{display:"flex",alignItems:"center",gap:8}}>
-                            <div style={{width:28,height:28,borderRadius:6,overflow:"hidden",background:"#f3f4f6",flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center"}}>
+                            <div style={{width:28,height:28,borderRadius:6,overflow:"hidden",background:"var(--bg-hover)",flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center"}}>
                               {item.image_url ? <img src={item.image_url} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}} /> : <Package style={{width:12,height:12,color:"#d1d5db"}} />}
                             </div>
                             <div>
-                              <p style={{fontSize:12,fontWeight:700,color:"white",margin:0}}>{item.product_name}</p>
-                              <p style={{fontSize:10,color:"rgba(255,255,255,0.35)",margin:"1px 0 0"}}>{item.sku} · {item.available_stock} avail.</p>
+                              <p style={{fontSize:12,fontWeight:700,color:"var(--text)",margin:0}}>{item.product_name}</p>
+                              <p style={{fontSize:10,color:"var(--text-muted)",margin:"1px 0 0"}}>{item.sku} · {item.available_stock} avail.</p>
                             </div>
                           </div>
                         </td>
                         <td style={{padding:"10px 6px"}}>
                           <input type="number" min="1" max={item.available_stock} value={item.quantity} onChange={e=>updateItem(idx,"quantity",e.target.value)}
-                            style={{width:"100%",border:"0.5px solid rgba(255,255,255,0.1)",borderRadius:7,padding:"5px 8px",textAlign:"center",fontSize:13,fontWeight:700,outline:"none"}} />
+                            style={{width:"100%",border:"0.5px solid var(--border-md)",borderRadius:7,padding:"5px 8px",textAlign:"center",fontSize:13,fontWeight:700,outline:"none"}} />
                         </td>
                         <td style={{padding:"10px 6px"}}>
                           <input type="number" min="0" value={item.unit_price} onChange={e=>updateItem(idx,"unit_price",e.target.value)}
-                            style={{width:"100%",border:"0.5px solid rgba(255,255,255,0.1)",borderRadius:7,padding:"5px 8px",textAlign:"center",fontSize:12,outline:"none"}} />
+                            style={{width:"100%",border:"0.5px solid var(--border-md)",borderRadius:7,padding:"5px 8px",textAlign:"center",fontSize:12,outline:"none"}} />
                         </td>
                         <td style={{padding:"10px 6px"}}>
                           <input type="number" min="0" max="100" value={item.discount_percent} onChange={e=>updateItem(idx,"discount_percent",e.target.value)}
-                            style={{width:"100%",border:"0.5px solid rgba(255,255,255,0.1)",borderRadius:7,padding:"5px 8px",textAlign:"center",fontSize:12,outline:"none"}} />
+                            style={{width:"100%",border:"0.5px solid var(--border-md)",borderRadius:7,padding:"5px 8px",textAlign:"center",fontSize:12,outline:"none"}} />
                         </td>
-                        <td style={{padding:"10px 6px",textAlign:"right",fontWeight:800,color:"white",fontSize:13}}>Rs.{item.total.toFixed(0)}</td>
+                        <td style={{padding:"10px 6px",textAlign:"right",fontWeight:800,color:"var(--text)",fontSize:13}}>Rs.{item.total.toFixed(0)}</td>
                         <td style={{padding:"10px 4px"}}>
                           <button onClick={()=>removeItem(idx)} style={{width:24,height:24,borderRadius:6,border:"none",background:"#fee2e2",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",color:"#b91c1c"}}>
                             <X style={{width:12,height:12}} />
@@ -305,33 +305,33 @@ export default function CreateInvoice() {
         {/* RIGHT */}
         <div style={{display:"flex",flexDirection:"column",gap:12}}>
           {/* Summary */}
-          <div style={{background:"#111120",border:"0.5px solid rgba(255,255,255,0.07)",borderRadius:14,padding:16}}>
-            <p style={{fontSize:13,fontWeight:700,color:"white",marginBottom:14}}>Invoice Summary</p>
+          <div style={{background:"var(--bg-card)",border:"0.5px solid var(--border)",borderRadius:14,padding:16}}>
+            <p style={{fontSize:13,fontWeight:700,color:"var(--text)",marginBottom:14}}>Invoice Summary</p>
             <div style={{display:"flex",flexDirection:"column",gap:8,fontSize:12}}>
-              <div style={{display:"flex",justifyContent:"space-between"}}><span style={{color:"rgba(255,255,255,0.35)"}}>Subtotal</span><span style={{fontWeight:600}}>Rs.{subtotal.toFixed(2)}</span></div>
+              <div style={{display:"flex",justifyContent:"space-between"}}><span style={{color:"var(--text-muted)"}}>Subtotal</span><span style={{fontWeight:600}}>Rs.{subtotal.toFixed(2)}</span></div>
               <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-                <span style={{color:"rgba(255,255,255,0.35)"}}>Discount %</span>
-                <input type="number" min="0" max="100" value={discount} onChange={e=>setDiscount(e.target.value)} style={{width:70,border:"0.5px solid rgba(255,255,255,0.1)",borderRadius:6,padding:"3px 8px",textAlign:"right",fontSize:12,outline:"none"}} />
+                <span style={{color:"var(--text-muted)"}}>Discount %</span>
+                <input type="number" min="0" max="100" value={discount} onChange={e=>setDiscount(e.target.value)} style={{width:70,border:"0.5px solid var(--border-md)",borderRadius:6,padding:"3px 8px",textAlign:"right",fontSize:12,outline:"none"}} />
               </div>
-              <div style={{display:"flex",justifyContent:"space-between"}}><span style={{color:"rgba(255,255,255,0.35)"}}>Discount Amt</span><span style={{color:"#b91c1c"}}>-Rs.{discountAmt.toFixed(2)}</span></div>
+              <div style={{display:"flex",justifyContent:"space-between"}}><span style={{color:"var(--text-muted)"}}>Discount Amt</span><span style={{color:"#b91c1c"}}>-Rs.{discountAmt.toFixed(2)}</span></div>
               <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-                <span style={{color:"rgba(255,255,255,0.35)"}}>Tax %</span>
-                <input type="number" min="0" max="100" value={tax} onChange={e=>setTax(e.target.value)} style={{width:70,border:"0.5px solid rgba(255,255,255,0.1)",borderRadius:6,padding:"3px 8px",textAlign:"right",fontSize:12,outline:"none"}} />
+                <span style={{color:"var(--text-muted)"}}>Tax %</span>
+                <input type="number" min="0" max="100" value={tax} onChange={e=>setTax(e.target.value)} style={{width:70,border:"0.5px solid var(--border-md)",borderRadius:6,padding:"3px 8px",textAlign:"right",fontSize:12,outline:"none"}} />
               </div>
-              <div style={{display:"flex",justifyContent:"space-between"}}><span style={{color:"rgba(255,255,255,0.35)"}}>Tax Amt</span><span style={{color:"#15803d"}}>+Rs.{taxAmt.toFixed(2)}</span></div>
+              <div style={{display:"flex",justifyContent:"space-between"}}><span style={{color:"var(--text-muted)"}}>Tax Amt</span><span style={{color:"#15803d"}}>+Rs.{taxAmt.toFixed(2)}</span></div>
               <div style={{borderTop:"1px solid #111827",paddingTop:10,marginTop:4,display:"flex",justifyContent:"space-between",alignItems:"baseline"}}>
-                <span style={{fontSize:14,fontWeight:800,color:"white"}}>Grand Total</span>
+                <span style={{fontSize:14,fontWeight:800}}>Grand Total</span>
                 <span style={{fontSize:22,fontWeight:900,color:"#e85d24"}}>Rs.{grandTotal.toFixed(2)}</span>
               </div>
             </div>
           </div>
 
           {/* Payment */}
-          <div style={{background:"#111120",border:"0.5px solid rgba(255,255,255,0.07)",borderRadius:14,padding:16}}>
-            <p style={{fontSize:13,fontWeight:700,color:"white",marginBottom:14}}>Payment</p>
+          <div style={{background:"var(--bg-card)",border:"0.5px solid var(--border)",borderRadius:14,padding:16}}>
+            <p style={{fontSize:13,fontWeight:700,color:"var(--text)",marginBottom:14}}>Payment</p>
             <div style={{display:"flex",flexDirection:"column",gap:12}}>
               <div>
-                <label style={{fontSize:11,fontWeight:600,color:"#6b7280",display:"block",marginBottom:6}}>Payment Method</label>
+                <label style={{fontSize:11,fontWeight:600,color:"var(--text-sub)",display:"block",marginBottom:6}}>Payment Method</label>
                 <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:6}}>
                   {["cash","upi","card","credit","other"].map(m=>(
                     <button key={m} onClick={()=>setPaymentMethod(m)} style={{padding:"8px",border:"0.5px solid",borderRadius:8,fontSize:11,fontWeight:600,cursor:"pointer",textTransform:"capitalize",transition:"all 0.15s",background:paymentMethod===m?"#111827":"white",color:paymentMethod===m?"white":"#6b7280",borderColor:paymentMethod===m?"#111827":"#e5e7eb"}}>
@@ -341,17 +341,17 @@ export default function CreateInvoice() {
                 </div>
               </div>
               <div>
-                <label style={{fontSize:11,fontWeight:600,color:"#6b7280",display:"block",marginBottom:6}}>Amount Paid (Rs.)</label>
+                <label style={{fontSize:11,fontWeight:600,color:"var(--text-sub)",display:"block",marginBottom:6}}>Amount Paid (Rs.)</label>
                 <input type="number" min="0" value={amountPaid} onChange={e=>setAmountPaid(e.target.value)} className="input" placeholder="0" style={{fontSize:16,fontWeight:700}} />
               </div>
               <div style={{padding:12,borderRadius:10,background:amountDue>0?"#fef2f2":"#f0fdf4",border:"0.5px solid "+(amountDue>0?"#fca5a5":"#86efac")}}>
                 <p style={{fontSize:10,color:amountDue>0?"#b91c1c":"#15803d",margin:0,fontWeight:600}}>Amount Due</p>
                 <p style={{fontSize:22,fontWeight:900,color:amountDue>0?"#b91c1c":"#15803d",margin:"4px 0 0"}}>Rs.{amountDue.toFixed(2)}</p>
-                <p style={{fontSize:10,color:"rgba(255,255,255,0.35)",margin:"4px 0 0"}}>{amountDue>0?"Partial payment — due will be tracked":"Fully paid ✓"}</p>
+                <p style={{fontSize:10,color:"var(--text-muted)",margin:"4px 0 0"}}>{amountDue>0?"Partial payment — due will be tracked":"Fully paid ✓"}</p>
               </div>
               <div>
-                <label style={{fontSize:11,fontWeight:600,color:"#6b7280",display:"block",marginBottom:6}}>Notes (optional)</label>
-                <textarea value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Cheque no., delivery info..." style={{width:"100%",border:"0.5px solid rgba(255,255,255,0.1)",borderRadius:8,padding:"8px 10px",fontSize:12,resize:"none",outline:"none",height:60}} />
+                <label style={{fontSize:11,fontWeight:600,color:"var(--text-sub)",display:"block",marginBottom:6}}>Notes (optional)</label>
+                <textarea value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Cheque no., delivery info..." style={{width:"100%",border:"0.5px solid var(--border-md)",borderRadius:8,padding:"8px 10px",fontSize:12,resize:"none",outline:"none",height:60}} />
               </div>
             </div>
           </div>
@@ -363,7 +363,7 @@ export default function CreateInvoice() {
             {loading ? "Creating Invoice..." : "Create Invoice & Download PDF"}
           </button>
           {(!selectedCustomer||items.length===0) && (
-            <p style={{fontSize:11,color:"rgba(255,255,255,0.35)",textAlign:"center",margin:0}}>
+            <p style={{fontSize:11,color:"var(--text-muted)",textAlign:"center",margin:0}}>
               {!selectedCustomer?"Select a customer first":items.length===0?"Add products to continue":""}
             </p>
           )}

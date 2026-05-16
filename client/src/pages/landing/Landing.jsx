@@ -1,6 +1,8 @@
 ﻿import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, Check, Star, Camera, FileText, TrendingUp, Users, DollarSign, BarChart2, Package, Zap } from "lucide-react";
+import ThemeToggle from "../../components/ThemeToggle";
+import useThemeStore from "../../store/themeStore";
 
 const APP = "Mahalaxmi Mobile Accessories";
 const SUB = "U&i Authorised Distributor";
@@ -159,6 +161,7 @@ function HexGrid() {
 
 export default function Landing() {
   const navigate = useNavigate();
+  const { theme } = useThemeStore();
   const [scrolled, setScrolled] = useState(false);
   const [activeBar, setActiveBar] = useState(4);
   const [counted, setCounted] = useState(false);
@@ -233,7 +236,8 @@ export default function Landing() {
       {/* NAV */}
       <nav style={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 100, padding: "0 32px", height: 60, display: "flex", alignItems: "center", justifyContent: "space-between", transition: "all 0.3s", background: scrolled ? "rgba(6,6,9,0.94)" : "transparent", backdropFilter: scrolled ? "blur(20px)" : "none", borderBottom: scrolled ? "0.5px solid rgba(255,255,255,0.06)" : "none" }}>
         <Logo size={36} />
-        <div style={{ display: "flex", gap: 8 }}>
+        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          <ThemeToggle size="sm" />
           <button onClick={() => navigate("/customer/login")} style={{ padding: "7px 16px", background: "rgba(255,255,255,0.06)", color: "rgba(255,255,255,0.75)", border: "0.5px solid rgba(255,255,255,0.1)", borderRadius: 8, fontSize: 12, fontWeight: 500, cursor: "pointer", fontFamily: "inherit", transition: "all 0.2s" }}>Customer Portal</button>
           <button onClick={() => navigate("/login")} style={{ padding: "7px 16px", background: "#e85d24", color: "white", border: "none", borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", transition: "all 0.2s" }}>Owner Login</button>
         </div>

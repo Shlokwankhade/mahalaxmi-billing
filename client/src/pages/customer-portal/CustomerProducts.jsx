@@ -57,13 +57,13 @@ export default function CustomerProducts() {
       {/* Header */}
       <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:20}}>
         <div>
-          <h1 style={{fontSize:20,fontWeight:800,color:"white",margin:0}}>Product Catalog</h1>
-          <p style={{fontSize:12,color:"rgba(255,255,255,0.35)",margin:"4px 0 0"}}>Browse all U&i products with your exclusive prices</p>
+          <h1 style={{fontSize:20,fontWeight:800,color:"var(--text)",margin:0}}>Product Catalog</h1>
+          <p style={{fontSize:12,color:"var(--text-muted)",margin:"4px 0 0"}}>Browse all U&i products with your exclusive prices</p>
         </div>
-        <button onClick={()=>setShowCart(true)} style={{position:"relative",display:"flex",alignItems:"center",gap:8,padding:"10px 18px",background:"#e85d24",color:"white",border:"none",borderRadius:10,fontSize:13,fontWeight:700,cursor:"pointer"}}>
+        <button onClick={()=>setShowCart(true)} style={{position:"relative",display:"flex",alignItems:"center",gap:8,padding:"10px 18px",background:"#e85d24",color:"var(--text)",border:"none",borderRadius:10,fontSize:13,fontWeight:700,cursor:"pointer"}}>
           <ShoppingCart style={{width:16,height:16}} />
           Cart ({cartCount})
-          {cartCount>0 && <span style={{position:"absolute",top:-6,right:-6,width:18,height:18,background:"#111827",color:"white",borderRadius:"50%",fontSize:10,fontWeight:800,display:"flex",alignItems:"center",justifyContent:"center"}}>{cartCount}</span>}
+          {cartCount>0 && <span style={{position:"absolute",top:-6,right:-6,width:18,height:18,background:"#111827",color:"var(--text)",borderRadius:"50%",fontSize:10,fontWeight:800,display:"flex",alignItems:"center",justifyContent:"center"}}>{cartCount}</span>}
         </button>
       </div>
 
@@ -73,10 +73,10 @@ export default function CustomerProducts() {
       </div>
 
       {/* Filters */}
-      <div style={{background:"#111120",border:"0.5px solid rgba(255,255,255,0.07)",borderRadius:12,padding:12,marginBottom:16,display:"flex",gap:10,alignItems:"center",flexWrap:"wrap"}}>
+      <div style={{background:"var(--bg-card)",border:"0.5px solid var(--border)",borderRadius:12,padding:12,marginBottom:16,display:"flex",gap:10,alignItems:"center",flexWrap:"wrap"}}>
         <div style={{position:"relative",flex:1,minWidth:200}}>
-          <Search style={{position:"absolute",left:10,top:"50%",transform:"translateY(-50%)",width:14,height:14,color:"rgba(255,255,255,0.35)"}} />
-          <input style={{width:"100%",border:"0.5px solid rgba(255,255,255,0.1)",borderRadius:8,padding:"8px 12px 8px 32px",fontSize:12,outline:"none"}} placeholder="Search products..." value={search} onChange={e=>setSearch(e.target.value)} />
+          <Search style={{position:"absolute",left:10,top:"50%",transform:"translateY(-50%)",width:14,height:14,color:"var(--text-muted)"}} />
+          <input style={{width:"100%",border:"0.5px solid var(--border-md)",borderRadius:8,padding:"8px 12px 8px 32px",fontSize:12,outline:"none"}} placeholder="Search products..." value={search} onChange={e=>setSearch(e.target.value)} />
         </div>
         <div style={{display:"flex",gap:4,flexWrap:"wrap"}}>
           {CATS.map(c=>(
@@ -88,12 +88,12 @@ export default function CustomerProducts() {
       </div>
 
       {/* Products Grid */}
-      {loading ? <div style={{textAlign:"center",padding:48,color:"rgba(255,255,255,0.35)"}}>Loading products...</div>
-      : products.length===0 ? <div style={{textAlign:"center",padding:48,color:"rgba(255,255,255,0.35)",background:"#111120",borderRadius:12}}>No products found</div>
+      {loading ? <div style={{textAlign:"center",padding:48,color:"var(--text-muted)"}}>Loading products...</div>
+      : products.length===0 ? <div style={{textAlign:"center",padding:48,color:"var(--text-muted)",background:"var(--bg-card)",borderRadius:12}}>No products found</div>
       : (
         <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:12}}>
           {products.map(p=>(
-            <div key={p.id} style={{background:"#111120",border:"0.5px solid rgba(255,255,255,0.07)",borderRadius:12,overflow:"hidden",transition:"all 0.2s"}}
+            <div key={p.id} style={{background:"var(--bg-card)",border:"0.5px solid var(--border)",borderRadius:12,overflow:"hidden",transition:"all 0.2s"}}
               onMouseEnter={e=>e.currentTarget.style.boxShadow="0 4px 20px rgba(0,0,0,0.08)"}
               onMouseLeave={e=>e.currentTarget.style.boxShadow="none"}>
               {/* Product Image */}
@@ -108,12 +108,12 @@ export default function CustomerProducts() {
               </div>
               <div style={{padding:14}}>
                 <div style={{fontSize:9,fontWeight:700,color:"#e85d24",textTransform:"uppercase",marginBottom:4}}>{p.category}</div>
-                <div style={{fontSize:13,fontWeight:700,color:"white",marginBottom:2}}>{p.name}</div>
-                <div style={{fontSize:10,color:"rgba(255,255,255,0.35)",marginBottom:8,fontFamily:"monospace"}}>{p.sku}</div>
+                <div style={{fontSize:13,fontWeight:700,color:"var(--text)",marginBottom:2}}>{p.name}</div>
+                <div style={{fontSize:10,color:"var(--text-muted)",marginBottom:8,fontFamily:"monospace"}}>{p.sku}</div>
                 <div style={{display:"flex",alignItems:"baseline",gap:6,marginBottom:8}}>
-                  <span style={{fontSize:18,fontWeight:800,color:"white"}}>Rs.{p.effective_price}</span>
+                  <span style={{fontSize:18,fontWeight:800}}>Rs.{p.effective_price}</span>
                   {p.has_custom_price && p.original_price>p.effective_price && (
-                    <span style={{fontSize:11,textDecoration:"line-through",color:"rgba(255,255,255,0.35)"}}>Rs.{p.original_price}</span>
+                    <span style={{fontSize:11,textDecoration:"line-through",color:"var(--text-muted)"}}>Rs.{p.original_price}</span>
                   )}
                 </div>
                 <div style={{fontSize:10,fontWeight:600,color:p.available_stock>10?"#15803d":p.available_stock>0?"#a16207":"#b91c1c",marginBottom:12}}>
@@ -122,21 +122,21 @@ export default function CustomerProducts() {
                 {p.available_stock>0 ? (
                   cart[p.id] ? (
                     <div style={{display:"flex",alignItems:"center",gap:8}}>
-                      <button onClick={()=>removeFromCart(p.id)} style={{width:32,height:32,borderRadius:"50%",border:"0.5px solid rgba(255,255,255,0.1)",background:"#111120",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}}>
+                      <button onClick={()=>removeFromCart(p.id)} style={{width:32,height:32,borderRadius:"50%",border:"0.5px solid var(--border-md)",background:"var(--bg-card)",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}}>
                         <Minus style={{width:14,height:14}} />
                       </button>
                       <span style={{fontSize:14,fontWeight:800,flex:1,textAlign:"center"}}>{cart[p.id].qty}</span>
                       <button onClick={()=>addToCart(p)} style={{width:32,height:32,borderRadius:"50%",background:"#e85d24",border:"none",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}}>
-                        <Plus style={{width:14,height:14,color:"white"}} />
+                        <Plus style={{width:14,height:14}} />
                       </button>
                     </div>
                   ) : (
-                    <button onClick={()=>addToCart(p)} style={{width:"100%",background:"#e85d24",color:"white",border:"none",padding:"9px",borderRadius:8,fontSize:12,fontWeight:700,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",gap:6}}>
+                    <button onClick={()=>addToCart(p)} style={{width:"100%",background:"#e85d24",color:"var(--text)",border:"none",padding:"9px",borderRadius:8,fontSize:12,fontWeight:700,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",gap:6}}>
                       <Plus style={{width:14,height:14}} /> Add to Cart
                     </button>
                   )
                 ) : (
-                  <button disabled style={{width:"100%",background:"rgba(255,255,255,0.05)",color:"rgba(255,255,255,0.35)",border:"none",padding:"9px",borderRadius:8,fontSize:12,fontWeight:600,cursor:"not-allowed"}}>Out of Stock</button>
+                  <button disabled style={{width:"100%",background:"var(--bg-hover)",color:"var(--text-muted)",border:"none",padding:"9px",borderRadius:8,fontSize:12,fontWeight:600,cursor:"not-allowed"}}>Out of Stock</button>
                 )}
               </div>
             </div>
@@ -147,25 +147,25 @@ export default function CustomerProducts() {
       {/* Cart Sidebar */}
       {showCart && (
         <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.5)",zIndex:200,display:"flex",justifyContent:"flex-end"}} onClick={()=>setShowCart(false)}>
-          <div style={{width:400,background:"#111120",height:"100%",overflow:"auto",padding:24}} onClick={e=>e.stopPropagation()}>
+          <div style={{width:400,background:"var(--bg-card)",height:"100%",overflow:"auto",padding:24}} onClick={e=>e.stopPropagation()}>
             <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:20}}>
               <h2 style={{fontSize:18,fontWeight:800,margin:0}}>Your Cart</h2>
-              <button onClick={()=>setShowCart(false)} style={{border:"none",background:"transparent",cursor:"pointer",fontSize:20,color:"rgba(255,255,255,0.35)"}}>×</button>
+              <button onClick={()=>setShowCart(false)} style={{border:"none",background:"transparent",cursor:"pointer",fontSize:20,color:"var(--text-muted)"}}>×</button>
             </div>
             {cartItems.length===0 ? (
-              <div style={{textAlign:"center",padding:48,color:"rgba(255,255,255,0.35)"}}><ShoppingCart style={{width:48,height:48,margin:"0 auto 12px"}}/><p>Cart is empty</p></div>
+              <div style={{textAlign:"center",padding:48,color:"var(--text-muted)"}}><ShoppingCart style={{width:48,height:48,margin:"0 auto 12px"}}/><p>Cart is empty</p></div>
             ) : (
               <>
                 {cartItems.map(item=>(
                   <div key={item.id} style={{display:"flex",alignItems:"center",gap:12,padding:"12px 0",borderBottom:"0.5px solid #f0f0f0"}}>
                     <div style={{flex:1}}>
-                      <p style={{fontSize:12,fontWeight:700,color:"white",margin:0}}>{item.name}</p>
-                      <p style={{fontSize:10,color:"rgba(255,255,255,0.35)",margin:"2px 0 0"}}>Rs.{item.effective_price} each</p>
+                      <p style={{fontSize:12,fontWeight:700,color:"var(--text)",margin:0}}>{item.name}</p>
+                      <p style={{fontSize:10,color:"var(--text-muted)",margin:"2px 0 0"}}>Rs.{item.effective_price} each</p>
                     </div>
                     <div style={{display:"flex",alignItems:"center",gap:8}}>
-                      <button onClick={()=>removeFromCart(item.id)} style={{width:26,height:26,borderRadius:"50%",border:"0.5px solid rgba(255,255,255,0.1)",background:"#111120",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}}><Minus style={{width:12,height:12}}/></button>
+                      <button onClick={()=>removeFromCart(item.id)} style={{width:26,height:26,borderRadius:"50%",border:"0.5px solid var(--border-md)",background:"var(--bg-card)",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}}><Minus style={{width:12,height:12}}/></button>
                       <span style={{fontSize:13,fontWeight:700,width:24,textAlign:"center"}}>{item.qty}</span>
-                      <button onClick={()=>addToCart(item)} style={{width:26,height:26,borderRadius:"50%",background:"#e85d24",border:"none",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}}><Plus style={{width:12,height:12,color:"white"}}/></button>
+                      <button onClick={()=>addToCart(item)} style={{width:26,height:26,borderRadius:"50%",background:"#e85d24",border:"none",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}}><Plus style={{width:12,height:12}}/></button>
                     </div>
                     <span style={{fontSize:13,fontWeight:700,minWidth:70,textAlign:"right"}}>Rs.{(item.effective_price*item.qty).toFixed(0)}</span>
                   </div>
@@ -176,13 +176,13 @@ export default function CustomerProducts() {
                     <span style={{fontSize:18,fontWeight:800,color:"#e85d24"}}>Rs.{cartTotal.toFixed(0)}</span>
                   </div>
                   <textarea placeholder="Add notes for the order (optional)..." value={notes} onChange={e=>setNotes(e.target.value)}
-                    style={{width:"100%",border:"0.5px solid rgba(255,255,255,0.1)",borderRadius:8,padding:"10px 12px",fontSize:12,marginBottom:12,resize:"none",outline:"none",height:72}} />
+                    style={{width:"100%",border:"0.5px solid var(--border-md)",borderRadius:8,padding:"10px 12px",fontSize:12,marginBottom:12,resize:"none",outline:"none",height:72}} />
                   <button onClick={placeOrder} disabled={placing}
                     style={{width:"100%",background:placing?"#f3f4f6":"#e85d24",color:placing?"#9ca3af":"white",border:"none",padding:"13px",borderRadius:10,fontSize:14,fontWeight:700,cursor:placing?"not-allowed":"pointer",display:"flex",alignItems:"center",justifyContent:"center",gap:8}}>
                     <Send style={{width:16,height:16}} />
                     {placing?"Placing Order...":"Send Order Request"}
                   </button>
-                  <p style={{fontSize:10,color:"rgba(255,255,255,0.35)",textAlign:"center",marginTop:8}}>Owner will confirm and generate invoice</p>
+                  <p style={{fontSize:10,color:"var(--text-muted)",textAlign:"center",marginTop:8}}>Owner will confirm and generate invoice</p>
                 </div>
               </>
             )}

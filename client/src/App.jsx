@@ -1,6 +1,8 @@
-﻿import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+﻿import { useEffect } from "react";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import useAuthStore, { useCustomerAuthStore } from "./store/authStore";
+import useThemeStore from "./store/themeStore";
 
 import Landing from "./pages/landing/Landing";
 import Login from "./pages/auth/Login";
@@ -34,9 +36,26 @@ const CustomerRoute = ({ children }) => {
 };
 
 export default function App() {
+  const { theme } = useThemeStore();
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === "light") {
+      root.classList.add("light-mode");
+      root.classList.remove("dark-mode");
+    } else {
+      root.classList.remove("light-mode");
+      root.classList.add("dark-mode");
+    }
+  }, [theme]);
+
+  const toastStyle = theme === "light"
+    ? { background:"#fff", color:"#0f0f1a", border:"0.5px solid rgba(0,0,0,0.1)", fontSize:"13px", fontWeight:"500" }
+    : { background:"#111120", color:"white", border:"0.5px solid rgba(255,255,255,0.1)", fontSize:"13px", fontWeight:"500" };
+
   return (
     <BrowserRouter>
-      <Toaster position="top-right" toastOptions={{ duration:3000, style:{fontSize:"13px",fontWeight:"500"} }} />
+      <Toaster position="top-right" toastOptions={{ duration:3000, style:toastStyle }} />
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
