@@ -4,6 +4,7 @@ import { Toaster } from "react-hot-toast";
 import useAuthStore, { useCustomerAuthStore } from "./store/authStore";
 import useThemeStore from "./store/themeStore";
 import ErrorBoundary from "./components/ErrorBoundary";
+import PWAInstall from "./components/PWAInstall";
 
 import Landing from "./pages/landing/Landing";
 import Login from "./pages/auth/Login";
@@ -50,7 +51,8 @@ export default function App() {
   return (
     <ErrorBoundary>
       <BrowserRouter>
-        <Toaster position="top-right" toastOptions={{ duration:3000, style:toastStyle }} />
+        <PWAInstall />
+      <Toaster position="top-right" toastOptions={{ duration:3000, style:toastStyle }} />
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/login" element={<Login />} />
