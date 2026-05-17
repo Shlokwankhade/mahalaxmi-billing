@@ -1,274 +1,121 @@
 ﻿import { useEffect, useState, useRef } from "react";
-import { Search, Plus, Package, AlertTriangle, TrendingUp, Trash2, PlusCircle, Camera, X, Upload, Eye } from "lucide-react";
-import { productAPI, imageAPI, stockAPI } from "../../services/api";
+import { Plus, Search, AlertTriangle, Camera, Package, TrendingUp, Edit2, Trash2, X, ChevronDown } from "lucide-react";
+import { productAPI, imageAPI } from "../../services/api";
+import useThemeStore from "../../store/themeStore";
 import toast from "react-hot-toast";
-import useAuthStore from "../../store/authStore";
 
 const CATS = ["all","earphone","cable","battery","cover","charger","speaker","other"];
 
-function CameraModal({ productId, productName, onClose, onUploaded }) {
-  const videoRef = useRef(null);
-  const canvasRef = useRef(null);
-  const [stream, setStream] = useState(null);
-  const [captured, setCaptured] = useState(null);
-  const [uploading, setUploading] = useState(false);
-  const [mode, setMode] = useState("camera");
-  const fileRef = useRef(null);
-
-  useEffect(() => {
-    startCamera();
-    return () => stopCamera();
-  }, []);
-
-  const startCamera = async () => {
-    try {
-      const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode:"environment" }, audio: false });
-      setStream(s);
-      if (videoRef.current) videoRef.current.srcObject = s;
-    } catch {
-      toast.error("Camera not available. Use file upload instead.");
-      setMode("file");
-    }
-  };
-
-  const stopCamera = () => {
-    if (stream) stream.getTracks().forEach(t => t.stop());
-  };
-
-  const capture = () => {
-    const video = videoRef.current;
-    const canvas = canvasRef.current;
-    if (!video || !canvas) return;
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-    canvas.getContext("2d").drawImage(video, 0, 0);
-    setCaptured(canvas.toDataURL("image/jpeg", 0.85));
-    stopCamera();
-  };
-
-  const handleFileUpload = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => setCaptured(ev.target.result);
-    reader.readAsDataURL(file);
-  };
-
-  const uploadImage = async () => {
-    if (!captured) return;
-    setUploading(true);
-    try {
-      await imageAPI.upload({ product_id: productId, image_base64: captured, file_type: "jpeg" });
-      toast.success("Photo saved!");
-      onUploaded();
-      onClose();
-    } catch(e) {
-      toast.error(e.response?.data?.message || "Upload failed");
-    } finally { setUploading(false); }
-  };
-
-  const retake = async () => {
-    setCaptured(null);
-    await startCamera();
-  };
-
-  return (
-    <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.85)",zIndex:300,display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
-      <div style={{background:"var(--bg-card)",borderRadius:16,width:"100%",maxWidth:480,overflow:"hidden"}}>
-        <div style={{padding:"16px 20px",borderBottom:"0.5px solid #f0f0f0",display:"flex",alignItems:"center",justifyContent:"space-between"}}>
-          <div>
-            <p style={{fontSize:14,fontWeight:700,color:"var(--text)",margin:0}}>Add Product Photo</p>
-            <p style={{fontSize:11,color:"var(--text-muted)",margin:"2px 0 0"}}>{productName}</p>
-          </div>
-          <button onClick={()=>{stopCamera();onClose();}} style={{border:"none",background:"transparent",cursor:"pointer",color:"var(--text-muted)"}}><X style={{width:20,height:20}} /></button>
-        </div>
-
-        <div style={{padding:20}}>
-          {!captured ? (
-            <>
-              {mode==="camera" ? (
-                <div style={{position:"relative",borderRadius:12,overflow:"hidden",background:"#000",marginBottom:16}}>
-                  <video ref={videoRef} autoPlay playsInline style={{width:"100%",height:280,objectFit:"cover",display:"block"}} />
-                  <canvas ref={canvasRef} style={{display:"none"}} />
-                </div>
-              ) : (
-                <div style={{height:280,border:"2px dashed #e5e7eb",borderRadius:12,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:12,marginBottom:16,background:"var(--bg-hover)",cursor:"pointer"}} onClick={()=>fileRef.current?.click()}>
-                  <Upload style={{width:36,height:36,color:"#d1d5db"}} />
-                  <p style={{fontSize:13,color:"var(--text-muted)",margin:0}}>Click to select photo</p>
-                  <input ref={fileRef} type="file" accept="image/*" style={{display:"none"}} onChange={handleFileUpload} />
-                </div>
-              )}
-              <div style={{display:"flex",gap:8}}>
-                {mode==="camera" && (
-                  <button onClick={capture} style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",gap:8,padding:"11px",background:"#e85d24",color:"var(--text)",border:"none",borderRadius:10,fontSize:13,fontWeight:700,cursor:"pointer"}}>
-                    <Camera style={{width:16,height:16}} /> Capture Photo
-                  </button>
-                )}
-                <button onClick={()=>{setMode(m=>m==="camera"?"file":"camera");setCaptured(null);}} style={{flex:mode==="camera"?0:1,padding:"11px 16px",background:"var(--bg-hover)",color:"rgba(255,255,255,0.6)",border:"none",borderRadius:10,fontSize:12,fontWeight:600,cursor:"pointer",display:"flex",alignItems:"center",gap:6,justifyContent:"center"}}>
-                  <Upload style={{width:14,height:14}} />{mode==="camera"?"File":"Camera"}
-                </button>
-              </div>
-            </>
-          ) : (
-            <>
-              <div style={{borderRadius:12,overflow:"hidden",marginBottom:16}}>
-                <img src={captured} alt="captured" style={{width:"100%",height:280,objectFit:"cover",display:"block"}} />
-              </div>
-              <div style={{display:"flex",gap:8}}>
-                <button onClick={retake} style={{flex:1,padding:"11px",background:"var(--bg-hover)",color:"rgba(255,255,255,0.6)",border:"none",borderRadius:10,fontSize:13,fontWeight:600,cursor:"pointer"}}>Retake</button>
-                <button onClick={uploadImage} disabled={uploading} style={{flex:2,display:"flex",alignItems:"center",justifyContent:"center",gap:8,padding:"11px",background:uploading?"#f3f4f6":"#e85d24",color:uploading?"#9ca3af":"white",border:"none",borderRadius:10,fontSize:13,fontWeight:700,cursor:uploading?"not-allowed":"pointer"}}>
-                  {uploading ? "Saving..." : <><Upload style={{width:16,height:16}} /> Save Photo</>}
-                </button>
-              </div>
-            </>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function AddProductModal({ onClose, onSave }) {
-  const [form, setForm] = useState({ name:"",sku:"",brand:"U&i",category:"earphone",buying_price:"",selling_price:"",total_stock:"0",low_stock_alert:"10",unit:"piece",description:"" });
+function AddProductModal({ onClose, onSave, editProduct }) {
+  const { theme } = useThemeStore();
+  const dk = theme === "dark";
+  const [form, setForm] = useState(editProduct || { name:"",brand:"U&i",sku:"",category:"earphone",buying_price:"",selling_price:"",available_stock:"",low_stock_alert:10,description:"" });
   const [loading, setLoading] = useState(false);
-  const set = (k,v) => setForm(f=>({...f,[k]:v}));
+  const [imgLoading, setImgLoading] = useState(false);
+  const [preview, setPreview] = useState(editProduct?.image_url||null);
+  const fileRef = useRef();
 
-  const submit = async () => {
-    if (!form.name||!form.sku||!form.buying_price||!form.selling_price) return toast.error("Fill all required fields");
+  const handleImage = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setImgLoading(true);
+    try {
+      const reader = new FileReader();
+      reader.onload = () => setPreview(reader.result);
+      reader.readAsDataURL(file);
+      const fd = new FormData(); fd.append("image", file);
+      const res = await imageAPI.upload(fd);
+      setForm(f => ({ ...f, image_url: res.data.url }));
+      toast.success("Photo uploaded!");
+    } catch { toast.error("Upload failed"); }
+    finally { setImgLoading(false); }
+  };
+
+  const handleSave = async () => {
+    if (!form.name || !form.sku || !form.selling_price) return toast.error("Name, SKU and price required");
     setLoading(true);
     try {
-      await productAPI.create({ ...form, buying_price:+form.buying_price, selling_price:+form.selling_price, total_stock:+form.total_stock||0, low_stock_alert:+form.low_stock_alert||10 });
-      toast.success("Product added!");
+      if (editProduct) await productAPI.update(editProduct.id, form);
+      else await productAPI.create(form);
+      toast.success(editProduct ? "Product updated!" : "Product added!");
       onSave();
-    } catch(e) { toast.error(e.response?.data?.message||"Error"); }
+    } catch(e) { toast.error(e.response?.data?.message || "Error"); }
     finally { setLoading(false); }
   };
 
+  const tc  = dk ? "white" : "#111118";
+  const mc  = dk ? "rgba(255,255,255,0.4)" : "#8888a8";
+  const cbg = dk ? "#111120" : "#ffffff";
+  const cbr = dk ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)";
+
   return (
-    <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.5)",zIndex:200,display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
-      <div style={{background:"var(--bg-card)",borderRadius:16,width:"100%",maxWidth:520,maxHeight:"90vh",display:"flex",flexDirection:"column"}}>
-        <div style={{padding:"16px 20px",borderBottom:"0.5px solid #f0f0f0",display:"flex",alignItems:"center",justifyContent:"space-between"}}>
-          <p style={{fontSize:15,fontWeight:700,color:"var(--text)",margin:0}}>Add New Product</p>
-          <button onClick={onClose} style={{border:"none",background:"transparent",cursor:"pointer",color:"var(--text-muted)"}}><X style={{width:18,height:18}} /></button>
+    <div style={{ position:"fixed",inset:0,background:"rgba(0,0,0,0.6)",zIndex:200,display:"flex",alignItems:"flex-end",justifyContent:"center" }}>
+      <div style={{ background:cbg,borderRadius:"20px 20px 0 0",width:"100%",maxWidth:520,maxHeight:"92vh",display:"flex",flexDirection:"column",boxShadow:"0 -8px 32px rgba(0,0,0,0.3)",animation:"slideUp 0.3s ease" }}>
+        <style>{`@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}`}</style>
+        <div style={{ padding:"16px 20px",borderBottom:`0.5px solid ${cbr}`,display:"flex",alignItems:"center",justifyContent:"space-between",flexShrink:0 }}>
+          <p style={{ fontSize:16,fontWeight:700,color:tc,margin:0 }}>{editProduct?"Edit Product":"Add Product"}</p>
+          <button onClick={onClose} style={{ border:"none",background:"transparent",cursor:"pointer",color:mc,display:"flex",padding:4 }}><X style={{ width:20,height:20 }}/></button>
         </div>
-        <div style={{padding:20,overflowY:"auto",display:"grid",gridTemplateColumns:"1fr 1fr",gap:14}}>
-          <div style={{gridColumn:"1/-1"}}>
-            <label style={{fontSize:11,fontWeight:600,color:"var(--text-sub)",display:"block",marginBottom:6}}>Product Name *</label>
-            <input className="input" value={form.name} onChange={e=>set("name",e.target.value)} placeholder="U&i Unity-3 Neckband" />
+        <div style={{ padding:"16px 20px",overflowY:"auto",flex:1,display:"flex",flexDirection:"column",gap:14 }}>
+          {/* Photo */}
+          <div style={{ display:"flex",alignItems:"center",gap:14 }}>
+            <div onClick={()=>fileRef.current?.click()} style={{ width:72,height:72,borderRadius:14,border:`2px dashed ${cbr}`,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",overflow:"hidden",flexShrink:0,background:dk?"rgba(255,255,255,0.03)":"rgba(0,0,0,0.03)" }}>
+              {imgLoading?<div style={{ width:20,height:20,border:"2px solid #e85d24",borderTopColor:"transparent",borderRadius:"50%",animation:"spin 0.6s linear infinite" }}/>
+              :preview?<img src={preview} alt="" style={{ width:"100%",height:"100%",objectFit:"cover" }}/>
+              :<Camera style={{ width:24,height:24,color:mc }}/>}
+            </div>
+            <div>
+              <p style={{ fontSize:13,fontWeight:600,color:tc,margin:0 }}>Product Photo</p>
+              <p style={{ fontSize:11,color:mc,margin:"3px 0 0" }}>Tap to take photo or upload</p>
+              <input ref={fileRef} type="file" accept="image/*" capture="environment" style={{ display:"none" }} onChange={handleImage}/>
+            </div>
           </div>
+          {/* Form fields */}
+          {[
+            { label:"Product Name *", key:"name", placeholder:"U&i Neckband X1" },
+            { label:"Brand", key:"brand", placeholder:"U&i" },
+            { label:"SKU *", key:"sku", placeholder:"UNK-X1" },
+          ].map(f=>(
+            <div key={f.key}>
+              <label style={{ fontSize:12,fontWeight:600,color:mc,display:"block",marginBottom:6 }}>{f.label}</label>
+              <input className="input" value={form[f.key]||""} onChange={e=>setForm({...form,[f.key]:e.target.value})} placeholder={f.placeholder} style={{ fontSize:15 }} />
+            </div>
+          ))}
           <div>
-            <label style={{fontSize:11,fontWeight:600,color:"var(--text-sub)",display:"block",marginBottom:6}}>SKU *</label>
-            <input className="input" value={form.sku} onChange={e=>set("sku",e.target.value)} placeholder="UINB-5652" />
-          </div>
-          <div>
-            <label style={{fontSize:11,fontWeight:600,color:"var(--text-sub)",display:"block",marginBottom:6}}>Brand</label>
-            <input className="input" value={form.brand} onChange={e=>set("brand",e.target.value)} />
-          </div>
-          <div>
-            <label style={{fontSize:11,fontWeight:600,color:"var(--text-sub)",display:"block",marginBottom:6}}>Category *</label>
-            <select className="input" value={form.category} onChange={e=>set("category",e.target.value)}>
-              {["earphone","cable","battery","cover","charger","speaker","other"].map(c=><option key={c} value={c}>{c}</option>)}
+            <label style={{ fontSize:12,fontWeight:600,color:mc,display:"block",marginBottom:6 }}>Category</label>
+            <select className="input" value={form.category} onChange={e=>setForm({...form,category:e.target.value})} style={{ fontSize:15 }}>
+              {["earphone","cable","battery","cover","charger","speaker","other"].map(c=><option key={c} value={c}>{c.charAt(0).toUpperCase()+c.slice(1)}</option>)}
             </select>
           </div>
-          <div>
-            <label style={{fontSize:11,fontWeight:600,color:"var(--text-sub)",display:"block",marginBottom:6}}>Unit</label>
-            <input className="input" value={form.unit} onChange={e=>set("unit",e.target.value)} placeholder="piece" />
-          </div>
-          <div>
-            <label style={{fontSize:11,fontWeight:600,color:"var(--text-sub)",display:"block",marginBottom:6}}>Buying Price (Rs.) *</label>
-            <input className="input" type="number" value={form.buying_price} onChange={e=>set("buying_price",e.target.value)} placeholder="0" />
-          </div>
-          <div>
-            <label style={{fontSize:11,fontWeight:600,color:"var(--text-sub)",display:"block",marginBottom:6}}>Selling Price (Rs.) *</label>
-            <input className="input" type="number" value={form.selling_price} onChange={e=>set("selling_price",e.target.value)} placeholder="0" />
-          </div>
-          <div>
-            <label style={{fontSize:11,fontWeight:600,color:"var(--text-sub)",display:"block",marginBottom:6}}>Opening Stock</label>
-            <input className="input" type="number" value={form.total_stock} onChange={e=>set("total_stock",e.target.value)} placeholder="0" />
-          </div>
-          <div>
-            <label style={{fontSize:11,fontWeight:600,color:"var(--text-sub)",display:"block",marginBottom:6}}>Low Stock Alert</label>
-            <input className="input" type="number" value={form.low_stock_alert} onChange={e=>set("low_stock_alert",e.target.value)} placeholder="10" />
-          </div>
-          <div style={{gridColumn:"1/-1"}}>
-            <label style={{fontSize:11,fontWeight:600,color:"var(--text-sub)",display:"block",marginBottom:6}}>Description</label>
-            <textarea className="input" rows={2} value={form.description} onChange={e=>set("description",e.target.value)} style={{resize:"none"}} />
-          </div>
-        </div>
-        <div style={{padding:"14px 20px",borderTop:"0.5px solid #f0f0f0",display:"flex",gap:10,justifyContent:"flex-end"}}>
-          <button onClick={onClose} className="btn-secondary">Cancel</button>
-          <button onClick={submit} disabled={loading} className="btn-primary">{loading?"Saving...":"Add Product"}</button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function AddStockModal({ product, onClose, onSave }) {
-  const [qty, setQty] = useState("");
-  const [note, setNote] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [ledger, setLedger] = useState([]);
-
-  useEffect(() => {
-    stockAPI.getLedger(product.id).then(r=>setLedger(r.data.data||[])).catch(()=>{});
-  }, [product.id]);
-
-  const submit = async () => {
-    if (!qty||+qty<=0) return toast.error("Enter valid quantity");
-    setLoading(true);
-    try {
-      await productAPI.addStock(product.id, { quantity:+qty, note });
-      toast.success("Added "+qty+" units to "+product.name);
-      onSave();
-    } catch(e) { toast.error(e.response?.data?.message||"Error"); }
-    finally { setLoading(false); }
-  };
-
-  return (
-    <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.5)",zIndex:200,display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
-      <div style={{background:"var(--bg-card)",borderRadius:16,width:"100%",maxWidth:440}}>
-        <div style={{padding:"16px 20px",borderBottom:"0.5px solid #f0f0f0",display:"flex",alignItems:"center",justifyContent:"space-between"}}>
-          <div>
-            <p style={{fontSize:14,fontWeight:700,color:"var(--text)",margin:0}}>Add Stock</p>
-            <p style={{fontSize:11,color:"var(--text-muted)",margin:"2px 0 0"}}>{product.name}</p>
-          </div>
-          <button onClick={onClose} style={{border:"none",background:"transparent",cursor:"pointer",color:"var(--text-muted)"}}><X style={{width:18,height:18}} /></button>
-        </div>
-        <div style={{padding:20}}>
-          <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:8,marginBottom:16}}>
-            {[{label:"Total Stock",value:product.total_stock,color:"var(--text)",bg:"#f9fafb"},{label:"Available",value:product.available_stock,color:"#15803d",bg:"#f0fdf4"},{label:"Sold",value:product.sold_quantity,color:"#2563eb",bg:"#eff6ff"}].map(s=>(
-              <div key={s.label} style={{background:s.bg,borderRadius:10,padding:"10px 12px",textAlign:"center"}}>
-                <p style={{fontSize:9,color:"var(--text-muted)",margin:0,fontWeight:600,textTransform:"uppercase"}}>{s.label}</p>
-                <p style={{fontSize:20,fontWeight:800,color:s.color,margin:"4px 0 0"}}>{s.value}</p>
-              </div>
-            ))}
-          </div>
-          <div style={{marginBottom:12}}>
-            <label style={{fontSize:11,fontWeight:600,color:"var(--text-sub)",display:"block",marginBottom:6}}>Quantity to Add *</label>
-            <input className="input" type="number" min="1" value={qty} onChange={e=>setQty(e.target.value)} placeholder="Enter quantity" autoFocus style={{fontSize:16,fontWeight:700}} />
-          </div>
-          <div style={{marginBottom:16}}>
-            <label style={{fontSize:11,fontWeight:600,color:"var(--text-sub)",display:"block",marginBottom:6}}>Note (optional)</label>
-            <input className="input" value={note} onChange={e=>setNote(e.target.value)} placeholder="From supplier, batch no..." />
-          </div>
-          {ledger.length>0 && (
-            <div style={{background:"var(--bg-hover)",borderRadius:10,padding:12,maxHeight:120,overflowY:"auto"}}>
-              <p style={{fontSize:10,fontWeight:700,color:"var(--text-muted)",margin:"0 0 8px",textTransform:"uppercase"}}>Recent Stock History</p>
-              {ledger.slice(0,5).map(l=>(
-                <div key={l.id} style={{display:"flex",justifyContent:"space-between",fontSize:10,padding:"3px 0",color:"var(--text-sub)"}}>
-                  <span style={{textTransform:"capitalize"}}>{l.type} — {l.note||"—"}</span>
-                  <span style={{fontWeight:700,color:l.type==="sale"?"#b91c1c":"#15803d"}}>{l.type==="sale"?"-":"+"}{l.quantity}</span>
-                </div>
-              ))}
+          <div style={{ display:"grid",gridTemplateColumns:"1fr 1fr",gap:10 }}>
+            <div>
+              <label style={{ fontSize:12,fontWeight:600,color:mc,display:"block",marginBottom:6 }}>Buying Price (Rs.)</label>
+              <input type="number" className="input" value={form.buying_price||""} onChange={e=>setForm({...form,buying_price:e.target.value})} placeholder="0" style={{ fontSize:15 }} />
             </div>
-          )}
+            <div>
+              <label style={{ fontSize:12,fontWeight:600,color:mc,display:"block",marginBottom:6 }}>Selling Price (Rs.) *</label>
+              <input type="number" className="input" value={form.selling_price||""} onChange={e=>setForm({...form,selling_price:e.target.value})} placeholder="0" style={{ fontSize:15 }} />
+            </div>
+          </div>
+          <div style={{ display:"grid",gridTemplateColumns:"1fr 1fr",gap:10 }}>
+            <div>
+              <label style={{ fontSize:12,fontWeight:600,color:mc,display:"block",marginBottom:6 }}>Stock Quantity</label>
+              <input type="number" className="input" value={form.available_stock||""} onChange={e=>setForm({...form,available_stock:e.target.value})} placeholder="0" style={{ fontSize:15 }} />
+            </div>
+            <div>
+              <label style={{ fontSize:12,fontWeight:600,color:mc,display:"block",marginBottom:6 }}>Low Stock Alert</label>
+              <input type="number" className="input" value={form.low_stock_alert||10} onChange={e=>setForm({...form,low_stock_alert:+e.target.value})} style={{ fontSize:15 }} />
+            </div>
+          </div>
         </div>
-        <div style={{padding:"14px 20px",borderTop:"0.5px solid #f0f0f0",display:"flex",gap:10,justifyContent:"flex-end"}}>
-          <button onClick={onClose} className="btn-secondary">Cancel</button>
-          <button onClick={submit} disabled={loading} className="btn-primary">{loading?"Adding...":"Add Stock"}</button>
+        <div style={{ padding:"14px 20px",borderTop:`0.5px solid ${cbr}`,flexShrink:0,display:"flex",gap:10 }}>
+          <button onClick={onClose} className="btn-secondary" style={{ flex:1,justifyContent:"center" }}>Cancel</button>
+          <button onClick={handleSave} disabled={loading} className="btn-primary" style={{ flex:2,justifyContent:"center",fontSize:14 }}>
+            {loading?"Saving...":(editProduct?"Save Changes":"Add Product")}
+          </button>
         </div>
       </div>
+      <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
     </div>
   );
 }
@@ -279,150 +126,208 @@ export default function Inventory() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const [showAdd, setShowAdd] = useState(false);
-  const [stockProduct, setStockProduct] = useState(null);
-  const [cameraProduct, setCameraProduct] = useState(null);
-  const [lowStockOnly, setLowStockOnly] = useState(false);
-  const [previewImg, setPreviewImg] = useState(null);
-  const { user } = useAuthStore();
+  const [editProduct, setEditProduct] = useState(null);
+  const { theme } = useThemeStore();
+  const dk = theme === "dark";
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+
+  useEffect(() => {
+    const fn = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener("resize", fn);
+    return () => window.removeEventListener("resize", fn);
+  }, []);
 
   const load = async () => {
     setLoading(true);
     try {
-      const params = {};
-      if (search) params.search = search;
-      if (category!=="all") params.category = category;
-      if (lowStockOnly) params.lowStock = "true";
-      const res = await productAPI.getAll(params);
-      setProducts(res.data.data||[]);
-    } catch { toast.error("Failed to load products"); }
+      const res = await productAPI.getAll();
+      setProducts(res.data.data || []);
+    } catch { toast.error("Failed to load"); }
     finally { setLoading(false); }
   };
 
-  useEffect(()=>{ load(); },[search,category,lowStockOnly]);
+  useEffect(() => { load(); }, []);
 
-  const handleDelete = async (id,name) => {
-    if (!confirm("Deactivate \""+name+"\"?")) return;
-    try { await productAPI.remove(id); toast.success("Deactivated"); load(); }
-    catch { toast.error("Failed"); }
+  const deleteProduct = async (id) => {
+    if (!window.confirm("Delete this product?")) return;
+    try { await productAPI.remove(id); toast.success("Deleted!"); load(); }
+    catch { toast.error("Cannot delete — used in invoices"); }
   };
 
-  const totalValue = products.reduce((s,p)=>s+(p.available_stock*p.selling_price),0);
-  const lowCount = products.filter(p=>p.available_stock<=p.low_stock_alert).length;
+  const filtered = products.filter(p => {
+    const matchSearch = p.name?.toLowerCase().includes(search.toLowerCase()) || p.sku?.toLowerCase().includes(search.toLowerCase());
+    const matchCat = category === "all" || p.category === category || (category === "low_stock" && p.available_stock <= (p.low_stock_alert||10));
+    return matchSearch && matchCat;
+  });
+
+  const totalValue = products.reduce((s,p) => s+(p.available_stock*p.buying_price), 0);
+  const lowStock   = products.filter(p => p.available_stock <= (p.low_stock_alert||10)).length;
+
+  const tc  = dk ? "white" : "#111118";
+  const mc  = dk ? "rgba(255,255,255,0.4)" : "#8888a8";
+  const cbg = dk ? "#111120" : "#ffffff";
+  const cbr = dk ? "rgba(255,255,255,0.07)" : "rgba(0,0,0,0.08)";
 
   return (
-    <div style={{padding:"clamp(12px, 3vw, 24px)",maxWidth:1400,fontFamily:"Inter,system-ui,sans-serif",background:"var(--bg)"}}>
+    <div style={{ padding:isMobile?"12px 12px 80px":24, minHeight:"100%", fontFamily:"Inter,system-ui,sans-serif", background:"var(--bg)" }}>
+      <style>{`@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}} @keyframes spin{to{transform:rotate(360deg)}}`}</style>
+
       {/* Header */}
-      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:20}}>
+      <div style={{ display:"flex",alignItems:"flex-start",justifyContent:"space-between",marginBottom:14,gap:10 }}>
         <div>
-          <h1 style={{fontSize:20,fontWeight:800,color:"var(--text)",margin:0}}>Inventory</h1>
-          <p style={{fontSize:12,color:"var(--text-muted)",margin:"4px 0 0"}}>{products.length} products · Stock value: Rs.{totalValue.toLocaleString("en-IN")}</p>
+          <h1 style={{ fontSize:isMobile?18:20,fontWeight:800,color:tc,margin:0 }}>Inventory</h1>
+          <p style={{ fontSize:11,color:mc,margin:"3px 0 0" }}>{products.length} products · Stock value: Rs.{totalValue.toLocaleString("en-IN")}</p>
         </div>
-        {user?.role==="owner" && (
-          <button onClick={()=>setShowAdd(true)} className="btn-primary"><Plus style={{width:15,height:15}} /> Add Product</button>
-        )}
+        <button onClick={()=>setShowAdd(true)} className="btn-primary" style={{ flexShrink:0,padding:"10px 16px",fontSize:13 }}>
+          <Plus style={{ width:15,height:15 }}/> Add
+        </button>
       </div>
 
-      {/* Stats */}
-      <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:10,marginBottom:16}}>
-        <div className="stat-card" style={{display:"flex",gap:12,alignItems:"center"}}>
-          <div style={{width:36,height:36,background:"#ede9fe",borderRadius:10,display:"flex",alignItems:"center",justifyContent:"center"}}><Package style={{width:17,height:17,color:"#7c3aed"}} /></div>
-          <div><p style={{fontSize:10,color:"var(--text-muted)",margin:0}}>Total Products</p><p style={{fontSize:20,fontWeight:800,color:"var(--text)",margin:"2px 0 0"}}>{products.length}</p></div>
-        </div>
-        <div className="stat-card" style={{display:"flex",gap:12,alignItems:"center"}}>
-          <div style={{width:36,height:36,background:"#fef9c3",borderRadius:10,display:"flex",alignItems:"center",justifyContent:"center"}}><AlertTriangle style={{width:17,height:17,color:"#a16207"}} /></div>
-          <div><p style={{fontSize:10,color:"var(--text-muted)",margin:0}}>Low Stock Items</p><p style={{fontSize:20,fontWeight:800,color:"#a16207",margin:"2px 0 0"}}>{lowCount}</p></div>
-        </div>
-        <div className="stat-card" style={{display:"flex",gap:12,alignItems:"center"}}>
-          <div style={{width:36,height:36,background:"#dcfce7",borderRadius:10,display:"flex",alignItems:"center",justifyContent:"center"}}><TrendingUp style={{width:17,height:17,color:"#15803d"}} /></div>
-          <div><p style={{fontSize:10,color:"var(--text-muted)",margin:0}}>Stock Value</p><p style={{fontSize:20,fontWeight:800,color:"#15803d",margin:"2px 0 0"}}>Rs.{(totalValue/1000).toFixed(1)}K</p></div>
-        </div>
+      {/* Stat Cards - horizontal scroll on mobile */}
+      <div style={{ display:"flex",gap:10,overflowX:"auto",WebkitOverflowScrolling:"touch",marginBottom:14,paddingBottom:4 }}>
+        {[
+          { label:"Total Products", value:products.length,                           color:"#a78bfa", bg:"rgba(167,139,250,0.1)", icon:"📦" },
+          { label:"Low Stock",      value:lowStock,                                  color:"#fbbf24", bg:"rgba(251,191,36,0.1)",  icon:"⚠️" },
+          { label:"Stock Value",    value:`Rs.${(totalValue/1000).toFixed(1)}K`,     color:"#22c55e", bg:"rgba(34,197,94,0.1)",   icon:"📈" },
+          { label:"Out of Stock",   value:products.filter(p=>p.available_stock===0).length, color:"#f87171", bg:"rgba(248,113,113,0.1)",icon:"🚫" },
+        ].map(s=>(
+          <div key={s.label} style={{ background:cbg,border:`0.5px solid ${cbr}`,borderRadius:12,padding:"12px 14px",flexShrink:0,minWidth:isMobile?130:160 }}>
+            <div style={{ display:"flex",alignItems:"center",gap:8,marginBottom:8 }}>
+              <span style={{ fontSize:20 }}>{s.icon}</span>
+              <p style={{ fontSize:10,color:mc,margin:0,fontWeight:500 }}>{s.label}</p>
+            </div>
+            <p style={{ fontSize:isMobile?20:22,fontWeight:900,color:s.color,margin:0 }}>{s.value}</p>
+          </div>
+        ))}
       </div>
 
-      {/* Filters */}
-      <div style={{background:"var(--bg-card)",border:"0.5px solid var(--border)",borderRadius:14,padding:12,marginBottom:12,display:"flex",gap:10,alignItems:"center",flexWrap:"wrap"}}>
-        <div style={{position:"relative",flex:1,minWidth:200}}>
-          <Search style={{position:"absolute",left:10,top:"50%",transform:"translateY(-50%)",width:14,height:14,color:"var(--text-muted)"}} />
-          <input style={{width:"100%",border:"0.5px solid var(--border-md)",borderRadius:8,padding:"8px 12px 8px 32px",fontSize:12,outline:"none",background:"var(--bg-hover)"}} placeholder="Search by name or SKU..." value={search} onChange={e=>setSearch(e.target.value)} />
+      {/* Search + Filter */}
+      <div style={{ background:cbg,border:`0.5px solid ${cbr}`,borderRadius:12,padding:"10px 14px",marginBottom:10 }}>
+        <div style={{ display:"flex",gap:10,alignItems:"center",marginBottom:10 }}>
+          <Search style={{ width:15,height:15,color:mc,flexShrink:0 }} />
+          <input style={{ flex:1,border:"none",outline:"none",fontSize:14,background:"transparent",color:tc,fontFamily:"inherit" }} placeholder="Search by name or SKU..." value={search} onChange={e=>setSearch(e.target.value)} />
         </div>
-        <div style={{display:"flex",gap:4,flexWrap:"wrap"}}>
+        {/* Category filter - single row horizontal scroll */}
+        <div style={{ display:"flex",gap:6,overflowX:"auto",WebkitOverflowScrolling:"touch",paddingBottom:2 }}>
           {CATS.map(c=>(
-            <button key={c} onClick={()=>setCategory(c)} style={{padding:"6px 12px",borderRadius:7,border:"0.5px solid",fontSize:11,fontWeight:600,cursor:"pointer",textTransform:"capitalize",transition:"all 0.15s",background:category===c?"#e85d24":"white",color:category===c?"white":"#6b7280",borderColor:category===c?"#e85d24":"#e5e7eb"}}>{c}</button>
+            <button key={c} onClick={()=>setCategory(c)}
+              style={{ padding:"6px 14px",borderRadius:20,border:"0.5px solid",fontSize:12,fontWeight:600,cursor:"pointer",fontFamily:"inherit",flexShrink:0,transition:"all 0.15s",background:category===c?"#e85d24":"transparent",color:category===c?"white":mc,borderColor:category===c?"#e85d24":cbr,textTransform:"capitalize",whiteSpace:"nowrap" }}>
+              {c==="all"?"All":c==="low_stock"?"⚠️ Low":c.charAt(0).toUpperCase()+c.slice(1)}
+            </button>
           ))}
-          <button onClick={()=>setLowStockOnly(!lowStockOnly)} style={{padding:"6px 12px",borderRadius:7,border:"0.5px solid",fontSize:11,fontWeight:600,cursor:"pointer",display:"flex",alignItems:"center",gap:5,transition:"all 0.15s",background:lowStockOnly?"#a16207":"white",color:lowStockOnly?"white":"#6b7280",borderColor:lowStockOnly?"#a16207":"#e5e7eb"}}>
-            <AlertTriangle style={{width:11,height:11}} /> Low Stock
-          </button>
         </div>
       </div>
 
-      {/* Table */}
-      <div style={{background:"var(--bg-card)",border:"0.5px solid var(--border)",borderRadius:14,overflow:"hidden"}}>
-        <div style={{overflowX:"auto"}}>
-          <table style={{width:"100%",borderCollapse:"collapse",fontSize:12}}>
-            <thead>
-              <tr style={{background:"var(--bg-hover)",borderBottom:"0.5px solid #f0f0f0"}}>
-                <th style={{padding:"10px 16px",textAlign:"left",fontSize:10,fontWeight:600,color:"var(--text-muted)",textTransform:"uppercase",width:52}}>Photo</th>
-                <th style={{padding:"10px 8px",textAlign:"left",fontSize:10,fontWeight:600,color:"var(--text-muted)",textTransform:"uppercase"}}>Product</th>
-                <th style={{padding:"10px 8px",textAlign:"left",fontSize:10,fontWeight:600,color:"var(--text-muted)",textTransform:"uppercase"}}>SKU</th>
-                <th style={{padding:"10px 8px",textAlign:"left",fontSize:10,fontWeight:600,color:"var(--text-muted)",textTransform:"uppercase"}}>Category</th>
-                <th style={{padding:"10px 8px",textAlign:"right",fontSize:10,fontWeight:600,color:"var(--text-muted)",textTransform:"uppercase"}}>Buy Price</th>
-                <th style={{padding:"10px 8px",textAlign:"right",fontSize:10,fontWeight:600,color:"var(--text-muted)",textTransform:"uppercase"}}>Sell Price</th>
-                <th style={{padding:"10px 8px",textAlign:"right",fontSize:10,fontWeight:600,color:"var(--text-muted)",textTransform:"uppercase"}}>Total</th>
-                <th style={{padding:"10px 8px",textAlign:"right",fontSize:10,fontWeight:600,color:"var(--text-muted)",textTransform:"uppercase"}}>Sold</th>
-                <th style={{padding:"10px 8px",textAlign:"right",fontSize:10,fontWeight:600,color:"var(--text-muted)",textTransform:"uppercase"}}>Available</th>
-                <th style={{padding:"10px 16px",textAlign:"center",fontSize:10,fontWeight:600,color:"var(--text-muted)",textTransform:"uppercase"}}>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? <tr><td colSpan={10} style={{textAlign:"center",padding:48,color:"var(--text-muted)"}}>Loading...</td></tr>
-              : products.length===0 ? <tr><td colSpan={10} style={{textAlign:"center",padding:48,color:"var(--text-muted)"}}>No products. Add your first product!</td></tr>
-              : products.map(p=>(
-                <tr key={p.id} style={{borderBottom:"0.5px solid #f9fafb",transition:"background 0.1s"}}
-                  onMouseEnter={e=>e.currentTarget.style.background='var(--bg-hover)'}
-                  onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
-                  <td style={{padding:"10px 16px"}}>
-                    <div style={{width:36,height:36,borderRadius:8,overflow:"hidden",background:"var(--bg-hover)",display:"flex",alignItems:"center",justifyContent:"center",cursor:p.image_url?"pointer":"default",flexShrink:0}} onClick={()=>p.image_url&&setPreviewImg(p.image_url)}>
-                      {p.image_url ? <img src={p.image_url} alt={p.name} style={{width:"100%",height:"100%",objectFit:"cover"}} /> : <Package style={{width:16,height:16,color:"#d1d5db"}} />}
+      {/* Product List */}
+      {loading ? (
+        <div style={{ textAlign:"center",padding:40 }}><div style={{ width:28,height:28,border:"2px solid rgba(232,93,36,0.3)",borderTopColor:"#e85d24",borderRadius:"50%",animation:"spin 0.8s linear infinite",margin:"0 auto" }}/></div>
+      ) : filtered.length===0 ? (
+        <div style={{ textAlign:"center",padding:48,color:mc,background:cbg,borderRadius:14,border:`0.5px solid ${cbr}` }}>
+          <Package style={{ width:40,height:40,margin:"0 auto 12px",opacity:0.3 }}/>
+          <p style={{ fontSize:14,color:tc,margin:0 }}>No products found</p>
+        </div>
+      ) : isMobile ? (
+        /* Mobile: Card view */
+        <div style={{ display:"flex",flexDirection:"column",gap:10 }}>
+          {filtered.map((p,i)=>(
+            <div key={p.id} style={{ background:cbg,border:`0.5px solid ${cbr}`,borderRadius:14,padding:14,animation:`fadeUp 0.3s ease ${Math.min(i*0.04,0.3)}s both` }}>
+              <div style={{ display:"flex",gap:12,alignItems:"flex-start" }}>
+                {/* Image */}
+                <div style={{ width:56,height:56,borderRadius:12,overflow:"hidden",background:dk?"rgba(255,255,255,0.05)":"#f4f4f8",flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center" }}>
+                  {p.image_url?<img src={p.image_url} alt="" style={{ width:"100%",height:"100%",objectFit:"cover" }}/>:<Package style={{ width:24,height:24,color:mc }}/>}
+                </div>
+                {/* Info */}
+                <div style={{ flex:1,minWidth:0 }}>
+                  <div style={{ display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:8 }}>
+                    <div style={{ flex:1,minWidth:0 }}>
+                      <p style={{ fontSize:14,fontWeight:700,color:tc,margin:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap" }}>{p.name}</p>
+                      <div style={{ display:"flex",gap:6,alignItems:"center",marginTop:3,flexWrap:"wrap" }}>
+                        <span style={{ fontSize:10,fontFamily:"monospace",color:mc }}>{p.sku}</span>
+                        <span style={{ background:"rgba(232,93,36,0.1)",color:"#e85d24",padding:"1px 7px",borderRadius:20,fontSize:9,fontWeight:700,textTransform:"capitalize" }}>{p.category}</span>
+                      </div>
                     </div>
-                  </td>
-                  <td style={{padding:"10px 8px"}}>
-                    <p style={{fontWeight:700,color:"var(--text)",margin:0}}>{p.name}</p>
-                    <p style={{fontSize:10,color:"var(--text-muted)",margin:"2px 0 0"}}>{p.brand}</p>
-                  </td>
-                  <td style={{padding:"10px 8px",fontFamily:"monospace",fontSize:11,color:"var(--text-sub)"}}>{p.sku}</td>
-                  <td style={{padding:"10px 8px"}}><span style={{background:"var(--bg-hover)",color:"var(--text-sub)",padding:"2px 8px",borderRadius:20,fontSize:10,textTransform:"capitalize"}}>{p.category}</span></td>
-                  <td style={{padding:"10px 8px",textAlign:"right",color:"var(--text-muted)"}}>Rs.{p.buying_price}</td>
-                  <td style={{padding:"10px 8px",textAlign:"right",fontWeight:700}}>Rs.{p.selling_price}</td>
-                  <td style={{padding:"10px 8px",textAlign:"right",color:"var(--text-sub)"}}>{p.total_stock}</td>
-                  <td style={{padding:"10px 8px",textAlign:"right",color:"#2563eb",fontWeight:600}}>{p.sold_quantity}</td>
-                  <td style={{padding:"10px 8px",textAlign:"right"}}>
-                    <span style={{fontWeight:800,color:p.available_stock<=p.low_stock_alert?"#b91c1c":"#15803d",fontSize:13}}>{p.available_stock}</span>
-                    {p.available_stock<=p.low_stock_alert && <AlertTriangle style={{width:11,height:11,color:"#f59e0b",display:"inline",marginLeft:4}} />}
-                  </td>
-                  <td style={{padding:"10px 16px"}}>
-                    <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:4}}>
-                      <button onClick={()=>setStockProduct(p)} title="Add Stock" style={{width:28,height:28,borderRadius:7,border:"0.5px solid var(--border-md)",background:"var(--bg-card)",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",color:"#2563eb"}}><PlusCircle style={{width:14,height:14}} /></button>
-                      <button onClick={()=>setCameraProduct(p)} title="Add Photo" style={{width:28,height:28,borderRadius:7,border:"0.5px solid var(--border-md)",background:"var(--bg-card)",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",color:"#a16207"}}><Camera style={{width:14,height:14}} /></button>
-                      {p.image_url && <button onClick={()=>setPreviewImg(p.image_url)} title="View Photo" style={{width:28,height:28,borderRadius:7,border:"0.5px solid var(--border-md)",background:"var(--bg-card)",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",color:"#7c3aed"}}><Eye style={{width:14,height:14}} /></button>}
-                      {user?.role==="owner" && <button onClick={()=>handleDelete(p.id,p.name)} title="Deactivate" style={{width:28,height:28,borderRadius:7,border:"0.5px solid #fee2e2",background:"#fff5f5",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",color:"#b91c1c"}}><Trash2 style={{width:14,height:14}} /></button>}
+                    {/* Actions */}
+                    <div style={{ display:"flex",gap:6,flexShrink:0 }}>
+                      <button onClick={()=>setEditProduct(p)} style={{ width:32,height:32,borderRadius:8,border:`0.5px solid ${cbr}`,background:"transparent",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",color:mc }}>
+                        <Edit2 style={{ width:14,height:14 }}/>
+                      </button>
+                      <button onClick={()=>deleteProduct(p.id)} style={{ width:32,height:32,borderRadius:8,border:"0.5px solid rgba(248,113,113,0.3)",background:"rgba(248,113,113,0.05)",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",color:"#f87171" }}>
+                        <Trash2 style={{ width:14,height:14 }}/>
+                      </button>
                     </div>
-                  </td>
+                  </div>
+                  {/* Price + Stock row */}
+                  <div style={{ display:"flex",gap:12,marginTop:10 }}>
+                    <div style={{ flex:1,background:dk?"rgba(255,255,255,0.04)":"#f9f9f9",borderRadius:8,padding:"6px 10px" }}>
+                      <p style={{ fontSize:9,color:mc,margin:0,textTransform:"uppercase",fontWeight:600 }}>Buy</p>
+                      <p style={{ fontSize:13,fontWeight:700,color:mc,margin:"2px 0 0" }}>Rs.{p.buying_price}</p>
+                    </div>
+                    <div style={{ flex:1,background:dk?"rgba(255,255,255,0.04)":"#f9f9f9",borderRadius:8,padding:"6px 10px" }}>
+                      <p style={{ fontSize:9,color:mc,margin:0,textTransform:"uppercase",fontWeight:600 }}>Sell</p>
+                      <p style={{ fontSize:13,fontWeight:800,color:tc,margin:"2px 0 0" }}>Rs.{p.selling_price}</p>
+                    </div>
+                    <div style={{ flex:1,background:p.available_stock<=0?"rgba(248,113,113,0.08)":p.available_stock<=(p.low_stock_alert||10)?"rgba(251,191,36,0.08)":"rgba(34,197,94,0.08)",borderRadius:8,padding:"6px 10px",border:`0.5px solid ${p.available_stock<=0?"rgba(248,113,113,0.2)":p.available_stock<=(p.low_stock_alert||10)?"rgba(251,191,36,0.2)":"rgba(34,197,94,0.2)"}` }}>
+                      <p style={{ fontSize:9,color:mc,margin:0,textTransform:"uppercase",fontWeight:600 }}>Stock</p>
+                      <p style={{ fontSize:13,fontWeight:800,color:p.available_stock<=0?"#f87171":p.available_stock<=(p.low_stock_alert||10)?"#fbbf24":"#22c55e",margin:"2px 0 0" }}>{p.available_stock}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        /* Desktop: Table view */
+        <div style={{ background:cbg,border:`0.5px solid ${cbr}`,borderRadius:14,overflow:"hidden" }}>
+          <div style={{ overflowX:"auto" }}>
+            <table style={{ width:"100%",borderCollapse:"collapse",minWidth:700 }}>
+              <thead>
+                <tr style={{ background:"var(--bg-panel)",borderBottom:`0.5px solid ${cbr}` }}>
+                  {["Photo","Product","SKU","Category","Buy Price","Sell Price","Stock","Actions"].map(h=>(
+                    <th key={h} style={{ padding:"10px 14px",textAlign:"left",fontSize:10,fontWeight:700,color:mc,textTransform:"uppercase",letterSpacing:"0.05em",whiteSpace:"nowrap" }}>{h}</th>
+                  ))}
                 </tr>
-              ))}
-            </tbody>
-          </table></div>
-      </div>
-
-      {/* Image Preview */}
-      {previewImg && (
-        <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.85)",zIndex:300,display:"flex",alignItems:"center",justifyContent:"center"}} onClick={()=>setPreviewImg(null)}>
-          <img src={previewImg} alt="preview" style={{maxWidth:"90vw",maxHeight:"90vh",borderRadius:12,objectFit:"contain"}} />
-          <button onClick={()=>setPreviewImg(null)} style={{position:"absolute",top:20,right:20,width:40,height:40,borderRadius:"50%",background:"var(--bg-card)",border:"none",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}}><X style={{width:20,height:20}} /></button>
+              </thead>
+              <tbody>
+                {filtered.map((p,i)=>(
+                  <tr key={p.id} style={{ borderBottom:`0.5px solid ${cbr}` }}>
+                    <td style={{ padding:"10px 14px" }}>
+                      <div style={{ width:36,height:36,borderRadius:8,overflow:"hidden",background:dk?"rgba(255,255,255,0.05)":"#f4f4f8",display:"flex",alignItems:"center",justifyContent:"center" }}>
+                        {p.image_url?<img src={p.image_url} alt="" style={{ width:"100%",height:"100%",objectFit:"cover" }}/>:<Package style={{ width:16,height:16,color:mc }}/>}
+                      </div>
+                    </td>
+                    <td style={{ padding:"10px 14px" }}>
+                      <p style={{ fontSize:13,fontWeight:700,color:tc,margin:0 }}>{p.name}</p>
+                      <p style={{ fontSize:10,color:mc,margin:"2px 0 0" }}>{p.brand}</p>
+                    </td>
+                    <td style={{ padding:"10px 14px",fontFamily:"monospace",fontSize:11,color:mc }}>{p.sku}</td>
+                    <td style={{ padding:"10px 14px" }}>
+                      <span style={{ background:"rgba(232,93,36,0.1)",color:"#e85d24",padding:"2px 8px",borderRadius:20,fontSize:10,fontWeight:600,textTransform:"capitalize" }}>{p.category}</span>
+                    </td>
+                    <td style={{ padding:"10px 14px",fontSize:13,color:mc }}>Rs.{p.buying_price}</td>
+                    <td style={{ padding:"10px 14px",fontSize:13,fontWeight:700,color:tc }}>Rs.{p.selling_price}</td>
+                    <td style={{ padding:"10px 14px",fontWeight:700,color:p.available_stock<=0?"#f87171":p.available_stock<=(p.low_stock_alert||10)?"#fbbf24":"#22c55e" }}>{p.available_stock}</td>
+                    <td style={{ padding:"10px 14px" }}>
+                      <div style={{ display:"flex",gap:6 }}>
+                        <button onClick={()=>setEditProduct(p)} style={{ padding:"5px 10px",background:"var(--bg-hover)",color:mc,border:`0.5px solid ${cbr}`,borderRadius:7,fontSize:11,cursor:"pointer",fontFamily:"inherit" }}>Edit</button>
+                        <button onClick={()=>deleteProduct(p.id)} style={{ padding:"5px 10px",background:"var(--danger-bg)",color:"var(--danger)",border:"0.5px solid var(--danger-bdr)",borderRadius:7,fontSize:11,cursor:"pointer",fontFamily:"inherit" }}>Delete</button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
-      {showAdd && <AddProductModal onClose={()=>setShowAdd(false)} onSave={()=>{setShowAdd(false);load();}} />}
-      {stockProduct && <AddStockModal product={stockProduct} onClose={()=>setStockProduct(null)} onSave={()=>{setStockProduct(null);load();}} />}
-      {cameraProduct && <CameraModal productId={cameraProduct.id} productName={cameraProduct.name} onClose={()=>setCameraProduct(null)} onUploaded={()=>load()} />}
+      {(showAdd || editProduct) && (
+        <AddProductModal
+          editProduct={editProduct}
+          onClose={()=>{ setShowAdd(false); setEditProduct(null); }}
+          onSave={()=>{ setShowAdd(false); setEditProduct(null); load(); }}
+        />
+      )}
     </div>
   );
 }
