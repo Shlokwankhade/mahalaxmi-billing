@@ -191,7 +191,7 @@ export default function CreateInvoice() {
                 {showNewCustomer && (
                   <div style={{marginTop:12,padding:14,background:"var(--bg-input)",borderRadius:10,border:"0.5px solid var(--border-md)"}}>
                     <p style={{fontSize:12,fontWeight:700,color:"var(--text)",marginBottom:10}}>Quick Add Customer</p>
-                    <div style={{display:"grid",gridTemplateColumns:window.innerWidth<768?"1fr":"1fr 1fr",gap:10,marginBottom:10}}>
+                    <div style={{display:"grid",gridTemplateColumns:"1fr",gap:10,marginBottom:10}}>
                       <div><label style={{fontSize:10,fontWeight:600,color:"var(--text-sub)",display:"block",marginBottom:4}}>Name *</label><input className="input" value={newCust.name} onChange={e=>setNewCust({...newCust,name:e.target.value})} /></div>
                       <div><label style={{fontSize:10,fontWeight:600,color:"var(--text-sub)",display:"block",marginBottom:4}}>Phone *</label><input className="input" value={newCust.phone} onChange={e=>setNewCust({...newCust,phone:e.target.value})} /></div>
                       <div><label style={{fontSize:10,fontWeight:600,color:"var(--text-sub)",display:"block",marginBottom:4}}>Shop Name</label><input className="input" value={newCust.shop_name} onChange={e=>setNewCust({...newCust,shop_name:e.target.value})} /></div>
@@ -332,7 +332,7 @@ export default function CreateInvoice() {
             <div style={{display:"flex",flexDirection:"column",gap:12}}>
               <div>
                 <label style={{fontSize:11,fontWeight:600,color:"var(--text-sub)",display:"block",marginBottom:6}}>Payment Method</label>
-                <div style={{display:"grid",gridTemplateColumns:window.innerWidth<768?"1fr":"1fr 1fr",gap:6}}>
+                <div style={{display:"grid",gridTemplateColumns:"1fr",gap:6}}>
                   {["cash","upi","card","credit","other"].map(m=>(
                     <button key={m} onClick={()=>setPaymentMethod(m)} style={{padding:"8px",border:"0.5px solid",borderRadius:8,fontSize:11,fontWeight:600,cursor:"pointer",textTransform:"capitalize",transition:"all 0.15s",background:paymentMethod===m?"#111827":"white",color:paymentMethod===m?"white":"#6b7280",borderColor:paymentMethod===m?"#111827":"#e5e7eb"}}>
                       {m}

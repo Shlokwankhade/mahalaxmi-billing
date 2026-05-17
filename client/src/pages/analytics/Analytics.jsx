@@ -77,7 +77,7 @@ export default function Analytics() {
           <h1 style={{ fontSize:20,fontWeight:800,color:tc,margin:0 }}>Analytics & Reports</h1>
           <p style={{ fontSize:12,color:mc,margin:"4px 0 0" }}>Sales data, product performance and shop-wise breakdown</p>
         </div>
-        <div style={{ display:"flex",gap:4,background:hbg,borderRadius:10,padding:4,border:`0.5px solid ${cbr}` }}>
+        <div style={{ display:"flex",gap:4,background:hbg,borderRadius:10,padding:4,border:`0.5px solid ${cbr}`,overflowX:"auto",WebkitOverflowScrolling:"touch" }}>
           {tabBtn("overview","📊 Overview")}
           {tabBtn("products","📦 Products")}
           {tabBtn("shops","🏪 Shops")}

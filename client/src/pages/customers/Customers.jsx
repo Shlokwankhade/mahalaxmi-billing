@@ -122,7 +122,7 @@ export default function Customers() {
   ];
 
   return (
-    <div style={{ padding:24, minHeight:"100%", background:"var(--bg)", fontFamily:"Inter,system-ui,sans-serif" }}>
+    <div style={{ padding:window.innerWidth<768?12:24, minHeight:"100%", background:"var(--bg)", fontFamily:"Inter,system-ui,sans-serif" }}>
       <style>{`
         .cust-row:hover { background:var(--bg-hover) !important; }
         @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
@@ -138,7 +138,7 @@ export default function Customers() {
       </div>
 
       {/* Stat Cards */}
-      <div style={{ display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:12,marginBottom:20 }}>
+      <div style={{ display:"grid",gridTemplateColumns:window.innerWidth<768?"1fr 1fr":"repeat(3,1fr)",gap:window.innerWidth<768?8:12,marginBottom:20 }}>
         {statCards.map(s => (
           <div key={s.label} style={{ background:"var(--bg-card)",border:`0.5px solid ${s.colorBdr}`,borderRadius:14,padding:16,display:"flex",gap:14,alignItems:"center",animation:"fadeUp 0.4s ease both" }}>
             <div style={{ width:40,height:40,background:s.colorBg,borderRadius:12,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0 }}>
