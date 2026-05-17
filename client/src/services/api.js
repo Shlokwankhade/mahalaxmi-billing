@@ -104,10 +104,11 @@ export const priceAPI = {
 // IMPORTANT: getMy and create use CAPI (customer token)
 // getAll and updateStatus use API (owner token)
 export const orderAPI = {
-  create:       (d)     => CAPI.post("/orders", d),          // customer places order
-  getMy:        ()      => CAPI.get("/orders/my"),            // customer views their orders
-  getAll:       (p)     => API.get("/orders", { params: p }), // owner views all orders
-  updateStatus: (id, d) => API.patch("/orders/" + id + "/status", d), // owner updates
+  create:       (d)     => CAPI.post("/orders", d),
+  getMy:        ()      => CAPI.get("/orders/my"),
+  getPDF:       (id)    => CAPI.get("/orders/" + id + "/pdf", { responseType: "blob" }),
+  getAll:       (p)     => API.get("/orders", { params: p }),
+  updateStatus: (id, d) => API.patch("/orders/" + id + "/status", d),
 };
 
 // ── Images ─────────────────────────────────────────────────────
