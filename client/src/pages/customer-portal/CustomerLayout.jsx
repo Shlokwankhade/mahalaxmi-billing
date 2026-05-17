@@ -4,7 +4,6 @@ import { ShoppingBag, Package, FileText, User, LogOut } from "lucide-react";
 import { useCustomerAuthStore } from "../../store/authStore";
 import { AppLogoIcon } from "../../components/AppLogo";
 import ThemeToggle from "../../components/ThemeToggle";
-import LangSwitcher from "../../components/LangSwitcher";
 import useThemeStore from "../../store/themeStore";
 import toast from "react-hot-toast";
 
@@ -88,7 +87,6 @@ export default function CustomerLayout() {
         )}
 
         <div style={{ display:"flex", alignItems:"center", gap:8 }}>
-          <LangSwitcher />
           <ThemeToggle size="sm" />
           {!isMobile && (
             <div style={{ textAlign:"right" }}>
