@@ -3,6 +3,7 @@ import { Outlet, NavLink, useNavigate, useLocation } from "react-router-dom";
 import { LayoutDashboard, FileText, Package, Users, LogOut, ShoppingBag, DollarSign, ClipboardList, ChevronRight, Menu, X } from "lucide-react";
 import { AppLogoIcon } from "./AppLogo";
 import ThemeToggle from "./ThemeToggle";
+import NotificationBell from "./NotificationBell";
 import useAuthStore from "../store/authStore";
 import useThemeStore from "../store/themeStore";
 import toast from "react-hot-toast";
@@ -183,6 +184,7 @@ export default function Layout() {
             </div>
           </div>
           <div style={{ display:"flex", alignItems:"center", gap:8 }}>
+            <NotificationBell />
             <ThemeToggle size="sm" />
             {!isMobile && <span style={{ fontSize:11, color:tb.sub }}>Mahalaxmi Mobile Accessories</span>}
           </div>

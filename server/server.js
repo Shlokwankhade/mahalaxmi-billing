@@ -59,6 +59,7 @@ app.use("/api/stock",             require("./routes/stockRoutes"));
 app.use("/api/prices",            require("./routes/priceRoutes"));
 app.use("/api/orders",            require("./routes/orderRoutes"));
 app.use("/api/images",            require("./routes/imageRoutes"));
+app.use("/api/messages", require("./routes/messageRoutes"));
 app.use("/api/customer-products", require("./routes/customerProductRoutes"));
 
 // ── Global error handler ────────────────────────────────────
