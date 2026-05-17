@@ -7,7 +7,7 @@ const PHONE = "9359540810";
 const drawHeader = (doc, title) => {
   doc.rect(0, 0, 595, 72).fill("#111827");
   doc.fontSize(18).font("Helvetica-Bold").fillColor("#fff").text(STORE, 40, 18);
-  doc.fontSize(9).font("Helvetica").fillColor("#9ca3af").text("U&i Authorised Distributor · Pune | Ph: " + PHONE, 40, 42);
+  doc.fontSize(9).font("Helvetica").fillColor("#9ca3af").text("U&i Authorised Distributor · Warud, Maharashtra | Ph: " + PHONE, 40, 42);
   doc.fontSize(9).fillColor("#9ca3af").text("Generated: " + new Date().toLocaleDateString("en-IN"), 40, 56);
   doc.rect(460, 10, 110, 52).fill("#e85d24");
   doc.fontSize(13).font("Helvetica-Bold").fillColor("#fff").text(title, 465, 22, { width: 100, align: "center" });

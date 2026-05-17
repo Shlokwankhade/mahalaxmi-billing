@@ -3,7 +3,7 @@ const PDFDocument = require("pdfkit");
 
 const STORE = "Mahalaxmi Mobile Accessories";
 const PHONE = "9359540810";
-const ADDRESS = "Pune, Maharashtra";
+const ADDRESS = "Warud, Maharashtra";
 
 // Generate order PDF buffer
 const generateOrderPDF = (order, customerName) => {
