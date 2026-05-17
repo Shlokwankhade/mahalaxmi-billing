@@ -2,7 +2,6 @@
 import { TrendingUp, Package, FileText, AlertTriangle, Users, ShoppingBag, IndianRupee, ClipboardList, ArrowRight } from "lucide-react";
 import { analyticsAPI, orderAPI } from "../../services/api";
 import { useNavigate } from "react-router-dom";
-import { useState, useEffect } from "react";
 import useThemeStore from "../../store/themeStore";
 import toast from "react-hot-toast";
 
