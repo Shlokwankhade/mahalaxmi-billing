@@ -1,374 +1,471 @@
-﻿import { useEffect, useState } from "react";
-import { Search, Plus, Trash2, FileDown, User, Package, X, CheckCircle, MessageCircle } from "lucide-react";
-import { productAPI, customerAPI, invoiceAPI } from "../../services/api";
+﻿import { useEffect, useState, useRef } from "react";
+import { Search, Plus, Minus, Trash2, X, User, Package, ChevronDown, ScanLine, FileText, Check } from "lucide-react";
+import { customerAPI, productAPI, invoiceAPI } from "../../services/api";
+import useThemeStore from "../../store/themeStore";
+import BarcodeScanner from "../../components/BarcodeScanner";
 import toast from "react-hot-toast";
 
 export default function CreateInvoice() {
+  const { theme } = useThemeStore();
+  const dk = theme === "dark";
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+
+  // Data
   const [customers, setCustomers] = useState([]);
-  const [products, setProducts] = useState([]);
+  const [products,  setProducts]  = useState([]);
   const [selectedCustomer, setSelectedCustomer] = useState(null);
-  const [customerSearch, setCustomerSearch] = useState("");
-  const [productSearch, setProductSearch] = useState("");
-  const [showCustomerList, setShowCustomerList] = useState(false);
-  const [showProductList, setShowProductList] = useState(false);
   const [items, setItems] = useState([]);
-  const [discount, setDiscount] = useState(0);
-  const [tax, setTax] = useState(0);
-  const [amountPaid, setAmountPaid] = useState(0);
   const [paymentMethod, setPaymentMethod] = useState("cash");
+  const [discountPct, setDiscountPct] = useState(0);
+  const [discountAmt, setDiscountAmt] = useState(0);
+  const [taxPct, setTaxPct] = useState(0);
   const [notes, setNotes] = useState("");
+  const [amountPaid, setAmountPaid] = useState(0);
+
+  // UI state
+  const [custSearch, setCustSearch] = useState("");
+  const [prodSearch, setProdSearch] = useState("");
+  const [showCustList, setShowCustList] = useState(false);
+  const [showProdList, setShowProdList] = useState(false);
+  const [showScanner, setShowScanner] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [showNewCustomer, setShowNewCustomer] = useState(false);
-  const [newCust, setNewCust] = useState({ name:"",phone:"",shop_name:"",type:"shop" });
-  const [success, setSuccess] = useState(null);
+  const [step, setStep] = useState(1); // Mobile: step 1=customer+products, step 2=summary+payment
+
+  const custRef = useRef(null);
+  const prodRef = useRef(null);
 
   useEffect(() => {
-    customerAPI.getAll().then(r=>setCustomers(r.data.data||[]));
-    productAPI.getAll({ limit:300 }).then(r=>setProducts(r.data.data||[]));
+    const fn = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener("resize", fn);
+    return () => window.removeEventListener("resize", fn);
   }, []);
 
+  useEffect(() => {
+    customerAPI.getAll().then(r => setCustomers(r.data.data || [])).catch(() => {});
+    productAPI.getAll().then(r => setProducts(r.data.data || [])).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    const fn = (e) => {
+      if (custRef.current && !custRef.current.contains(e.target)) setShowCustList(false);
+      if (prodRef.current && !prodRef.current.contains(e.target)) setShowProdList(false);
+    };
+    document.addEventListener("mousedown", fn);
+    return () => document.removeEventListener("mousedown", fn);
+  }, []);
+
+  // Calculations
+  const subtotal     = items.reduce((s,i) => s + i.unit_price * i.quantity, 0);
+  const discountCalc = discountPct > 0 ? (subtotal * discountPct / 100) : discountAmt;
+  const taxCalc      = (subtotal - discountCalc) * taxPct / 100;
+  const grandTotal   = subtotal - discountCalc + taxCalc;
+  const due          = Math.max(0, grandTotal - amountPaid);
+
   const filteredCust = customers.filter(c =>
-    c.name.toLowerCase().includes(customerSearch.toLowerCase()) ||
-    (c.shop_name||"").toLowerCase().includes(customerSearch.toLowerCase()) ||
-    (c.phone||"").includes(customerSearch)
-  );
+    c.name?.toLowerCase().includes(custSearch.toLowerCase()) ||
+    c.shop_name?.toLowerCase().includes(custSearch.toLowerCase()) ||
+    c.phone?.includes(custSearch)
+  ).slice(0, 6);
 
   const filteredProd = products.filter(p =>
-    (p.name.toLowerCase().includes(productSearch.toLowerCase()) || p.sku.toLowerCase().includes(productSearch.toLowerCase())) && p.available_stock > 0
-  ).slice(0,10);
+    p.name?.toLowerCase().includes(prodSearch.toLowerCase()) ||
+    p.sku?.toLowerCase().includes(prodSearch.toLowerCase())
+  ).slice(0, 8);
 
   const addItem = (product) => {
-    const exists = items.find(i=>i.product_id===product.id);
-    if (exists) {
-      setItems(items.map(i=>i.product_id===product.id ? {...i,quantity:i.quantity+1,total:(i.quantity+1)*i.unit_price*(1-i.discount_percent/100)} : i));
-    } else {
-      setItems([...items,{product_id:product.id,product_name:product.name,sku:product.sku,quantity:1,unit_price:product.selling_price,discount_percent:0,total:product.selling_price,available_stock:product.available_stock,image_url:product.image_url}]);
-    }
-    setProductSearch("");
-    setShowProductList(false);
+    setItems(prev => {
+      const ex = prev.find(i => i.product_id === product.id);
+      if (ex) return prev.map(i => i.product_id === product.id ? { ...i, quantity: i.quantity + 1 } : i);
+      return [...prev, { product_id: product.id, product_name: product.name, sku: product.sku, unit_price: product.selling_price, quantity: 1, available_stock: product.available_stock, image_url: product.image_url }];
+    });
+    setProdSearch(""); setShowProdList(false);
+    toast.success(product.name.slice(0,20) + " added", { duration:1200, icon:"✅" });
   };
 
-  const updateItem = (idx, field, value) => {
-    setItems(items.map((item,i) => {
-      if (i!==idx) return item;
-      const updated = {...item,[field]:+value};
-      updated.total = updated.quantity * updated.unit_price * (1 - updated.discount_percent/100);
-      return updated;
-    }));
+  const updateQty = (id, qty) => {
+    if (qty <= 0) return removeItem(id);
+    setItems(prev => prev.map(i => i.product_id === id ? { ...i, quantity: qty } : i));
   };
 
-  const removeItem = (idx) => setItems(items.filter((_,i)=>i!==idx));
+  const removeItem = (id) => setItems(prev => prev.filter(i => i.product_id !== id));
 
-  const subtotal = items.reduce((s,i)=>s+i.total,0);
-  const discountAmt = (subtotal*discount)/100;
-  const taxAmt = ((subtotal-discountAmt)*tax)/100;
-  const grandTotal = subtotal-discountAmt+taxAmt;
-  const amountDue = grandTotal-amountPaid;
-
-  const addCustomer = async () => {
-    if (!newCust.name||!newCust.phone) return toast.error("Name and phone required");
-    try {
-      const res = await customerAPI.create(newCust);
-      setCustomers(c=>[...c,res.data.data]);
-      setSelectedCustomer(res.data.data);
-      setShowNewCustomer(false);
-      setNewCust({name:"",phone:"",shop_name:"",type:"shop"});
-      toast.success("Customer added!");
-    } catch(e) { toast.error(e.response?.data?.message||"Error"); }
+  const handleBarcode = (code) => {
+    setShowScanner(false);
+    const found = products.find(p => p.sku === code || p.sku?.toLowerCase() === code.toLowerCase());
+    if (found) { addItem(found); }
+    else { setProdSearch(code); setShowProdList(true); toast.error("SKU not found: " + code); }
   };
 
-  const downloadPDF = async (invoiceId, invoiceNumber) => {
-    try {
-      const res = await invoiceAPI.getPDF(invoiceId);
-      const url = URL.createObjectURL(new Blob([res.data],{type:"application/pdf"}));
-      const a = document.createElement("a"); a.href=url; a.download="Invoice-"+invoiceNumber+".pdf"; a.click();
-      URL.revokeObjectURL(url);
-      toast.success("PDF downloaded!");
-    } catch { toast.error("PDF download failed"); }
-  };
-
-  const handleSubmit = async () => {
-    if (!selectedCustomer) return toast.error("Select a customer");
-    if (items.length===0) return toast.error("Add at least one product");
-    for (const item of items) {
-      if (item.quantity > item.available_stock) return toast.error("Insufficient stock for "+item.product_name);
-      if (item.quantity <= 0) return toast.error("Quantity must be at least 1");
-    }
+  const handleCreate = async () => {
+    if (!selectedCustomer) return toast.error("Select a customer first");
+    if (items.length === 0) return toast.error("Add at least one product");
     setLoading(true);
     try {
-      const res = await invoiceAPI.create({
+      await invoiceAPI.create({
         customer_id: selectedCustomer.id,
-        items: items.map(i=>({product_id:i.product_id,quantity:i.quantity,unit_price:i.unit_price,discount_percent:i.discount_percent})),
-        discount_percent:+discount, tax_percent:+tax, payment_method:paymentMethod, amount_paid:+amountPaid, notes
+        items: items.map(i => ({ product_id: i.product_id, quantity: i.quantity, unit_price: i.unit_price })),
+        payment_method: paymentMethod,
+        discount_amount: discountCalc,
+        tax_amount: taxCalc,
+        amount_paid: amountPaid,
+        notes,
       });
-      const inv = res.data.data;
-      setSuccess(inv);
-      toast.success("Invoice "+inv.invoice_number+" created!");
-      await downloadPDF(inv.id, inv.invoice_number);
-      setItems([]); setSelectedCustomer(null); setAmountPaid(0); setDiscount(0); setTax(0); setNotes("");
-      productAPI.getAll({limit:300}).then(r=>setProducts(r.data.data||[]));
-    } catch(e) { toast.error(e.response?.data?.message||"Error creating invoice"); }
+      toast.success("Invoice created! PDF downloading...", { duration:4000 });
+      // Reset
+      setSelectedCustomer(null); setItems([]); setCustSearch(""); setDiscountPct(0);
+      setDiscountAmt(0); setTaxPct(0); setNotes(""); setAmountPaid(0); setStep(1);
+    } catch(e) { toast.error(e.response?.data?.message || "Failed to create"); }
     finally { setLoading(false); }
   };
 
-  return (
-    <div style={{padding:window.innerWidth<768?12:24,maxWidth:1200,fontFamily:"Inter,system-ui,sans-serif",background:"var(--bg)"}}>
-      <div style={{marginBottom:20}}>
-        <h1 style={{fontSize:20,fontWeight:800,color:"var(--text)",margin:0}}>New Invoice</h1>
-        <p style={{fontSize:12,color:"var(--text-muted)",margin:"4px 0 0"}}>Create invoice and download PDF automatically</p>
-      </div>
+  // Colors
+  const tc  = dk ? "white" : "#111118";
+  const mc  = dk ? "rgba(255,255,255,0.45)" : "#6b6b8a";
+  const cbg = dk ? "#111120" : "#ffffff";
+  const cbr = dk ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)";
+  const ibg = dk ? "rgba(255,255,255,0.04)" : "#f9f9f9";
+  const lbg = dk ? "#0d0d15" : "#f2f2f8";
 
-      {success && (
-        <div style={{background:"#f0fdf4",border:"0.5px solid #86efac",borderRadius:12,padding:"14px 16px",marginBottom:16,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
-          <div style={{display:"flex",alignItems:"center",gap:10}}>
-            <CheckCircle style={{width:20,height:20,color:"#15803d"}} />
-            <div>
-              <p style={{fontSize:13,fontWeight:700,color:"#15803d",margin:0}}>Invoice {success.invoice_number} created!</p>
-              <p style={{fontSize:11,color:"#15803d",margin:"2px 0 0"}}>PDF downloaded automatically</p>
-            </div>
-          </div>
-          <div style={{display:"flex",gap:8}}>
-            <button onClick={()=>downloadPDF(success.id,success.invoice_number)} style={{display:"flex",alignItems:"center",gap:6,padding:"7px 14px",background:"#15803d",color:"var(--text)",border:"none",borderRadius:8,fontSize:12,fontWeight:700,cursor:"pointer"}}>
-              <FileDown style={{width:14,height:14}} /> Download Again
-            </button>
-            <button onClick={()=>setSuccess(null)} style={{padding:"7px 12px",background:"transparent",color:"#15803d",border:"0.5px solid #86efac",borderRadius:8,fontSize:12,cursor:"pointer"}}>Dismiss</button>
-          </div>
+  const SectionCard = ({ children, style={} }) => (
+    <div style={{ background:cbg, border:`0.5px solid ${cbr}`, borderRadius:16, padding:16, marginBottom:12, ...style }}>
+      {children}
+    </div>
+  );
+
+  const SectionTitle = ({ icon:Icon, title, action }) => (
+    <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:12 }}>
+      <div style={{ display:"flex", alignItems:"center", gap:8 }}>
+        <div style={{ width:28, height:28, background:"rgba(232,93,36,0.1)", borderRadius:8, display:"flex", alignItems:"center", justifyContent:"center" }}>
+          <Icon style={{ width:14, height:14, color:"#e85d24" }} />
         </div>
-      )}
+        <span style={{ fontSize:14, fontWeight:700, color:tc }}>{title}</span>
+      </div>
+      {action}
+    </div>
+  );
 
-      <div style={{display:"grid",gridTemplateColumns:"1fr 320px",gap:16}}>
-        {/* LEFT */}
-        <div style={{display:"flex",flexDirection:"column",gap:14}}>
-
-          {/* Customer */}
-          <div style={{background:"var(--bg-card)",border:"0.5px solid var(--border)",borderRadius:14,padding:16}}>
-            <p style={{fontSize:13,fontWeight:700,color:"var(--text)",marginBottom:12}}>Customer / Shop</p>
-            {selectedCustomer ? (
-              <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",background:"#fff7f3",border:"0.5px solid #fed7aa",borderRadius:10,padding:"12px 14px"}}>
-                <div style={{display:"flex",alignItems:"center",gap:10}}>
-                  <div style={{width:36,height:36,background:"#e85d24",borderRadius:10,display:"flex",alignItems:"center",justifyContent:"center",fontSize:14,fontWeight:800,color:"var(--text)",flexShrink:0}}>
-                    {(selectedCustomer.shop_name||selectedCustomer.name)[0]?.toUpperCase()}
-                  </div>
-                  <div>
-                    <p style={{fontSize:13,fontWeight:700,color:"var(--text)",margin:0}}>{selectedCustomer.name}</p>
-                    {selectedCustomer.shop_name && <p style={{fontSize:11,color:"var(--text-muted)",margin:"2px 0 0"}}>{selectedCustomer.shop_name}</p>}
-                    <p style={{fontSize:11,color:"var(--text-muted)",margin:"2px 0 0"}}>{selectedCustomer.phone}</p>
-                  </div>
-                </div>
-                <button onClick={()=>setSelectedCustomer(null)} style={{fontSize:12,fontWeight:600,color:"#e85d24",background:"none",border:"none",cursor:"pointer"}}>Change</button>
-              </div>
-            ) : (
-              <div>
-                <div style={{position:"relative",marginBottom:8}}>
-                  <Search style={{position:"absolute",left:10,top:"50%",transform:"translateY(-50%)",width:14,height:14,color:"var(--text-muted)"}} />
-                  <input style={{width:"100%",border:"0.5px solid var(--border-md)",borderRadius:9,padding:"9px 12px 9px 32px",fontSize:12,outline:"none",background:"var(--bg-input)"}}
-                    placeholder="Search customer by name, shop or phone..."
-                    value={customerSearch}
-                    onChange={e=>{setCustomerSearch(e.target.value);setShowCustomerList(true)}}
-                    onFocus={()=>setShowCustomerList(true)} />
-                </div>
-                {showCustomerList && customerSearch && (
-                  <div style={{border:"0.5px solid var(--border-md)",borderRadius:9,maxHeight:200,overflowY:"auto",marginBottom:8,background:"var(--bg-card)",boxShadow:"0 4px 12px rgba(0,0,0,0.08)"}}>
-                    {filteredCust.length===0 ? (
-                      <div style={{padding:"12px 16px",fontSize:12,color:"var(--text-muted)",textAlign:"center"}}>
-                        No customer found
-                        <button onClick={()=>setShowNewCustomer(true)} style={{display:"block",margin:"6px auto 0",fontSize:12,fontWeight:700,color:"#e85d24",background:"none",border:"none",cursor:"pointer"}}>+ Add New Customer</button>
-                      </div>
-                    ) : filteredCust.map(c=>(
-                      <button key={c.id} onClick={()=>{setSelectedCustomer(c);setCustomerSearch("");setShowCustomerList(false);}}
-                        style={{width:"100%",textAlign:"left",padding:"10px 14px",border:"none",background:"transparent",cursor:"pointer",borderBottom:"0.5px solid #f9fafb",transition:"background 0.1s"}}
-                        onMouseEnter={e=>e.currentTarget.style.background="#f9fafb"}
-                        onMouseLeave={e=>e.currentTarget.style.background="transparent"}>
-                        <p style={{fontSize:12,fontWeight:700,color:"var(--text)",margin:0}}>{c.name} {c.shop_name&&<span style={{color:"var(--text-muted)",fontWeight:400}}>— {c.shop_name}</span>}</p>
-                        <p style={{fontSize:10,color:"var(--text-muted)",margin:"2px 0 0"}}>{c.phone} · {c.type}</p>
-                      </button>
-                    ))}
-                  </div>
-                )}
-                <button onClick={()=>setShowNewCustomer(true)} style={{display:"flex",alignItems:"center",gap:6,fontSize:12,fontWeight:600,color:"#e85d24",background:"none",border:"none",cursor:"pointer",padding:0}}>
-                  <Plus style={{width:14,height:14}} /> Add New Customer
-                </button>
-                {showNewCustomer && (
-                  <div style={{marginTop:12,padding:14,background:"var(--bg-input)",borderRadius:10,border:"0.5px solid var(--border-md)"}}>
-                    <p style={{fontSize:12,fontWeight:700,color:"var(--text)",marginBottom:10}}>Quick Add Customer</p>
-                    <div style={{display:"grid",gridTemplateColumns:"1fr",gap:10,marginBottom:10}}>
-                      <div><label style={{fontSize:10,fontWeight:600,color:"var(--text-sub)",display:"block",marginBottom:4}}>Name *</label><input className="input" value={newCust.name} onChange={e=>setNewCust({...newCust,name:e.target.value})} /></div>
-                      <div><label style={{fontSize:10,fontWeight:600,color:"var(--text-sub)",display:"block",marginBottom:4}}>Phone *</label><input className="input" value={newCust.phone} onChange={e=>setNewCust({...newCust,phone:e.target.value})} /></div>
-                      <div><label style={{fontSize:10,fontWeight:600,color:"var(--text-sub)",display:"block",marginBottom:4}}>Shop Name</label><input className="input" value={newCust.shop_name} onChange={e=>setNewCust({...newCust,shop_name:e.target.value})} /></div>
-                      <div><label style={{fontSize:10,fontWeight:600,color:"var(--text-sub)",display:"block",marginBottom:4}}>Type</label>
-                        <select className="input" value={newCust.type} onChange={e=>setNewCust({...newCust,type:e.target.value})}>
-                          <option value="retail">Retail</option><option value="wholesale">Wholesale</option><option value="shop">Shop</option>
-                        </select>
-                      </div>
-                    </div>
-                    <div style={{display:"flex",gap:8}}>
-                      <button onClick={addCustomer} className="btn-primary" style={{fontSize:12}}>Save Customer</button>
-                      <button onClick={()=>setShowNewCustomer(false)} className="btn-secondary" style={{fontSize:12}}>Cancel</button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-
-          {/* Products */}
-          <div style={{background:"var(--bg-card)",border:"0.5px solid var(--border)",borderRadius:14,padding:16}}>
-            <p style={{fontSize:13,fontWeight:700,color:"var(--text)",marginBottom:12}}>Products</p>
-            <div style={{position:"relative",marginBottom:12}}>
-              <Search style={{position:"absolute",left:10,top:"50%",transform:"translateY(-50%)",width:14,height:14,color:"var(--text-muted)"}} />
-              <input style={{width:"100%",border:"0.5px solid var(--border-md)",borderRadius:9,padding:"9px 12px 9px 32px",fontSize:12,outline:"none",background:"var(--bg-input)"}}
-                placeholder="Search and add products by name or SKU..."
-                value={productSearch}
-                onChange={e=>{setProductSearch(e.target.value);setShowProductList(true)}}
-                onFocus={()=>setShowProductList(true)} />
+  // LEFT / STEP 1 CONTENT
+  const LeftContent = () => (
+    <>
+      {/* Customer */}
+      <SectionCard>
+        <SectionTitle icon={User} title="Customer / Shop" />
+        {selectedCustomer ? (
+          <div style={{ display:"flex", alignItems:"center", gap:12, background:ibg, borderRadius:12, padding:"12px 14px" }}>
+            <div style={{ width:40, height:40, background:"linear-gradient(135deg,#e85d24,#c2410c)", borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center", fontSize:16, fontWeight:800, color:"white", flexShrink:0 }}>
+              {(selectedCustomer.shop_name||selectedCustomer.name)?.[0]?.toUpperCase()}
             </div>
-            {showProductList && productSearch && (
-              <div style={{border:"0.5px solid var(--border-md)",borderRadius:9,maxHeight:220,overflowY:"auto",marginBottom:12,background:"var(--bg-card)",boxShadow:"0 4px 12px rgba(0,0,0,0.08)"}}>
-                {filteredProd.length===0 ? <div style={{padding:"12px 16px",fontSize:12,color:"var(--text-muted)",textAlign:"center"}}>No products in stock</div>
-                : filteredProd.map(p=>(
-                  <button key={p.id} onClick={()=>addItem(p)}
-                    style={{width:"100%",textAlign:"left",padding:"10px 14px",border:"none",background:"transparent",cursor:"pointer",borderBottom:"0.5px solid #f9fafb",display:"flex",alignItems:"center",gap:10}}
-                    onMouseEnter={e=>e.currentTarget.style.background="#f9fafb"}
+            <div style={{ flex:1, minWidth:0 }}>
+              <p style={{ fontSize:14, fontWeight:700, color:tc, margin:0, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{selectedCustomer.shop_name||selectedCustomer.name}</p>
+              <p style={{ fontSize:11, color:mc, margin:"2px 0 0" }}>{selectedCustomer.phone} · {selectedCustomer.city||"Maharashtra"}</p>
+            </div>
+            <button onClick={()=>{ setSelectedCustomer(null); setCustSearch(""); }} style={{ border:"none", background:"transparent", cursor:"pointer", color:mc, padding:4 }}>
+              <X style={{ width:18, height:18 }} />
+            </button>
+          </div>
+        ) : (
+          <div ref={custRef} style={{ position:"relative" }}>
+            <div style={{ display:"flex", alignItems:"center", gap:10, background:ibg, border:`0.5px solid ${cbr}`, borderRadius:12, padding:"12px 14px" }}>
+              <Search style={{ width:16, height:16, color:mc, flexShrink:0 }} />
+              <input
+                style={{ flex:1, border:"none", outline:"none", fontSize:14, background:"transparent", color:tc, fontFamily:"inherit" }}
+                placeholder="Search customer or shop..."
+                value={custSearch}
+                onChange={e=>{ setCustSearch(e.target.value); setShowCustList(true); }}
+                onFocus={()=>setShowCustList(true)} />
+            </div>
+            {showCustList && filteredCust.length > 0 && (
+              <div style={{ position:"absolute", top:"calc(100% + 6px)", left:0, right:0, background:cbg, border:`0.5px solid ${cbr}`, borderRadius:12, zIndex:50, overflow:"hidden", boxShadow:"0 8px 24px rgba(0,0,0,0.2)" }}>
+                {filteredCust.map(c => (
+                  <div key={c.id} onClick={()=>{ setSelectedCustomer(c); setCustSearch(""); setShowCustList(false); }}
+                    style={{ display:"flex", alignItems:"center", gap:12, padding:"12px 16px", cursor:"pointer", borderBottom:`0.5px solid ${cbr}`, transition:"background 0.15s" }}
+                    onMouseEnter={e=>e.currentTarget.style.background=ibg}
                     onMouseLeave={e=>e.currentTarget.style.background="transparent"}>
-                    <div style={{width:32,height:32,borderRadius:7,overflow:"hidden",background:"var(--bg-hover)",flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center"}}>
-                      {p.image_url ? <img src={p.image_url} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}} /> : <Package style={{width:14,height:14,color:"#d1d5db"}} />}
+                    <div style={{ width:36, height:36, background:"linear-gradient(135deg,#e85d24,#c2410c)", borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center", fontSize:14, fontWeight:800, color:"white", flexShrink:0 }}>
+                      {(c.shop_name||c.name)?.[0]?.toUpperCase()}
                     </div>
-                    <div style={{flex:1}}>
-                      <p style={{fontSize:12,fontWeight:700,color:"var(--text)",margin:0}}>{p.name}</p>
-                      <p style={{fontSize:10,color:"var(--text-muted)",margin:"2px 0 0"}}>{p.sku} · {p.available_stock} in stock</p>
+                    <div>
+                      <p style={{ fontSize:13, fontWeight:700, color:tc, margin:0 }}>{c.shop_name||c.name}</p>
+                      <p style={{ fontSize:11, color:mc, margin:"2px 0 0" }}>{c.name} · {c.phone}</p>
                     </div>
-                    <span style={{fontSize:13,fontWeight:800,color:"var(--text)",flexShrink:0}}>Rs.{p.selling_price}</span>
-                  </button>
+                  </div>
                 ))}
               </div>
             )}
-
-            {items.length===0 ? (
-              <div style={{border:"2px dashed #e5e7eb",borderRadius:10,padding:32,textAlign:"center",color:"#d1d5db"}}>
-                <Package style={{width:36,height:36,margin:"0 auto 10px"}} />
-                <p style={{fontSize:13,margin:0}}>Search and add products above</p>
-              </div>
-            ) : (
-              <div style={{overflowX:"auto"}}>
-                <table style={{width:"100%",borderCollapse:"collapse",fontSize:12}}>
-                  <thead>
-                    <tr style={{background:"var(--bg-input)",borderBottom:"0.5px solid #f0f0f0"}}>
-                      <th style={{padding:"8px 10px",textAlign:"left",fontSize:10,fontWeight:600,color:"var(--text-muted)",textTransform:"uppercase"}}>Product</th>
-                      <th style={{padding:"8px 6px",textAlign:"center",fontSize:10,fontWeight:600,color:"var(--text-muted)",textTransform:"uppercase",width:80}}>Qty</th>
-                      <th style={{padding:"8px 6px",textAlign:"center",fontSize:10,fontWeight:600,color:"var(--text-muted)",textTransform:"uppercase",width:90}}>Price</th>
-                      <th style={{padding:"8px 6px",textAlign:"center",fontSize:10,fontWeight:600,color:"var(--text-muted)",textTransform:"uppercase",width:70}}>Disc%</th>
-                      <th style={{padding:"8px 6px",textAlign:"right",fontSize:10,fontWeight:600,color:"var(--text-muted)",textTransform:"uppercase",width:90}}>Total</th>
-                      <th style={{width:32}}></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {items.map((item,idx)=>(
-                      <tr key={idx} style={{borderBottom:"0.5px solid #f9fafb"}}>
-                        <td style={{padding:"10px"}}>
-                          <div style={{display:"flex",alignItems:"center",gap:8}}>
-                            <div style={{width:28,height:28,borderRadius:6,overflow:"hidden",background:"var(--bg-hover)",flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center"}}>
-                              {item.image_url ? <img src={item.image_url} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}} /> : <Package style={{width:12,height:12,color:"#d1d5db"}} />}
-                            </div>
-                            <div>
-                              <p style={{fontSize:12,fontWeight:700,color:"var(--text)",margin:0}}>{item.product_name}</p>
-                              <p style={{fontSize:10,color:"var(--text-muted)",margin:"1px 0 0"}}>{item.sku} · {item.available_stock} avail.</p>
-                            </div>
-                          </div>
-                        </td>
-                        <td style={{padding:"10px 6px"}}>
-                          <input type="number" min="1" max={item.available_stock} value={item.quantity} onChange={e=>updateItem(idx,"quantity",e.target.value)}
-                            style={{width:"100%",border:"0.5px solid var(--border-md)",borderRadius:7,padding:"5px 8px",textAlign:"center",fontSize:13,fontWeight:700,outline:"none"}} />
-                        </td>
-                        <td style={{padding:"10px 6px"}}>
-                          <input type="number" min="0" value={item.unit_price} onChange={e=>updateItem(idx,"unit_price",e.target.value)}
-                            style={{width:"100%",border:"0.5px solid var(--border-md)",borderRadius:7,padding:"5px 8px",textAlign:"center",fontSize:12,outline:"none"}} />
-                        </td>
-                        <td style={{padding:"10px 6px"}}>
-                          <input type="number" min="0" max="100" value={item.discount_percent} onChange={e=>updateItem(idx,"discount_percent",e.target.value)}
-                            style={{width:"100%",border:"0.5px solid var(--border-md)",borderRadius:7,padding:"5px 8px",textAlign:"center",fontSize:12,outline:"none"}} />
-                        </td>
-                        <td style={{padding:"10px 6px",textAlign:"right",fontWeight:800,color:"var(--text)",fontSize:13}}>Rs.{item.total.toFixed(0)}</td>
-                        <td style={{padding:"10px 4px"}}>
-                          <button onClick={()=>removeItem(idx)} style={{width:24,height:24,borderRadius:6,border:"none",background:"#fee2e2",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",color:"#b91c1c"}}>
-                            <X style={{width:12,height:12}} />
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
           </div>
-        </div>
+        )}
+      </SectionCard>
 
-        {/* RIGHT */}
-        <div style={{display:"flex",flexDirection:"column",gap:12}}>
-          {/* Summary */}
-          <div style={{background:"var(--bg-card)",border:"0.5px solid var(--border)",borderRadius:14,padding:16}}>
-            <p style={{fontSize:13,fontWeight:700,color:"var(--text)",marginBottom:14}}>Invoice Summary</p>
-            <div style={{display:"flex",flexDirection:"column",gap:8,fontSize:12}}>
-              <div style={{display:"flex",justifyContent:"space-between"}}><span style={{color:"var(--text-muted)"}}>Subtotal</span><span style={{fontWeight:600}}>Rs.{subtotal.toFixed(2)}</span></div>
-              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-                <span style={{color:"var(--text-muted)"}}>Discount %</span>
-                <input type="number" min="0" max="100" value={discount} onChange={e=>setDiscount(e.target.value)} style={{width:70,border:"0.5px solid var(--border-md)",borderRadius:6,padding:"3px 8px",textAlign:"right",fontSize:12,outline:"none"}} />
-              </div>
-              <div style={{display:"flex",justifyContent:"space-between"}}><span style={{color:"var(--text-muted)"}}>Discount Amt</span><span style={{color:"#b91c1c"}}>-Rs.{discountAmt.toFixed(2)}</span></div>
-              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-                <span style={{color:"var(--text-muted)"}}>Tax %</span>
-                <input type="number" min="0" max="100" value={tax} onChange={e=>setTax(e.target.value)} style={{width:70,border:"0.5px solid var(--border-md)",borderRadius:6,padding:"3px 8px",textAlign:"right",fontSize:12,outline:"none"}} />
-              </div>
-              <div style={{display:"flex",justifyContent:"space-between"}}><span style={{color:"var(--text-muted)"}}>Tax Amt</span><span style={{color:"#15803d"}}>+Rs.{taxAmt.toFixed(2)}</span></div>
-              <div style={{borderTop:"1px solid #111827",paddingTop:10,marginTop:4,display:"flex",justifyContent:"space-between",alignItems:"baseline"}}>
-                <span style={{fontSize:14,fontWeight:800}}>Grand Total</span>
-                <span style={{fontSize:22,fontWeight:900,color:"#e85d24"}}>Rs.{grandTotal.toFixed(2)}</span>
-              </div>
-            </div>
+      {/* Products */}
+      <SectionCard>
+        <SectionTitle icon={Package} title="Add Products"
+          action={
+            <button onClick={()=>setShowScanner(true)} style={{ display:"flex", alignItems:"center", gap:6, padding:"7px 12px", background:"rgba(232,93,36,0.1)", color:"#e85d24", border:"0.5px solid rgba(232,93,36,0.2)", borderRadius:9, fontSize:12, fontWeight:700, cursor:"pointer", fontFamily:"inherit" }}>
+              <ScanLine style={{ width:14, height:14 }} /> Scan
+            </button>
+          } />
+
+        {/* Product search */}
+        <div ref={prodRef} style={{ position:"relative", marginBottom:items.length>0?14:0 }}>
+          <div style={{ display:"flex", alignItems:"center", gap:10, background:ibg, border:`0.5px solid ${cbr}`, borderRadius:12, padding:"12px 14px" }}>
+            <Search style={{ width:16, height:16, color:mc, flexShrink:0 }} />
+            <input
+              style={{ flex:1, border:"none", outline:"none", fontSize:14, background:"transparent", color:tc, fontFamily:"inherit" }}
+              placeholder="Search product by name or SKU..."
+              value={prodSearch}
+              onChange={e=>{ setProdSearch(e.target.value); setShowProdList(true); }}
+              onFocus={()=>setShowProdList(true)} />
           </div>
-
-          {/* Payment */}
-          <div style={{background:"var(--bg-card)",border:"0.5px solid var(--border)",borderRadius:14,padding:16}}>
-            <p style={{fontSize:13,fontWeight:700,color:"var(--text)",marginBottom:14}}>Payment</p>
-            <div style={{display:"flex",flexDirection:"column",gap:12}}>
-              <div>
-                <label style={{fontSize:11,fontWeight:600,color:"var(--text-sub)",display:"block",marginBottom:6}}>Payment Method</label>
-                <div style={{display:"grid",gridTemplateColumns:"1fr",gap:6}}>
-                  {["cash","upi","card","credit","other"].map(m=>(
-                    <button key={m} onClick={()=>setPaymentMethod(m)} style={{padding:"8px",border:"0.5px solid",borderRadius:8,fontSize:11,fontWeight:600,cursor:"pointer",textTransform:"capitalize",transition:"all 0.15s",background:paymentMethod===m?"#111827":"white",color:paymentMethod===m?"white":"#6b7280",borderColor:paymentMethod===m?"#111827":"#e5e7eb"}}>
-                      {m}
-                    </button>
-                  ))}
+          {showProdList && prodSearch && (
+            <div style={{ position:"absolute", top:"calc(100% + 6px)", left:0, right:0, background:cbg, border:`0.5px solid ${cbr}`, borderRadius:12, zIndex:50, overflow:"hidden", boxShadow:"0 8px 24px rgba(0,0,0,0.2)", maxHeight:280, overflowY:"auto" }}>
+              {filteredProd.length===0 ? (
+                <div style={{ padding:20, textAlign:"center", color:mc, fontSize:13 }}>No products found</div>
+              ) : filteredProd.map(p => (
+                <div key={p.id} onClick={()=>addItem(p)}
+                  style={{ display:"flex", alignItems:"center", gap:12, padding:"12px 16px", cursor:"pointer", borderBottom:`0.5px solid ${cbr}`, transition:"background 0.15s" }}
+                  onMouseEnter={e=>e.currentTarget.style.background=ibg}
+                  onMouseLeave={e=>e.currentTarget.style.background="transparent"}>
+                  <div style={{ width:40, height:40, borderRadius:9, overflow:"hidden", background:ibg, flexShrink:0, display:"flex", alignItems:"center", justifyContent:"center" }}>
+                    {p.image_url?<img src={p.image_url} alt="" style={{ width:"100%",height:"100%",objectFit:"cover" }}/>:<Package style={{ width:18,height:18,color:mc }}/>}
+                  </div>
+                  <div style={{ flex:1, minWidth:0 }}>
+                    <p style={{ fontSize:13, fontWeight:700, color:tc, margin:0, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{p.name}</p>
+                    <p style={{ fontSize:11, color:mc, margin:"2px 0 0" }}>{p.sku} · Rs.{p.selling_price} · Stock: {p.available_stock}</p>
+                  </div>
+                  <div style={{ width:28, height:28, background:"#e85d24", borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
+                    <Plus style={{ width:14, height:14, color:"white" }} />
+                  </div>
                 </div>
-              </div>
-              <div>
-                <label style={{fontSize:11,fontWeight:600,color:"var(--text-sub)",display:"block",marginBottom:6}}>Amount Paid (Rs.)</label>
-                <input type="number" min="0" value={amountPaid} onChange={e=>setAmountPaid(e.target.value)} className="input" placeholder="0" style={{fontSize:16,fontWeight:700}} />
-              </div>
-              <div style={{padding:12,borderRadius:10,background:amountDue>0?"#fef2f2":"#f0fdf4",border:"0.5px solid "+(amountDue>0?"#fca5a5":"#86efac")}}>
-                <p style={{fontSize:10,color:amountDue>0?"#b91c1c":"#15803d",margin:0,fontWeight:600}}>Amount Due</p>
-                <p style={{fontSize:22,fontWeight:900,color:amountDue>0?"#b91c1c":"#15803d",margin:"4px 0 0"}}>Rs.{amountDue.toFixed(2)}</p>
-                <p style={{fontSize:10,color:"var(--text-muted)",margin:"4px 0 0"}}>{amountDue>0?"Partial payment — due will be tracked":"Fully paid ✓"}</p>
-              </div>
-              <div>
-                <label style={{fontSize:11,fontWeight:600,color:"var(--text-sub)",display:"block",marginBottom:6}}>Notes (optional)</label>
-                <textarea value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Cheque no., delivery info..." style={{width:"100%",border:"0.5px solid var(--border-md)",borderRadius:8,padding:"8px 10px",fontSize:12,resize:"none",outline:"none",height:60}} />
-              </div>
+              ))}
             </div>
-          </div>
-
-          {/* Submit */}
-          <button onClick={handleSubmit} disabled={loading||items.length===0||!selectedCustomer}
-            style={{width:"100%",padding:"14px",background:loading||items.length===0||!selectedCustomer?"#f3f4f6":"#e85d24",color:loading||items.length===0||!selectedCustomer?"#9ca3af":"white",border:"none",borderRadius:12,fontSize:14,fontWeight:800,cursor:loading||items.length===0||!selectedCustomer?"not-allowed":"pointer",display:"flex",alignItems:"center",justifyContent:"center",gap:10,transition:"all 0.2s"}}>
-            <FileDown style={{width:18,height:18}} />
-            {loading ? "Creating Invoice..." : "Create Invoice & Download PDF"}
-          </button>
-          {(!selectedCustomer||items.length===0) && (
-            <p style={{fontSize:11,color:"var(--text-muted)",textAlign:"center",margin:0}}>
-              {!selectedCustomer?"Select a customer first":items.length===0?"Add products to continue":""}
-            </p>
           )}
         </div>
+
+        {/* Added items */}
+        {items.length === 0 ? (
+          <div style={{ textAlign:"center", padding:"28px 20px", border:`1.5px dashed ${cbr}`, borderRadius:12 }}>
+            <Package style={{ width:36, height:36, color:mc, margin:"0 auto 8px", display:"block", opacity:0.4 }} />
+            <p style={{ fontSize:13, color:mc, margin:0 }}>Search and add products above</p>
+          </div>
+        ) : (
+          <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
+            {items.map(item => (
+              <div key={item.product_id} style={{ display:"flex", alignItems:"center", gap:10, background:ibg, borderRadius:12, padding:"10px 12px" }}>
+                <div style={{ width:38, height:38, borderRadius:9, overflow:"hidden", background:dk?"rgba(255,255,255,0.06)":"#ebebf5", flexShrink:0, display:"flex", alignItems:"center", justifyContent:"center" }}>
+                  {item.image_url?<img src={item.image_url} alt="" style={{ width:"100%",height:"100%",objectFit:"cover" }}/>:<Package style={{ width:16,height:16,color:mc }}/>}
+                </div>
+                <div style={{ flex:1, minWidth:0 }}>
+                  <p style={{ fontSize:12, fontWeight:700, color:tc, margin:0, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{item.product_name}</p>
+                  <p style={{ fontSize:11, color:mc, margin:"1px 0 0" }}>Rs.{item.unit_price} each</p>
+                </div>
+                {/* Qty controls */}
+                <div style={{ display:"flex", alignItems:"center", gap:6, flexShrink:0 }}>
+                  <button onClick={()=>updateQty(item.product_id, item.quantity-1)}
+                    style={{ width:30, height:30, borderRadius:"50%", border:`0.5px solid ${cbr}`, background:"transparent", cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", color:tc }}>
+                    <Minus style={{ width:13, height:13 }} />
+                  </button>
+                  <span style={{ fontSize:15, fontWeight:800, color:tc, width:24, textAlign:"center" }}>{item.quantity}</span>
+                  <button onClick={()=>updateQty(item.product_id, item.quantity+1)}
+                    style={{ width:30, height:30, borderRadius:"50%", background:"#e85d24", border:"none", cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center" }}>
+                    <Plus style={{ width:13, height:13, color:"white" }} />
+                  </button>
+                </div>
+                <span style={{ fontSize:13, fontWeight:800, color:"#e85d24", minWidth:64, textAlign:"right", flexShrink:0 }}>Rs.{(item.unit_price*item.quantity).toFixed(0)}</span>
+                <button onClick={()=>removeItem(item.product_id)} style={{ border:"none", background:"transparent", cursor:"pointer", color:"#f87171", padding:4, flexShrink:0 }}>
+                  <Trash2 style={{ width:14, height:14 }} />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </SectionCard>
+
+      {/* Mobile: Next button */}
+      {isMobile && items.length > 0 && selectedCustomer && (
+        <button onClick={()=>setStep(2)} style={{ width:"100%", padding:"14px", background:"#e85d24", color:"white", border:"none", borderRadius:14, fontSize:15, fontWeight:800, cursor:"pointer", fontFamily:"inherit", display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
+          Continue to Payment <ChevronDown style={{ width:16, height:16, transform:"rotate(-90deg)" }} />
+        </button>
+      )}
+    </>
+  );
+
+  // RIGHT / STEP 2 CONTENT
+  const RightContent = () => (
+    <>
+      {/* Invoice Summary */}
+      <SectionCard>
+        <SectionTitle icon={FileText} title="Invoice Summary" />
+
+        {/* Subtotal */}
+        <div style={{ display:"flex", justifyContent:"space-between", padding:"8px 0", borderBottom:`0.5px solid ${cbr}` }}>
+          <span style={{ fontSize:13, color:mc }}>Subtotal</span>
+          <span style={{ fontSize:13, fontWeight:700, color:tc }}>Rs.{subtotal.toFixed(0)}</span>
+        </div>
+
+        {/* Discount */}
+        <div style={{ padding:"10px 0", borderBottom:`0.5px solid ${cbr}` }}>
+          <div style={{ display:"flex", justifyContent:"space-between", marginBottom:8 }}>
+            <span style={{ fontSize:13, color:mc }}>Discount</span>
+            <span style={{ fontSize:13, fontWeight:700, color:"#22c55e" }}>- Rs.{discountCalc.toFixed(0)}</span>
+          </div>
+          <div style={{ display:"flex", gap:8 }}>
+            <div style={{ flex:1, position:"relative" }}>
+              <input type="number" min="0" max="100" placeholder="0" value={discountPct||""} onChange={e=>{ setDiscountPct(+e.target.value); setDiscountAmt(0); }}
+                style={{ width:"100%", background:ibg, border:`0.5px solid ${cbr}`, borderRadius:9, padding:"8px 32px 8px 12px", fontSize:13, color:tc, outline:"none", fontFamily:"inherit" }} />
+              <span style={{ position:"absolute", right:10, top:"50%", transform:"translateY(-50%)", fontSize:12, color:mc, fontWeight:700 }}>%</span>
+            </div>
+            <div style={{ flex:1, position:"relative" }}>
+              <input type="number" min="0" placeholder="0" value={discountAmt||""} onChange={e=>{ setDiscountAmt(+e.target.value); setDiscountPct(0); }}
+                style={{ width:"100%", background:ibg, border:`0.5px solid ${cbr}`, borderRadius:9, padding:"8px 12px", fontSize:13, color:tc, outline:"none", fontFamily:"inherit" }} />
+              <span style={{ position:"absolute", left:10, top:"50%", transform:"translateY(-50%)", fontSize:11, color:mc }}>Rs.</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Tax */}
+        <div style={{ padding:"10px 0", borderBottom:`0.5px solid ${cbr}` }}>
+          <div style={{ display:"flex", justifyContent:"space-between", marginBottom:8 }}>
+            <span style={{ fontSize:13, color:mc }}>Tax / GST</span>
+            <span style={{ fontSize:13, fontWeight:700, color:tc }}>+ Rs.{taxCalc.toFixed(0)}</span>
+          </div>
+          <div style={{ position:"relative" }}>
+            <input type="number" min="0" max="30" placeholder="0" value={taxPct||""} onChange={e=>setTaxPct(+e.target.value)}
+              style={{ width:"100%", background:ibg, border:`0.5px solid ${cbr}`, borderRadius:9, padding:"8px 32px 8px 12px", fontSize:13, color:tc, outline:"none", fontFamily:"inherit" }} />
+            <span style={{ position:"absolute", right:10, top:"50%", transform:"translateY(-50%)", fontSize:12, color:mc, fontWeight:700 }}>%</span>
+          </div>
+        </div>
+
+        {/* Grand Total */}
+        <div style={{ background:"rgba(232,93,36,0.08)", border:"0.5px solid rgba(232,93,36,0.2)", borderRadius:12, padding:"14px 16px", marginTop:10 }}>
+          <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
+            <span style={{ fontSize:14, fontWeight:700, color:tc }}>Grand Total</span>
+            <span style={{ fontSize:24, fontWeight:900, color:"#e85d24" }}>Rs.{grandTotal.toFixed(0)}</span>
+          </div>
+        </div>
+      </SectionCard>
+
+      {/* Payment */}
+      <SectionCard>
+        <SectionTitle icon={FileText} title="Payment" />
+
+        {/* Payment method */}
+        <p style={{ fontSize:12, fontWeight:600, color:mc, marginBottom:8 }}>Payment Method</p>
+        <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginBottom:14 }}>
+          {["cash","upi","card","credit"].map(m=>(
+            <button key={m} onClick={()=>setPaymentMethod(m)}
+              style={{ padding:"10px 12px", borderRadius:10, border:`0.5px solid ${paymentMethod===m?"#e85d24":cbr}`, background:paymentMethod===m?"rgba(232,93,36,0.1)":"transparent", color:paymentMethod===m?"#e85d24":mc, fontSize:13, fontWeight:600, cursor:"pointer", fontFamily:"inherit", textTransform:"capitalize", display:"flex", alignItems:"center", justifyContent:"center", gap:6 }}>
+              {paymentMethod===m && <Check style={{ width:13, height:13 }} />}
+              {m.toUpperCase()}
+            </button>
+          ))}
+        </div>
+
+        {/* Amount paid */}
+        <p style={{ fontSize:12, fontWeight:600, color:mc, marginBottom:8 }}>Amount Paid (Rs.)</p>
+        <input type="number" min="0" max={grandTotal} value={amountPaid||""} onChange={e=>setAmountPaid(Math.min(grandTotal,+e.target.value))}
+          style={{ width:"100%", background:ibg, border:`0.5px solid ${cbr}`, borderRadius:10, padding:"12px 14px", fontSize:18, fontWeight:700, color:tc, outline:"none", fontFamily:"inherit", marginBottom:8 }}
+          placeholder="0" />
+
+        {/* Quick fill buttons */}
+        <div style={{ display:"flex", gap:8, marginBottom:14 }}>
+          <button onClick={()=>setAmountPaid(grandTotal)} style={{ flex:1, padding:"8px", background:"rgba(34,197,94,0.1)", color:"#22c55e", border:"0.5px solid rgba(34,197,94,0.2)", borderRadius:9, fontSize:12, fontWeight:700, cursor:"pointer", fontFamily:"inherit" }}>Full Payment</button>
+          <button onClick={()=>setAmountPaid(0)} style={{ padding:"8px 14px", background:ibg, color:mc, border:`0.5px solid ${cbr}`, borderRadius:9, fontSize:12, cursor:"pointer", fontFamily:"inherit" }}>Clear</button>
+        </div>
+
+        {/* Due summary */}
+        <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginBottom:16 }}>
+          <div style={{ background:"rgba(34,197,94,0.08)", border:"0.5px solid rgba(34,197,94,0.2)", borderRadius:10, padding:"10px 12px", textAlign:"center" }}>
+            <p style={{ fontSize:10, color:mc, margin:0, textTransform:"uppercase", fontWeight:600 }}>Collected</p>
+            <p style={{ fontSize:18, fontWeight:800, color:"#22c55e", margin:"4px 0 0" }}>Rs.{amountPaid.toFixed(0)}</p>
+          </div>
+          <div style={{ background:due>0?"rgba(248,113,113,0.08)":"rgba(34,197,94,0.08)", border:`0.5px solid ${due>0?"rgba(248,113,113,0.2)":"rgba(34,197,94,0.2)"}`, borderRadius:10, padding:"10px 12px", textAlign:"center" }}>
+            <p style={{ fontSize:10, color:mc, margin:0, textTransform:"uppercase", fontWeight:600 }}>Balance Due</p>
+            <p style={{ fontSize:18, fontWeight:800, color:due>0?"#f87171":"#22c55e", margin:"4px 0 0" }}>Rs.{due.toFixed(0)}</p>
+          </div>
+        </div>
+
+        {/* Notes */}
+        <p style={{ fontSize:12, fontWeight:600, color:mc, marginBottom:8 }}>Notes (optional)</p>
+        <textarea value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Cheque no., delivery details, etc..." rows={2}
+          style={{ width:"100%", background:ibg, border:`0.5px solid ${cbr}`, borderRadius:10, padding:"10px 14px", fontSize:13, color:tc, outline:"none", fontFamily:"inherit", resize:"none", marginBottom:16 }} />
+
+        {/* Create Invoice Button */}
+        <button onClick={handleCreate} disabled={loading || !selectedCustomer || items.length===0}
+          style={{ width:"100%", padding:"16px", background:loading||!selectedCustomer||items.length===0?"rgba(232,93,36,0.4)":"#e85d24", color:"white", border:"none", borderRadius:14, fontSize:16, fontWeight:800, cursor:loading||!selectedCustomer||items.length===0?"not-allowed":"pointer", fontFamily:"inherit", display:"flex", alignItems:"center", justifyContent:"center", gap:10, boxShadow:selectedCustomer&&items.length>0?"0 8px 24px rgba(232,93,36,0.3)":"none", transition:"all 0.2s" }}>
+          {loading ? (
+            <><div style={{ width:18, height:18, border:"2px solid rgba(255,255,255,0.4)", borderTopColor:"white", borderRadius:"50%", animation:"spin 0.6s linear infinite" }} /> Creating...</>
+          ) : (
+            <><FileText style={{ width:18, height:18 }} /> Create Invoice & Download PDF</>
+          )}
+        </button>
+
+        {!selectedCustomer && <p style={{ fontSize:11, color:"#f87171", textAlign:"center", margin:"8px 0 0" }}>Select a customer to continue</p>}
+        {selectedCustomer && items.length===0 && <p style={{ fontSize:11, color:"#f87171", textAlign:"center", margin:"8px 0 0" }}>Add at least one product</p>}
+      </SectionCard>
+    </>
+  );
+
+  return (
+    <div style={{ minHeight:"100%", background:"var(--bg)", fontFamily:"Inter,system-ui,sans-serif" }}>
+      <style>{`@keyframes spin{to{transform:rotate(360deg)}} @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}`}</style>
+
+      <div style={{ padding:isMobile?"12px 12px 100px":24, maxWidth:1100, margin:"0 auto" }}>
+        {/* Header */}
+        <div style={{ marginBottom:20 }}>
+          <h1 style={{ fontSize:isMobile?18:22, fontWeight:900, color:tc, margin:0 }}>New Invoice</h1>
+          <p style={{ fontSize:12, color:mc, margin:"3px 0 0" }}>Create invoice and download PDF automatically</p>
+        </div>
+
+        {isMobile ? (
+          /* MOBILE: Step-based layout */
+          <>
+            {/* Step indicator */}
+            <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:16 }}>
+              {[{n:1,l:"Products"},{n:2,l:"Payment"}].map((s,i)=>(
+                <div key={s.n} style={{ display:"flex", alignItems:"center", gap:8, flex:1 }}>
+                  <div style={{ display:"flex", alignItems:"center", gap:6 }}>
+                    <div style={{ width:28, height:28, borderRadius:"50%", background:step===s.n?"#e85d24":step>s.n?"#22c55e":"rgba(255,255,255,0.1)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:12, fontWeight:800, color:"white", flexShrink:0 }}>
+                      {step>s.n?<Check style={{ width:14,height:14 }}/>:s.n}
+                    </div>
+                    <span style={{ fontSize:12, fontWeight:600, color:step===s.n?tc:mc }}>{s.l}</span>
+                  </div>
+                  {i===0 && <div style={{ flex:1, height:1, background:step>1?"#22c55e":cbr, borderRadius:1 }} />}
+                </div>
+              ))}
+            </div>
+
+            {step===1 ? <LeftContent /> : (
+              <>
+                {/* Back button */}
+                <button onClick={()=>setStep(1)} style={{ display:"flex", alignItems:"center", gap:6, padding:"8px 14px", background:cbg, border:`0.5px solid ${cbr}`, borderRadius:10, fontSize:13, fontWeight:600, color:mc, cursor:"pointer", fontFamily:"inherit", marginBottom:14 }}>
+                  ← Back to Products
+                </button>
+
+                {/* Order summary mini */}
+                <div style={{ background:"rgba(232,93,36,0.06)", border:"0.5px solid rgba(232,93,36,0.15)", borderRadius:12, padding:"12px 14px", marginBottom:14 }}>
+                  <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
+                    <div>
+                      <p style={{ fontSize:13, fontWeight:700, color:tc, margin:0 }}>{selectedCustomer?.shop_name||selectedCustomer?.name}</p>
+                      <p style={{ fontSize:11, color:mc, margin:"2px 0 0" }}>{items.length} items · Rs.{subtotal.toFixed(0)}</p>
+                    </div>
+                    <span style={{ fontSize:20, fontWeight:900, color:"#e85d24" }}>Rs.{grandTotal.toFixed(0)}</span>
+                  </div>
+                </div>
+
+                <RightContent />
+              </>
+            )}
+          </>
+        ) : (
+          /* DESKTOP: Side-by-side layout */
+          <div style={{ display:"grid", gridTemplateColumns:"1.1fr 0.9fr", gap:20, alignItems:"start" }}>
+            <div><LeftContent /></div>
+            <div style={{ position:"sticky", top:76 }}><RightContent /></div>
+          </div>
+        )}
       </div>
+
+      {showScanner && <BarcodeScanner onDetected={handleBarcode} onClose={()=>setShowScanner(false)} />}
     </div>
   );
 }
