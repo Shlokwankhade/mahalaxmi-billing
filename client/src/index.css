@@ -297,3 +297,61 @@ input, select, textarea { font-size: 16px !important; } /* Prevents iOS zoom on 
   from { transform: translateY(100%); opacity: 0; }
   to   { transform: translateY(0);    opacity: 1; }
 }
+/* ===== MOBILE SPECIFIC FIXES ===== */
+@media (max-width: 768px) {
+  /* Prevent horizontal scroll on all pages */
+  .page-container, main { overflow-x: hidden !important; }
+
+  /* Invoice page - stack columns */
+  .invoice-grid { grid-template-columns: 1fr !important; }
+
+  /* Filter buttons scroll */
+  .filter-scroll {
+    overflow-x: auto !important;
+    flex-wrap: nowrap !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+  .filter-scroll::-webkit-scrollbar { display: none; }
+
+  /* Action buttons - make bigger for touch */
+  .action-btn {
+    min-height: 38px !important;
+    padding: 8px 10px !important;
+    font-size: 11px !important;
+  }
+
+  /* Modal - full screen on mobile */
+  .modal-overlay {
+    align-items: flex-end !important;
+    padding: 0 !important;
+  }
+  .modal-box {
+    border-radius: 20px 20px 0 0 !important;
+    max-height: 92vh !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  /* Table cells - compact */
+  td, th { padding: 10px 10px !important; font-size: 11px !important; }
+
+  /* Hide some columns on mobile */
+  .hide-sm { display: none !important; }
+
+  /* Bottom nav safe area */
+  .bottom-nav { padding-bottom: env(safe-area-inset-bottom, 8px) !important; }
+}
+
+/* Category filter no-wrap scroll */
+.cat-scroll {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  gap: 6px;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+.cat-scroll::-webkit-scrollbar { display: none; }
