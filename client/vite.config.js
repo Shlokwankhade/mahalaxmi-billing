@@ -8,15 +8,5 @@ export default defineConfig({
   },
   build: {
     commonjsOptions: { include: [/node_modules/] },
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          vendor:   ["react","react-dom","react-router-dom"],
-          ui:       ["lucide-react","react-hot-toast"],
-          supabase: ["@supabase/supabase-js"],
-          query:    ["@tanstack/react-query"],
-        }
-      }
-    }
   }
 });
