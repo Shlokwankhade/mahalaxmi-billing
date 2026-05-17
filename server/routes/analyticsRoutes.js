@@ -1,9 +1,12 @@
-const router = require("express").Router();
-const ctrl = require("../controllers/analyticsController");
-const { protect, ownerOnly } = require("../middleware/auth");
-router.use(protect, ownerOnly);
-router.get("/dashboard", ctrl.getDashboardStats);
-router.get("/revenue-chart", ctrl.getRevenueChart);
-router.get("/top-products", ctrl.getTopProducts);
-router.get("/shop-sales", ctrl.getShopWiseSales);
+﻿const router = require("express").Router();
+const ctrl   = require("../controllers/analyticsController");
+const { protect } = require("../middleware/auth");
+
+router.use(protect);
+router.get("/dashboard",   ctrl.getDashboardStats);
+router.get("/revenue",     ctrl.getRevenueChart);
+router.get("/top-products",ctrl.getTopProducts);
+router.get("/categories",  ctrl.getCategoryBreakdown);
+router.get("/shop-sales",  ctrl.getShopSales);
+
 module.exports = router;

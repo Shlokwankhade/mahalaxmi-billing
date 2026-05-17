@@ -85,11 +85,12 @@ export const customerAPI = {
 
 // ── Analytics ────────────────────────────────────────────────
 export const analyticsAPI = {
-  getDashboard:   () => API.get("/analytics/dashboard"),
-  getRevenueChart:() => API.get("/analytics/revenue-chart"),
-  getTopProducts: () => API.get("/analytics/top-products"),
-  getShopSales:   () => API.get("/analytics/shop-sales"),
-};
+  getDashboard:         () => API.get("/analytics/dashboard"),
+  getRevenueChart:      () => API.get("/analytics/revenue"),
+  getTopProducts:       () => API.get("/analytics/top-products"),
+  getCategoryBreakdown: () => API.get("/analytics/categories"),
+  getShopSales:         () => API.get("/analytics/shop-sales"),
+};;
 
 // ── Prices ────────────────────────────────────────────────────
 export const priceAPI = {

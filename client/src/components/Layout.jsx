@@ -1,6 +1,6 @@
 ﻿import { useState, useEffect } from "react";
 import { Outlet, NavLink, useNavigate, useLocation } from "react-router-dom";
-import { LayoutDashboard, FileText, Package, Users, LogOut, ShoppingBag, DollarSign, ClipboardList, ChevronRight, Menu, X } from "lucide-react";
+import { LayoutDashboard, FileText, Package, Users, LogOut, ShoppingBag, DollarSign, ClipboardList, ChevronRight, Menu, X, BarChart2 } from "lucide-react";
 import { AppLogoIcon } from "./AppLogo";
 import ThemeToggle from "./ThemeToggle";
 import NotificationBell from "./NotificationBell";
@@ -20,7 +20,8 @@ const navGroups = [
     { to:"/orders",    icon:ClipboardList, label:"Order Requests"    },
   ]},
   { label:"Controls", items:[
-    { to:"/pricing", icon:DollarSign, label:"Price Manager" },
+    { to:"/pricing",    icon:DollarSign, label:"Price Manager" },
+    { to:"/analytics",  icon:BarChart2,  label:"Analytics"     },
   ]},
 ];
 

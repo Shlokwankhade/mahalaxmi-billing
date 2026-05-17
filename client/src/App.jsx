@@ -18,6 +18,7 @@ import Invoices from "./pages/invoices/Invoices";
 import Inventory from "./pages/inventory/Inventory";
 import Customers from "./pages/customers/Customers";
 import PriceManager from "./pages/pricing/PriceManager";
+import Analytics from "./pages/analytics/Analytics";
 import OrderRequests from "./pages/orders/OrderRequests";
 
 import CustomerLayout from "./pages/customer-portal/CustomerLayout";
@@ -64,6 +65,7 @@ export default function App() {
             <Route path="inventory" element={<ErrorBoundary><Inventory /></ErrorBoundary>} />
             <Route path="customers" element={<ErrorBoundary><Customers /></ErrorBoundary>} />
             <Route path="pricing"   element={<ErrorBoundary><PriceManager /></ErrorBoundary>} />
+            <Route path="analytics" element={<ErrorBoundary><Analytics /></ErrorBoundary>} />
             <Route path="orders"    element={<ErrorBoundary><OrderRequests /></ErrorBoundary>} />
           </Route>
 
