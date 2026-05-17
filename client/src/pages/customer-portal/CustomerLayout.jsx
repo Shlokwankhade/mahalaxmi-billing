@@ -110,7 +110,7 @@ export default function CustomerLayout() {
       </nav>
 
       {/* Main */}
-      <main style={{ maxWidth:1280, margin:"0 auto", padding:isMobile?"12px 14px 80px":"24px" }}>
+      <main style={{ maxWidth:1280, margin:"0 auto", padding:isMobile?'12px 14px 80px':'24px' }}>
         <Outlet />
       </main>
 

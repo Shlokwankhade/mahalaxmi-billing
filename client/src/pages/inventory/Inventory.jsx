@@ -310,7 +310,7 @@ export default function Inventory() {
   const lowCount = products.filter(p=>p.available_stock<=p.low_stock_alert).length;
 
   return (
-    <div style={{padding:24,maxWidth:1400,fontFamily:"Inter,system-ui,sans-serif",background:"var(--bg)"}}>
+    <div style={{padding:"clamp(12px, 3vw, 24px)",maxWidth:1400,fontFamily:"Inter,system-ui,sans-serif",background:"var(--bg)"}}>
       {/* Header */}
       <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:20}}>
         <div>
@@ -409,8 +409,7 @@ export default function Inventory() {
                 </tr>
               ))}
             </tbody>
-          </table>
-        </div>
+          </table></div>
       </div>
 
       {/* Image Preview */}

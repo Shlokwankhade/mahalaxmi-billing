@@ -68,7 +68,7 @@ export default function Analytics() {
   );
 
   return (
-    <div style={{ padding:24,background:"var(--bg)",minHeight:"100%",fontFamily:"Inter,system-ui,sans-serif" }}>
+    <div style={{ padding:"clamp(12px, 3vw, 24px)",background:"var(--bg)",minHeight:"100%",fontFamily:"Inter,system-ui,sans-serif" }}>
       <style>{`@keyframes spin{to{transform:rotate(360deg)}} @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}`}</style>
 
       {/* Header */}
@@ -220,7 +220,7 @@ export default function Analytics() {
             <p style={{ fontSize:14,fontWeight:700,color:tc,margin:0 }}>Top Selling Products</p>
             <p style={{ fontSize:11,color:mc,margin:"3px 0 0" }}>Ranked by total revenue</p>
           </div>
-          <table style={{ width:"100%",borderCollapse:"collapse",fontSize:12 }}>
+          <div style={{ overflowX:"auto", WebkitOverflowScrolling:"touch", borderRadius:14 }}><table style={{ width:"100%",minWidth:600,borderCollapse:"collapse",fontSize:12 }}>
             <thead>
               <tr style={{ background:pbg,borderBottom:`0.5px solid ${cbr}` }}>
                 {["Rank","Product","Category","Units Sold","Revenue","Est. Profit","Stock","Status"].map(h=>(
@@ -266,8 +266,7 @@ export default function Analytics() {
                 );
               })}
             </tbody>
-          </table>
-        </div>
+          </table></div>
       )}
 
       {/* SHOPS */}
@@ -277,7 +276,7 @@ export default function Analytics() {
             <p style={{ fontSize:14,fontWeight:700,color:tc,margin:0 }}>Shop-wise Sales</p>
             <p style={{ fontSize:11,color:mc,margin:"3px 0 0" }}>Revenue, collected and pending dues per customer</p>
           </div>
-          <table style={{ width:"100%",borderCollapse:"collapse",fontSize:12 }}>
+          <div style={{ overflowX:"auto", WebkitOverflowScrolling:"touch", borderRadius:14 }}><table style={{ width:"100%",minWidth:600,borderCollapse:"collapse",fontSize:12 }}>
             <thead>
               <tr style={{ background:pbg,borderBottom:`0.5px solid ${cbr}` }}>
                 {["#","Shop","Phone","Invoices","Total Sales","Collected","Pending Due","Status"].map(h=>(
@@ -312,8 +311,7 @@ export default function Analytics() {
                 </tr>
               ))}
             </tbody>
-          </table>
-        </div>
+          </table></div>
       )}
 
       {/* HOW IT WORKS */}

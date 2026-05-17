@@ -56,7 +56,7 @@ export default function Dashboard() {
   const hoverBg = dk ? "#171728" : "#f8f8ff";
 
   return (
-    <div style={{ padding:isMobile?16:24,minHeight:"100%",fontFamily:"Inter,system-ui,sans-serif",background:"var(--bg)" }}>
+    <div style={{ padding:isMobile?12:24,minHeight:"100%",fontFamily:"Inter,system-ui,sans-serif",background:"var(--bg)" }}>
 
       <div style={{ marginBottom:20 }}>
         <h2 style={{ fontSize:18,fontWeight:800,color:textColor,margin:0 }}>Dashboard</h2>
@@ -64,7 +64,7 @@ export default function Dashboard() {
       </div>
 
       {/* Stat Cards */}
-      <div style={{ display:"grid",gridTemplateColumns:isMobile?"repeat(2,1fr)":"repeat(4,1fr)",gap:isMobile?8:10,marginBottom:16 }}>
+      <div style={{ display:"grid",gridTemplateColumns:isMobile?"repeat(2,1fr)":"repeat(4,1fr)",gap:isMobile?8:10,marginBottom:isMobile?10:16 }}>
         {cards.map(({ label,value,icon:Icon,color,border },i) => (
           <div key={label} style={{ background:cardBg,border:`0.5px solid ${border}`,borderRadius:14,padding:16,transition:"all 0.2s",animation:`fadeUp 0.4s ease ${i*0.05}s both`,cursor:"default" }}
             onMouseEnter={e=>{ e.currentTarget.style.transform="translateY(-2px)"; e.currentTarget.style.background=hoverBg; }}
@@ -78,7 +78,7 @@ export default function Dashboard() {
         ))}
       </div>
 
-      <div style={{ display:"grid",gridTemplateColumns:isMobile?"1fr":"1.6fr 1fr",gap:12,marginBottom:12 }}>
+      <div style={{ display:"grid",gridTemplateColumns:isMobile?"1fr":"1.6fr 1fr",gap:isMobile?8:12,marginBottom:isMobile?8:12 }}>
         {/* Top Products */}
         <div style={{ background:cardBg,border:`0.5px solid ${cardBorder}`,borderRadius:14,padding:18 }}>
           <div style={{ display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:16 }}>

@@ -226,3 +226,74 @@
   .landing-btns { flex-direction: column !important; align-items: stretch !important; }
   .landing-btns button { width: 100% !important; justify-content: center; }
 }
+/* ============ MOBILE FIRST RESPONSIVE ============ */
+
+/* Base touch improvements */
+* { -webkit-tap-highlight-color: transparent; }
+button, a, input, select, textarea { touch-action: manipulation; }
+input, select, textarea { font-size: 16px !important; } /* Prevents iOS zoom on focus */
+
+/* Scrollable tables on mobile */
+.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 14px; }
+.table-scroll table { min-width: 600px; }
+
+/* Mobile page padding */
+@media (max-width: 768px) {
+  .page-container { padding: 14px !important; }
+
+  /* Stat grids */
+  .stat-grid-4 { grid-template-columns: 1fr 1fr !important; gap: 8px !important; }
+  .stat-grid-3 { grid-template-columns: 1fr 1fr !important; gap: 8px !important; }
+  .two-col-grid { grid-template-columns: 1fr !important; }
+
+  /* Cards */
+  .card { border-radius: 12px !important; }
+
+  /* Buttons - minimum touch target */
+  button { min-height: 40px; }
+
+  /* Hide desktop-only elements */
+  .desktop-only { display: none !important; }
+
+  /* Full width modals */
+  .modal-box {
+    width: calc(100vw - 24px) !important;
+    max-width: 100% !important;
+    max-height: 85vh !important;
+    overflow-y: auto !important;
+    border-radius: 16px !important;
+    margin: 12px !important;
+  }
+
+  /* Bottom sheet style modals */
+  .bottom-sheet {
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    top: auto !important;
+    border-radius: 20px 20px 0 0 !important;
+    max-height: 90vh !important;
+    overflow-y: auto !important;
+    animation: slideUpSheet 0.3s cubic-bezier(0.34,1.56,0.64,1) !important;
+  }
+
+  /* Action buttons row */
+  .action-btns { flex-wrap: wrap !important; gap: 6px !important; }
+  .action-btns button { flex: 1 !important; min-width: 70px !important; font-size: 11px !important; padding: 8px 6px !important; }
+
+  /* Analytics tabs scroll */
+  .tab-row { overflow-x: auto !important; -webkit-overflow-scrolling: touch !important; flex-wrap: nowrap !important; }
+  .tab-row button { flex-shrink: 0 !important; }
+}
+
+@media (max-width: 480px) {
+  .stat-grid-4 { grid-template-columns: 1fr 1fr !important; }
+  h1 { font-size: 18px !important; }
+  h2 { font-size: 16px !important; }
+}
+
+@keyframes slideUpSheet {
+  from { transform: translateY(100%); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}

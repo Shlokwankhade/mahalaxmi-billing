@@ -119,7 +119,7 @@ export default function Invoices() {
   };
 
   return (
-    <div style={{ padding:24, minHeight:"100%", background:"var(--bg)", fontFamily:"Inter,system-ui,sans-serif" }}>
+    <div style={{ padding:"clamp(12px, 3vw, 24px)", minHeight:"100%", background:"var(--bg)", fontFamily:"Inter,system-ui,sans-serif" }}>
       <style>{`
         .inv-row:hover { background:var(--bg-hover) !important; }
         @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
@@ -158,7 +158,7 @@ export default function Invoices() {
 
       {/* Table */}
       <div style={{ background:"var(--bg-card)",border:"0.5px solid var(--border)",borderRadius:14,overflow:"hidden" }}>
-        <table style={{ width:"100%",borderCollapse:"collapse",fontSize:12 }}>
+        <div style={{ overflowX:"auto", WebkitOverflowScrolling:"touch", borderRadius:14 }}><table style={{ width:"100%",minWidth:600,borderCollapse:"collapse",fontSize:12 }}>
           <thead>
             <tr style={{ background:"var(--bg-panel)",borderBottom:"0.5px solid var(--border)" }}>
               {["Invoice #","Customer","Date","Total","Paid","Due","Status","Actions"].map(h => (
@@ -207,8 +207,7 @@ export default function Invoices() {
               </tr>
             ))}
           </tbody>
-        </table>
-      </div>
+        </table></div>
 
       {paymentInvoice && <RecordPaymentModal invoice={paymentInvoice} onClose={()=>setPaymentInvoice(null)} onSaved={load} />}
     </div>

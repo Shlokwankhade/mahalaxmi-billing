@@ -122,7 +122,7 @@ export default function Customers() {
   ];
 
   return (
-    <div style={{ padding:24, minHeight:"100%", background:"var(--bg)", fontFamily:"Inter,system-ui,sans-serif" }}>
+    <div style={{ padding:"clamp(12px, 3vw, 24px)", minHeight:"100%", background:"var(--bg)", fontFamily:"Inter,system-ui,sans-serif" }}>
       <style>{`
         .cust-row:hover { background:var(--bg-hover) !important; }
         @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
@@ -160,7 +160,7 @@ export default function Customers() {
 
       {/* Table */}
       <div style={{ background:"var(--bg-card)",border:"0.5px solid var(--border)",borderRadius:14,overflow:"hidden" }}>
-        <table style={{ width:"100%",borderCollapse:"collapse" }}>
+        <div style={{ overflowX:"auto", WebkitOverflowScrolling:"touch", borderRadius:14 }}><table style={{ width:"100%",minWidth:600,borderCollapse:"collapse" }}>
           <thead>
             <tr style={{ background:"var(--bg-panel)",borderBottom:"0.5px solid var(--border)" }}>
               {["Customer","Phone","City","Type","Total Purchased","Due","Portal Access"].map((h,i) => (
@@ -203,8 +203,7 @@ export default function Customers() {
               </tr>
             ))}
           </tbody>
-        </table>
-      </div>
+        </table></div>
 
       {showAdd && <AddCustomerModal onClose={()=>setShowAdd(false)} onSave={()=>{setShowAdd(false);load();}} />}
       {portalCustomer && <CreatePortalModal customer={portalCustomer} onClose={()=>setPortalCustomer(null)} />}

@@ -2,45 +2,35 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 
-    <title>Mahalaxmi Mobile Accessories — U&i Billing Software for Distributors</title>
-    <meta name="description" content="Professional billing and inventory management for U&i mobile accessories distributors. Create invoices, manage stock, customer portal. Try free." />
-    <meta name="keywords" content="U&i billing software, mobile accessories billing, distributor billing app, inventory management Maharashtra, invoice generator" />
-    <meta name="author" content="Mahalaxmi Mobile Accessories" />
-    <meta name="robots" content="index, follow" />
+    <title>Mahalaxmi Mobile Accessories — U&i Billing Software</title>
+    <meta name="description" content="Professional billing and inventory for U&i mobile accessories distributors. Create invoices, manage stock, customer portal. Install as app on Android." />
+    <meta name="keywords" content="U&i billing software, mobile accessories billing, distributor app Maharashtra" />
 
-    <meta property="og:type"        content="website" />
-    <meta property="og:url"         content="https://mahalaxmibilling.com" />
-    <meta property="og:title"       content="Mahalaxmi Billing — U&i Distributor Software" />
-    <meta property="og:description" content="Create invoices, manage inventory, customer portal for U&i mobile accessory shops." />
-    <meta property="og:locale"      content="en_IN" />
-
-    <meta name="twitter:card"        content="summary_large_image" />
-    <meta name="twitter:title"       content="Mahalaxmi Billing — U&i Distributor Software" />
-    <meta name="twitter:description" content="Professional billing software for U&i mobile accessories distributors." />
-
-    <meta name="theme-color"                    content="#e85d24" />
-    <meta name="mobile-web-app-capable"         content="yes" />
-    <meta name="apple-mobile-web-app-capable"   content="yes" />
-    <meta name="apple-mobile-web-app-title"     content="Mahalaxmi" />
+    <!-- PWA -->
+    <meta name="theme-color" content="#e85d24" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Mahalaxmi" />
     <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" href="/icon.svg" />
 
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "SoftwareApplication",
-      "name": "Mahalaxmi Mobile Accessories Billing",
-      "applicationCategory": "BusinessApplication",
-      "operatingSystem": "Web, Android",
-      "description": "Billing and inventory management for U&i mobile accessories distributors",
-      "offers": { "@type":"Offer","price":"999","priceCurrency":"INR" },
-      "provider": { "@type":"Organization","name":"Mahalaxmi Mobile Accessories","addressLocality":"Warud","addressRegion":"Maharashtra" }
-    }
-    </script>
+    <!-- Open Graph -->
+    <meta property="og:type"        content="website" />
+    <meta property="og:title"       content="Mahalaxmi Billing — U&i Distributor App" />
+    <meta property="og:description" content="Billing, inventory, customer portal for U&i distributors." />
+    <meta property="og:url"         content="https://mahalaxmi-billing.vercel.app" />
 
-    <link rel="icon" href="/favicon.ico" />
-    <style>* { -webkit-tap-highlight-color: transparent; } body { overscroll-behavior: none; }</style>
+    <link rel="icon" href="/icon.svg" />
+
+    <style>
+      * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+      body { overscroll-behavior: none; margin: 0; }
+      /* Safe area for iPhone notch */
+      body { padding-top: env(safe-area-inset-top); }
+    </style>
   </head>
   <body>
     <div id="root"></div>
