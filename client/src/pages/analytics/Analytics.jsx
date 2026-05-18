@@ -54,7 +54,7 @@ export default function Analytics() {
   const COLORS = ["#e85d24","#f97316","#fbbf24","#22c55e","#60a5fa","#a78bfa","#f472b6","#34d399"];
 
   const tabBtn = (t, label) => (
-    <button onClick={()=>setTab(t)} style={{ padding:"8px 18px",border:"none",borderRadius:8,fontSize:12,fontWeight:600,cursor:"pointer",fontFamily:"inherit",transition:"all 0.15s",background:tab===t?"#e85d24":"transparent",color:tab===t?"white":mc }}>
+    <button onClick={()=>setTab(t)} style={{ padding:"8px 18px",border:"none",borderRadius:8,fontSize:11,fontWeight:600,cursor:"pointer",fontFamily:"inherit",transition:"all 0.15s",background:tab===t?"#e85d24":"transparent",color:tab===t?"white":mc }}>
       {label}
     </button>
   );
@@ -68,7 +68,7 @@ export default function Analytics() {
   );
 
   return (
-    <div style={{ padding:24,background:"var(--bg)",minHeight:"100%",fontFamily:"Inter,system-ui,sans-serif" }}>
+    <div style={{ padding:window.innerWidth<768?"12px 12px 80px":24,background:"var(--bg)",minHeight:"100%",fontFamily:"Inter,system-ui,sans-serif" }}>
       <style>{`@keyframes spin{to{transform:rotate(360deg)}} @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}`}</style>
 
       {/* Header */}
@@ -77,7 +77,7 @@ export default function Analytics() {
           <h1 style={{ fontSize:20,fontWeight:800,color:tc,margin:0 }}>Analytics & Reports</h1>
           <p style={{ fontSize:12,color:mc,margin:"4px 0 0" }}>Sales data, product performance and shop-wise breakdown</p>
         </div>
-        <div style={{ display:"flex",gap:4,background:hbg,borderRadius:10,padding:4,border:`0.5px solid ${cbr}`,overflowX:"auto",WebkitOverflowScrolling:"touch" }}>
+        <div style={{ display:"flex",gap:4,overflowX:"auto",WebkitOverflowScrolling:"touch",paddingBottom:2,overflowX:"auto",WebkitOverflowScrolling:"touch" }}>
           {tabBtn("overview","📊 Overview")}
           {tabBtn("products","📦 Products")}
           {tabBtn("shops","🏪 Shops")}
@@ -89,7 +89,7 @@ export default function Analytics() {
       {tab==="overview" && (
         <>
           {/* Top stat cards */}
-          <div style={{ display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:10,marginBottom:12 }}>
+          <div style={{ display:"grid",gridTemplateColumns:window.innerWidth<768?"1fr 1fr":"repeat(4,1fr)",gap:window.innerWidth<768?8:10,marginBottom:12 }}>
             {[
               { label:"Total Revenue",    value:`Rs.${(stats?.totalRevenue||0).toLocaleString("en-IN")}`,    color:"#e85d24", icon:IndianRupee   },
               { label:"This Month",       value:`Rs.${(stats?.monthRevenue||0).toLocaleString("en-IN")}`,   color:"#22c55e", icon:TrendingUp    },
@@ -114,7 +114,7 @@ export default function Analytics() {
           </div>
 
           {/* Invoice status row */}
-          <div style={{ display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:10,marginBottom:12 }}>
+          <div style={{ display:"grid",gridTemplateColumns:window.innerWidth<768?"1fr 1fr":"repeat(4,1fr)",gap:window.innerWidth<768?8:10,marginBottom:12 }}>
             {[
               { label:"Total Invoices",   value:stats?.totalInvoices||0,   color:"#a78bfa" },
               { label:"Paid Invoices",    value:stats?.paidInvoices||0,    color:"#22c55e" },
@@ -132,7 +132,7 @@ export default function Analytics() {
           </div>
 
           {/* Chart + Inventory */}
-          <div style={{ display:"grid",gridTemplateColumns:"1.6fr 1fr",gap:12,marginBottom:12 }}>
+          <div style={{ display:"grid",gridTemplateColumns:window.innerWidth<768?"1fr":"1.6fr 1fr",gap:window.innerWidth<768?8:12,marginBottom:window.innerWidth<768?8:12 }}>
             {/* Revenue Bar Chart */}
             <div style={{ background:cbg,border:`0.5px solid ${cbr}`,borderRadius:14,padding:18 }}>
               <p style={{ fontSize:13,fontWeight:700,color:tc,margin:"0 0 16px" }}>Monthly Revenue (Last 6 Months)</p>
@@ -378,7 +378,7 @@ export default function Analytics() {
           </div>
 
           {/* Inventory + Pricing */}
-          <div style={{ display:"grid",gridTemplateColumns:"1fr 1fr",gap:12 }}>
+          <div style={{ display:"grid",gridTemplateColumns:window.innerWidth<768?"1fr":"1fr 1fr",gap:window.innerWidth<768?8:12 }}>
             <div style={{ background:cbg,border:`0.5px solid ${cbr}`,borderRadius:14,padding:20 }}>
               <div style={{ display:"flex",alignItems:"center",gap:8,marginBottom:14 }}>
                 <span style={{ fontSize:20 }}>📦</span>
