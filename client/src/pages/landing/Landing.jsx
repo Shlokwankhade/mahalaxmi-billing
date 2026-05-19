@@ -84,11 +84,7 @@ export default function Landing() {
         <div style={{ position:"absolute",bottom:"15%",right:"5%",width:180,height:180,background:"radial-gradient(circle,rgba(34,197,94,0.05) 0%,transparent 70%)",pointerEvents:"none" }} />
 
         <div style={{ position:"relative",maxWidth:680,animation:"fadeUp 0.8s ease both" }}>
-          {/* Live badge */}
-          <div style={{ display:"inline-flex",alignItems:"center",gap:8,background:dk?"rgba(232,93,36,0.1)":"rgba(232,93,36,0.08)",border:"0.5px solid rgba(232,93,36,0.3)",borderRadius:24,padding:"7px 16px",marginBottom:24 }}>
-            <div style={{ width:7,height:7,background:"#22c55e",borderRadius:"50%",animation:"glow 2s infinite" }} />
-            <span style={{ fontSize:11,fontWeight:700,color:"#e85d24",letterSpacing:"0.08em",textTransform:"uppercase" }}>World-Class Billing Software</span>
-          </div>
+
 
           {/* Logo + Name in hero */}
           <div style={{ display:"flex",alignItems:"center",justifyContent:"center",gap:16,marginBottom:32 }}>
@@ -100,11 +96,6 @@ export default function Landing() {
           </div>
 
           {/* Tagline */}
-
-
-          <p style={{ fontSize:isMobile?14:17,color:mc,lineHeight:1.75,margin:"0 auto 32px",maxWidth:500 }}>
-            Create professional invoices in 30 seconds. Track inventory, manage shops and grow your business with one powerful app.
-          </p>
 
           {/* CTA */}
           <div style={{ display:"flex",gap:12,justifyContent:"center",flexDirection:isMobile?"column":"row",alignItems:"center",marginBottom:40 }}>
