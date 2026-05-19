@@ -1,4 +1,4 @@
-﻿const supabase  = require("../config/supabase");
+const supabase  = require("../config/supabase");
 const PDFDoc    = require("pdfkit");
 
 /* ─── helpers ─── */
@@ -265,7 +265,6 @@ exports.getInvoicePDF = async (req, res) => {
 
     // Notes
     if (invoice.notes) {
-      rowY += 44;
       doc.font("Helvetica-Bold").fontSize(9).fillColor(ORANGE).text("NOTES", 32, rowY);
       doc.font("Helvetica").fontSize(9).fillColor(MID_GRAY).text(invoice.notes, 32, rowY+13, { width:W-64 });
     }
