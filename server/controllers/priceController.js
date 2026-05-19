@@ -5,7 +5,7 @@ exports.getGlobalPrices = async (req, res) => {
     const { data, error } = await supabase
       .from("products")
       .select("id, name, sku, category, buying_price, selling_price, brand")
-      .eq("is_active", true)
+      
       .order("category").order("name");
     if (error) throw error;
     res.json({ success: true, data });
@@ -34,7 +34,7 @@ exports.getCustomerPrices = async (req, res) => {
   try {
     const { customer_id } = req.params;
     const [productsRes, customPricesRes] = await Promise.all([
-      supabase.from("products").select("id, name, sku, category, selling_price, buying_price, brand").eq("is_active", true).order("name"),
+      supabase.from("products").select("id, name, sku, category, selling_price, buying_price, brand").order("name"),
       supabase.from("customer_prices").select("*").eq("customer_id", customer_id)
     ]);
 

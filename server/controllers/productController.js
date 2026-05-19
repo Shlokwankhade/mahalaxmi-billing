@@ -1,9 +1,9 @@
-const supabase = require("../config/supabase");
+﻿const supabase = require("../config/supabase");
 
 exports.getAllProducts = async (req, res) => {
   try {
     const { search, category, page = 1, limit = 30, lowStock } = req.query;
-    let query = supabase.from("products").select("*", { count: "exact" }).eq("is_active", true);
+    let query = supabase.from("products").select("*", { count: "exact" });
     if (category) query = query.eq("category", category);
     if (search) query = query.or("name.ilike.%" + search + "%,sku.ilike.%" + search + "%");
     if (lowStock === "true") query = query.lte("available_stock", 10);
@@ -62,7 +62,7 @@ exports.addStock = async (req, res) => {
 };
 
 exports.getLowStock = async (req, res) => {
-  const { data, error } = await supabase.from("products").select("*").lte("available_stock", 10).eq("is_active", true).order("available_stock");
+  const { data, error } = await supabase.from("products").select("*").lte("available_stock", 10).order("available_stock");
   if (error) return res.status(500).json({ success: false, message: error.message });
   res.json({ success: true, data, count: data.length });
 };

@@ -32,13 +32,15 @@ export default function CustomerOrders() {
   const downloadPDF = async (order) => {
     setDownloading(order.id);
     try {
-      const res = await orderAPI.getPDF(order.id);
-      const url = URL.createObjectURL(new Blob([res.data], { type:"application/pdf" }));
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "Order-" + order.id.slice(-8).toUpperCase() + ".pdf";
-      a.click();
-      URL.revokeObjectURL(url);
+      const token = localStorage.getItem("customer_token");
+      const baseURL = import.meta.env.VITE_API_URL;
+      const pdfRes = await fetch(`${baseURL}/orders/${order.id}/pdf`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (!pdfRes.ok) throw new Error("PDF failed");
+      const blob = await pdfRes.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      window.open(blobUrl, "_blank");
       toast.success("Order PDF downloaded!");
     } catch(e) {
       toast.error("Failed to download PDF");
