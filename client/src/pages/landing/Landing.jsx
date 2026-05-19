@@ -91,19 +91,16 @@ export default function Landing() {
           </div>
 
           {/* Logo + Name in hero */}
-          <div style={{ display:"flex",alignItems:"center",justifyContent:"center",gap:12,marginBottom:16 }}>
-            <AppLogoIcon size={isMobile?40:52} />
+          <div style={{ display:"flex",alignItems:"center",justifyContent:"center",gap:16,marginBottom:32 }}>
+            <AppLogoIcon size={isMobile?56:72} />
             <div style={{ textAlign:"left" }}>
-              <p style={{ fontSize:isMobile?22:28,fontWeight:900,color:tc,margin:0,lineHeight:1.1,letterSpacing:"-0.02em" }}>Mahalaxmi</p>
-              <p style={{ fontSize:isMobile?13:16,fontWeight:700,color:"#e85d24",margin:0,letterSpacing:"0.02em" }}>Mobile Accessories</p>
+              <p style={{ fontSize:isMobile?32:48,fontWeight:900,color:tc,margin:0,lineHeight:1,letterSpacing:"-0.03em" }}>Mahalaxmi</p>
+              <p style={{ fontSize:isMobile?16:22,fontWeight:700,color:"#e85d24",margin:"6px 0 0",letterSpacing:"0.04em" }}>Mobile Accessories</p>
             </div>
           </div>
 
           {/* Tagline */}
-          <h1 style={{ fontSize:isMobile?"clamp(28px,8vw,38px)":"clamp(44px,5vw,62px)",fontWeight:900,lineHeight:1.1,margin:"0 0 16px",letterSpacing:"-0.04em",color:tc }}>
-            Billing made simple<br/>
-            <span style={{ color:"#e85d24" }}>for U&i distributors</span>
-          </h1>
+
 
           <p style={{ fontSize:isMobile?14:17,color:mc,lineHeight:1.75,margin:"0 auto 32px",maxWidth:500 }}>
             Create professional invoices in 30 seconds. Track inventory, manage shops and grow your business with one powerful app.
