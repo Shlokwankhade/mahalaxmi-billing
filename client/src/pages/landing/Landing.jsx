@@ -204,7 +204,6 @@ export default function Landing() {
               Start managing<br/>
               <span style={{ color:"#e85d24" }}>the smart way</span>
             </h2>
-            <p style={{ fontSize:isMobile?13:15,color:mc,margin:"0 0 28px",lineHeight:1.6 }}>Join U&i distributors across Maharashtra saving hours every week. Zero setup cost.</p>
             <div style={{ display:"flex",gap:12,justifyContent:"center",flexDirection:isMobile?"column":"row",marginBottom:20 }}>
               <button className="hov" onClick={()=>navigate("/login")}
                 style={{ display:"flex",alignItems:"center",justifyContent:"center",gap:8,padding:isMobile?"15px 28px":"17px 36px",background:"#e85d24",color:"white",border:"none",borderRadius:12,fontSize:isMobile?15:16,fontWeight:800,cursor:"pointer",fontFamily:"inherit",boxShadow:"0 8px 32px rgba(232,93,36,0.35)" }}>
