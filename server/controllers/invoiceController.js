@@ -1,332 +1,296 @@
-﻿const supabase = require("../config/supabase");
-const PDFDocument = require("pdfkit");
+﻿const supabase  = require("../config/supabase");
+const PDFDoc    = require("pdfkit");
 
-const STORE = {
-  name:    "Mahalaxmi Mobile Accessories",
-  tagline: "U&i Authorised Distributor",
-  address: "Warud, Maharashtra - 444906",
-  phone:   "9359540810",
-  email:   "mahalaxmi@gmail.com",
-  gstin:   "27XXXXX0000X1ZX",
-};
+/* ─── helpers ─── */
+const INR = (n) => "Rs." + Number(n||0).toLocaleString("en-IN", { minimumFractionDigits:2, maximumFractionDigits:2 });
+const fmt = (d) => { const dt=new Date(d); return `${dt.getDate()}/${dt.getMonth()+1}/${dt.getFullYear()}`; };
 
-async function generateInvoicePDF(invoice, items, customer) {
-  return new Promise((resolve, reject) => {
-    const doc = new PDFDocument({ margin:0, size:"A4" });
-    const chunks = [];
-    doc.on("data", c => chunks.push(c));
-    doc.on("end",  () => resolve(Buffer.concat(chunks)));
-    doc.on("error", reject);
-
-    const W = 595;
-    const M = 40;
-    const CW = W - M*2;
-
-    // ── DARK HEADER ────────────────────────────────────
-    doc.rect(0, 0, W, 115).fill([17, 24, 39]);
-
-    // Store name + info
-    doc.fontSize(19).font("Helvetica-Bold").fillColor("#ffffff")
-       .text(STORE.name, M, 20);
-    doc.fontSize(8).font("Helvetica").fillColor("#9ca3af")
-       .text(STORE.tagline, M, 44)
-       .text(STORE.address, M, 55)
-       .text("Ph: " + STORE.phone + "   Email: " + STORE.email, M, 66)
-       .text("GSTIN: " + STORE.gstin, M, 77);
-
-    // Orange INVOICE badge (top right)
-    doc.rect(W - 138, 0, 138, 115).fill([232, 93, 36]);
-    doc.fontSize(24).font("Helvetica-Bold").fillColor("#ffffff")
-       .text("INVOICE", W - 133, 26, { width: 128, align:"center" });
-    doc.fontSize(9).font("Helvetica").fillColor("rgba(255,255,255,0.8)")
-       .text(invoice.invoice_number, W - 133, 58, { width: 128, align:"center" });
-    doc.fontSize(8).fillColor("rgba(255,255,255,0.6)")
-       .text(new Date(invoice.created_at).toLocaleDateString("en-IN",{ day:"numeric", month:"long", year:"numeric" }), W - 133, 74, { width: 128, align:"center" });
-
-    // Orange accent bar
-    doc.rect(0, 115, W, 3).fill([232, 93, 36]);
-
-    let y = 132;
-
-    // ── BILL TO + INVOICE DETAILS ───────────────────────
-    // Left - Bill To
-    doc.rect(M, y, CW * 0.54, 72).fill([249, 250, 251]).stroke("#e5e7eb");
-    doc.fontSize(7.5).font("Helvetica-Bold").fillColor([232, 93, 36])
-       .text("BILL TO", M + 12, y + 10);
-    doc.fontSize(12).font("Helvetica-Bold").fillColor([17, 24, 39])
-       .text(customer?.shop_name || invoice.customer_name, M + 12, y + 22);
-    doc.fontSize(8.5).font("Helvetica").fillColor([107, 114, 128])
-       .text(customer?.phone || "", M + 12, y + 38)
-       .text(customer?.city ? customer.city + ", Maharashtra" : "Maharashtra", M + 12, y + 50)
-       .text(customer?.gst ? "GSTIN: " + customer.gst : "", M + 12, y + 62);
-
-    // Right - Invoice Details
-    const RX = M + CW * 0.57;
-    const RW = CW * 0.43;
-    doc.rect(RX, y, RW, 72).fill([239, 246, 255]).stroke("#bfdbfe");
-    [
-      ["Invoice No",  invoice.invoice_number],
-      ["Date",        new Date(invoice.created_at).toLocaleDateString("en-IN")],
-      ["Payment",     (invoice.payment_method || "Cash").toUpperCase()],
-      ["Due Date",    new Date(Date.now() + 7*86400000).toLocaleDateString("en-IN")],
-    ].forEach(([label, val], i) => {
-      doc.fontSize(8).font("Helvetica-Bold").fillColor([107, 114, 128])
-         .text(label + ":", RX + 10, y + 10 + i * 15, { width:70 });
-      doc.font("Helvetica").fillColor([17, 24, 39])
-         .text(val, RX + 82, y + 10 + i * 15, { width: RW - 92 });
-    });
-
-    y += 86;
-
-    // ── TABLE HEADER ────────────────────────────────────
-    doc.rect(M, y, CW, 24).fill([17, 24, 39]);
-    doc.fontSize(8).font("Helvetica-Bold").fillColor("#ffffff");
-    [
-      ["#",           M + 8,   20],
-      ["Product",     M + 30,  160],
-      ["SKU",         M + 198, 85],
-      ["Qty",         M + 290, 40],
-      ["Unit Price",  M + 338, 75],
-      ["Amount",      M + 422, 90],
-    ].forEach(([t, x, w]) => doc.text(t, x, y + 8, { width: w }));
-    y += 26;
-
-    // ── TABLE ROWS ──────────────────────────────────────
-    let subtotal = 0;
-    items.forEach((item, idx) => {
-      const rowH = 22;
-      doc.rect(M, y, CW, rowH)
-         .fill(idx % 2 === 0 ? "#ffffff" : [249, 250, 251])
-         .stroke("#f0f0f0");
-
-      const amount = Number(item.unit_price) * Number(item.quantity);
-      subtotal += amount;
-
-      doc.fontSize(8).font("Helvetica").fillColor([107, 114, 128])
-         .text(String(idx + 1), M + 8, y + 7, { width: 20 });
-
-      doc.font("Helvetica-Bold").fillColor([17, 24, 39])
-         .text((item.product_name || "").slice(0, 30), M + 30, y + 7, { width: 165 });
-
-      doc.font("Helvetica").fillColor([107, 114, 128])
-         .text(item.sku || "", M + 198, y + 7, { width: 85 })
-         .text(String(item.quantity), M + 290, y + 7, { width: 40 });
-
-      doc.fillColor([17, 24, 39])
-         .text("Rs." + Number(item.unit_price).toLocaleString("en-IN"), M + 338, y + 7, { width: 75 });
-
-      doc.font("Helvetica-Bold").fillColor([232, 93, 36])
-         .text("Rs." + amount.toLocaleString("en-IN"), M + 422, y + 7, { width: 90 });
-
-      y += rowH;
-    });
-
-    // Table bottom border
-    doc.rect(M, y, CW, 1).fill("#e5e7eb");
-    y += 14;
-
-    // ── TOTALS ──────────────────────────────────────────
-    const TX = M + CW * 0.54;
-    const TW = CW * 0.46;
-    const discount = Number(invoice.discount_amount) || 0;
-    const tax      = Number(invoice.tax_amount) || 0;
-    const grand    = Number(invoice.grand_total);
-    const paid     = Number(invoice.amount_paid);
-    const due      = Number(invoice.amount_due);
-
-    const totRows = [
-      ["Subtotal", subtotal],
-      ...(discount > 0 ? [["Discount", -discount]] : []),
-      ...(tax > 0      ? [["Tax / GST", tax]]       : []),
-    ];
-
-    totRows.forEach(([label, val]) => {
-      doc.fontSize(9).font("Helvetica").fillColor([107, 114, 128])
-         .text(label, TX, y, { width: TW * 0.5 });
-      doc.font(val < 0 ? "Helvetica" : "Helvetica").fillColor(val < 0 ? [232, 93, 36] : [17, 24, 39])
-         .text((val < 0 ? "- " : "") + "Rs." + Math.abs(val).toLocaleString("en-IN"), TX, y, { width: TW, align:"right" });
-      y += 18;
-    });
-
-    // Grand Total bar
-    doc.rect(TX, y, TW, 28).fill([17, 24, 39]);
-    doc.fontSize(11).font("Helvetica-Bold").fillColor("#ffffff")
-       .text("GRAND TOTAL", TX + 10, y + 9, { width: TW * 0.5 });
-    doc.fillColor([232, 93, 36])
-       .text("Rs." + grand.toLocaleString("en-IN"), TX + 10, y + 9, { width: TW - 20, align:"right" });
-    y += 34;
-
-    if (paid > 0) {
-      doc.rect(TX, y, TW, 20).fill([240, 253, 244]).stroke("#86efac");
-      doc.fontSize(9).font("Helvetica").fillColor([21, 128, 61])
-         .text("Amount Paid", TX + 10, y + 6, { width: TW * 0.5 });
-      doc.font("Helvetica-Bold")
-         .text("Rs." + paid.toLocaleString("en-IN"), TX + 10, y + 6, { width: TW - 20, align:"right" });
-      y += 22;
-    }
-
-    if (due > 0) {
-      doc.rect(TX, y, TW, 20).fill([254, 242, 242]).stroke("#fca5a5");
-      doc.fontSize(9).font("Helvetica").fillColor([185, 28, 28])
-         .text("Balance Due", TX + 10, y + 6, { width: TW * 0.5 });
-      doc.font("Helvetica-Bold")
-         .text("Rs." + due.toLocaleString("en-IN"), TX + 10, y + 6, { width: TW - 20, align:"right" });
-      y += 22;
-    }
-
-    // Payment status badge (left side)
-    const badgeY = y - (paid > 0 ? 44 : 22) - 2;
-    const sc = due === 0
-      ? { bg:[240,253,244], tc:[21,128,61],   label:"✓ PAID IN FULL"      }
-      : paid > 0
-      ? { bg:[255,251,235], tc:[161,98,7],    label:"◑ PARTIALLY PAID"    }
-      : { bg:[254,242,242], tc:[185,28,28],   label:"○ PAYMENT PENDING"   };
-
-    doc.rect(M, badgeY, CW * 0.5, 42).fill(sc.bg).stroke(sc.tc.map(v => Math.min(255, v + 40)));
-    doc.fontSize(13).font("Helvetica-Bold").fillColor(sc.tc)
-       .text(sc.label, M + 10, badgeY + 14, { width: CW * 0.5 - 20, align:"center" });
-
-    y += 16;
-
-    // ── NOTES ───────────────────────────────────────────
-    if (invoice.notes) {
-      doc.rect(M, y, CW, 26).fill([249, 250, 251]).stroke("#e5e7eb");
-      doc.fontSize(8).font("Helvetica-Bold").fillColor([107, 114, 128])
-         .text("NOTE:", M + 10, y + 9);
-      doc.font("Helvetica").fillColor([17, 24, 39])
-         .text(invoice.notes, M + 55, y + 9, { width: CW - 70 });
-      y += 34;
-    }
-
-    // ── BANK / UPI DETAILS ───────────────────────────────
-    y += 6;
-    doc.rect(M, y, CW, 40).fill([248, 250, 252]).stroke("#e2e8f0");
-    doc.fontSize(8).font("Helvetica-Bold").fillColor([232, 93, 36])
-       .text("PAYMENT DETAILS", M + 10, y + 8);
-    doc.fontSize(8).font("Helvetica").fillColor([107, 114, 128])
-       .text("UPI: 9359540810@upi  |  GPay / PhonePe / Paytm accepted", M + 10, y + 20, { width: CW - 20 })
-       .text("Bank: SBI  |  A/C: XXXXXXXX7890  |  IFSC: SBIN0001234  |  Branch: Warud", M + 10, y + 31, { width: CW - 20 });
-    y += 50;
-
-    // ── FOOTER ───────────────────────────────────────────
-    const FY = 794;
-    doc.rect(0, FY, W, 48).fill([17, 24, 39]);
-    doc.fontSize(8.5).font("Helvetica-Bold").fillColor([232, 93, 36])
-       .text(STORE.name, M, FY + 10, { width: CW * 0.6 });
-    doc.fontSize(7.5).font("Helvetica").fillColor("#9ca3af")
-       .text(STORE.address + "  |  Ph: " + STORE.phone, M, FY + 23, { width: CW * 0.6 });
-    doc.fillColor("#6b7280")
-       .text("This is a computer generated invoice. No signature required.", M, FY + 23, { width: CW, align:"right" });
-    doc.fontSize(8).fillColor("#4b5563")
-       .text("Thank you for your business! We appreciate your trust.", 0, FY + 36, { width: W, align:"center" });
-
-    doc.end();
-  });
-}
-
+/* ══════════════════════════════════════════════
+   CREATE INVOICE
+══════════════════════════════════════════════ */
 exports.createInvoice = async (req, res) => {
   try {
-    const { customer_id, items, payment_method="cash", discount_amount=0, tax_amount=0, notes="" } = req.body;
-    if (!customer_id) return res.status(400).json({ success:false, message:"Customer required" });
-    if (!items?.length) return res.status(400).json({ success:false, message:"At least one item required" });
+    const { customer_id, items, payment_method, discount_amount=0, tax_amount=0, amount_paid=0, notes } = req.body;
+    if (!customer_id || !items?.length) return res.status(400).json({ success:false, message:"Customer and items required" });
 
-    const { data: customer } = await supabase.from("customers").select("*").eq("id", customer_id).single();
+    const { data:customer } = await supabase.from("customers").select("*").eq("id", customer_id).single();
     if (!customer) return res.status(404).json({ success:false, message:"Customer not found" });
 
+    // Calculate totals
     let subtotal = 0;
-    const processedItems = [];
-
+    const enrichedItems = [];
     for (const item of items) {
-      const { data: product } = await supabase.from("products").select("*").eq("id", item.product_id).single();
+      const { data:product } = await supabase.from("products").select("*").eq("id", item.product_id).single();
       if (!product) continue;
-      const unitPrice  = item.unit_price || product.selling_price;
-      const totalPrice = unitPrice * item.quantity;
-      subtotal += totalPrice;
-      processedItems.push({
-        product_id: product.id, product_name: product.name, sku: product.sku,
-        quantity: item.quantity, unit_price: unitPrice, total_price: totalPrice
-      });
+      const unit_price = Number(item.unit_price || product.selling_price);
+      const qty = Number(item.quantity);
+      const total_price = unit_price * qty;
+      subtotal += total_price;
+      enrichedItems.push({ product_id:item.product_id, product_name:product.name, sku:product.sku, quantity:qty, unit_price, total_price });
     }
 
-    const grandTotal = subtotal - Number(discount_amount) + Number(tax_amount);
-    const { count }  = await supabase.from("invoices").select("id", { count:"exact", head:true });
-    const invoiceNum = "MAA-" + String((count || 0) + 1).padStart(4, "0");
+    const grand_total = subtotal - Number(discount_amount) + Number(tax_amount);
+    const amount_due  = Math.max(0, grand_total - Number(amount_paid));
+    const payment_status = amount_due === 0 ? "paid" : amount_paid > 0 ? "partial" : "unpaid";
 
-    const { data: invoice, error } = await supabase.from("invoices").insert({
-      invoice_number: invoiceNum, customer_id,
-      customer_name: customer.shop_name || customer.name,
-      subtotal, discount_amount, tax_amount, grand_total: grandTotal,
-      amount_paid: 0, amount_due: grandTotal,
-      payment_status: "unpaid", payment_method, notes,
-      created_by: req.user.id
+    // Generate invoice number
+    const { count } = await supabase.from("invoices").select("*", { count:"exact", head:true });
+    const invoice_number = `MAA-${String((count||0)+1).padStart(4,"0")}`;
+
+    // Create invoice
+    const { data:invoice, error } = await supabase.from("invoices").insert({
+      invoice_number, customer_id, customer_name:customer.name,
+      subtotal, discount_amount, tax_amount, grand_total, amount_paid, amount_due,
+      payment_method, payment_status, notes,
+      due_date: new Date(Date.now() + 7*24*60*60*1000).toISOString(),
     }).select().single();
     if (error) throw error;
 
-    for (const item of processedItems) {
-      await supabase.from("invoice_items").insert({ invoice_id: invoice.id, ...item });
-      const { data: prod } = await supabase.from("products").select("available_stock,sold_quantity").eq("id", item.product_id).single();
+    // Insert items
+    await supabase.from("invoice_items").insert(
+      enrichedItems.map(i => ({ ...i, invoice_id:invoice.id }))
+    );
+
+    // Deduct stock
+    for (const item of enrichedItems) {
+      const { data:prod } = await supabase.from("products").select("available_stock,sold_quantity").eq("id",item.product_id).single();
       if (prod) {
         await supabase.from("products").update({
-          available_stock: Math.max(0, (prod.available_stock || 0) - item.quantity),
-          sold_quantity: (prod.sold_quantity || 0) + item.quantity
+          available_stock: Math.max(0, prod.available_stock - item.quantity),
+          sold_quantity: (prod.sold_quantity||0) + item.quantity,
         }).eq("id", item.product_id);
       }
     }
 
+    // Update customer totals
     await supabase.from("customers").update({
-      total_purchased: (customer.total_purchased || 0) + grandTotal,
-      total_due: (customer.total_due || 0) + grandTotal
+      total_purchased: (customer.total_purchased||0) + grand_total,
+      total_due: (customer.total_due||0) + amount_due,
     }).eq("id", customer_id);
 
-    res.status(201).json({ success:true, data:invoice, message:"Invoice created!" });
-  } catch(err) { res.status(500).json({ success:false, message:err.message }); }
+    res.status(201).json({ success:true, data:invoice });
+  } catch(err) { console.error(err); res.status(500).json({ success:false, message:err.message }); }
 };
 
+/* ══════════════════════════════════════════════
+   GET ALL INVOICES
+══════════════════════════════════════════════ */
 exports.getInvoices = async (req, res) => {
   try {
-    const { status, customer_id, search } = req.query;
-    let query = supabase.from("invoices").select("*, customers(name,shop_name,phone,city,gst)");
-    if (status) query = query.eq("payment_status", status);
+    const { status, customer_id } = req.query;
+    let query = supabase.from("invoices").select("*,customers(shop_name,phone,city)").order("created_at",{ ascending:false });
+    if (status)      query = query.eq("payment_status", status);
     if (customer_id) query = query.eq("customer_id", customer_id);
-    if (search) query = query.or(`invoice_number.ilike.%${search}%,customer_name.ilike.%${search}%`);
-    const { data, error } = await query.order("created_at", { ascending:false });
+    const { data, error } = await query;
     if (error) throw error;
     res.json({ success:true, data });
   } catch(err) { res.status(500).json({ success:false, message:err.message }); }
 };
 
+/* ══════════════════════════════════════════════
+   GET ONE INVOICE
+══════════════════════════════════════════════ */
 exports.getInvoice = async (req, res) => {
   try {
-    const { data, error } = await supabase.from("invoices")
-      .select("*, customers(*), invoice_items(*)").eq("id", req.params.id).single();
-    if (error || !data) return res.status(404).json({ success:false, message:"Not found" });
-    res.json({ success:true, data });
+    const { data:invoice, error } = await supabase.from("invoices").select("*,customers(*)").eq("id",req.params.id).single();
+    if (error||!invoice) return res.status(404).json({ success:false, message:"Not found" });
+    const { data:items } = await supabase.from("invoice_items").select("*").eq("invoice_id",req.params.id);
+    res.json({ success:true, data:{ ...invoice, items } });
   } catch(err) { res.status(500).json({ success:false, message:err.message }); }
 };
 
-exports.getInvoicePDF = async (req, res) => {
-  try {
-    const { data: invoice, error } = await supabase.from("invoices")
-      .select("*, customers(*), invoice_items(*)").eq("id", req.params.id).single();
-    if (error || !invoice) return res.status(404).json({ success:false, message:"Not found" });
-    const pdfBuffer = await generateInvoicePDF(invoice, invoice.invoice_items || [], invoice.customers);
-    res.setHeader("Content-Type", "application/pdf");
-    res.setHeader("Content-Disposition", `attachment; filename=Invoice-${invoice.invoice_number}.pdf`);
-    res.send(pdfBuffer);
-  } catch(err) { res.status(500).json({ success:false, message:err.message }); }
-};
-
+/* ══════════════════════════════════════════════
+   RECORD PAYMENT
+══════════════════════════════════════════════ */
 exports.updatePayment = async (req, res) => {
   try {
     const { amount_paid } = req.body;
-    const { data: inv } = await supabase.from("invoices").select("grand_total").eq("id", req.params.id).single();
+    const { data:inv } = await supabase.from("invoices").select("*").eq("id",req.params.id).single();
     if (!inv) return res.status(404).json({ success:false, message:"Not found" });
-    const due    = Math.max(0, inv.grand_total - amount_paid);
-    const status = due === 0 ? "paid" : amount_paid > 0 ? "partial" : "unpaid";
-    const { data, error } = await supabase.from("invoices")
-      .update({ amount_paid, amount_due:due, payment_status:status })
-      .eq("id", req.params.id).select().single();
+    const amount_due = Math.max(0, inv.grand_total - amount_paid);
+    const payment_status = amount_due === 0 ? "paid" : amount_paid > 0 ? "partial" : "unpaid";
+    const diff = (inv.amount_due||0) - amount_due;
+    const { data, error } = await supabase.from("invoices").update({ amount_paid, amount_due, payment_status }).eq("id",req.params.id).select().single();
     if (error) throw error;
+    if (diff !== 0) {
+      const { data:cust } = await supabase.from("customers").select("total_due").eq("id",inv.customer_id).single();
+      if (cust) await supabase.from("customers").update({ total_due: Math.max(0,(cust.total_due||0)-diff) }).eq("id",inv.customer_id);
+    }
     res.json({ success:true, data });
   } catch(err) { res.status(500).json({ success:false, message:err.message }); }
+};
+
+/* ══════════════════════════════════════════════
+   GENERATE PDF  — world class design
+══════════════════════════════════════════════ */
+exports.getInvoicePDF = async (req, res) => {
+  try {
+    const { data:invoice } = await supabase.from("invoices").select("*,customers(*)").eq("id",req.params.id).single();
+    if (!invoice) return res.status(404).json({ success:false, message:"Invoice not found" });
+    const { data:items } = await supabase.from("invoice_items").select("*").eq("invoice_id",req.params.id);
+
+    const doc = new PDFDoc({ margin:0, size:"A4" });
+    res.setHeader("Content-Type","application/pdf");
+    res.setHeader("Content-Disposition",`inline; filename="Invoice-${invoice.invoice_number}.pdf"`);
+    doc.pipe(res);
+
+    const W = 595, ORANGE = "#e85d24", DARK = "#111827", WHITE = "#ffffff";
+    const LIGHT_GRAY = "#f8f9fa", MID_GRAY = "#6b7280", DARK_TEXT = "#1f2937";
+    const BORDER = "#e5e7eb", ORANGE_LIGHT = "#fff7f3";
+
+    // ── HEADER BAND ──
+    doc.rect(0, 0, W, 140).fill(DARK);
+    doc.rect(W-160, 0, 160, 140).fill(ORANGE);
+
+    // Company name & details
+    doc.font("Helvetica-Bold").fontSize(20).fillColor(WHITE)
+       .text("Mahalaxmi Mobile Accessories", 32, 28, { width:380 });
+    doc.font("Helvetica").fontSize(9).fillColor("rgba(255,255,255,0.7)")
+       .text("U&i Authorised Distributor", 32, 56)
+       .text("Warud, Maharashtra - 444906", 32, 69)
+       .text("Ph: 9359540810  |  Email: mahalaxmi@gmail.com", 32, 82)
+       .text("GSTIN: 27XXXXX0000X1ZX", 32, 95);
+
+    // INVOICE label on orange
+    doc.font("Helvetica-Bold").fontSize(26).fillColor(WHITE)
+       .text("INVOICE", W-155, 32, { width:148, align:"center" });
+    doc.font("Helvetica-Bold").fontSize(12).fillColor(WHITE)
+       .text(invoice.invoice_number, W-155, 72, { width:148, align:"center" });
+    doc.font("Helvetica").fontSize(10).fillColor("rgba(255,255,255,0.85)")
+       .text(fmt(invoice.created_at), W-155, 92, { width:148, align:"center" });
+
+    // ── BILL TO + INVOICE INFO ROW ──
+    const ROW_Y = 160;
+    // Bill To box
+    doc.rect(32, ROW_Y, 250, 100).fill(ORANGE_LIGHT).stroke(BORDER);
+    doc.font("Helvetica-Bold").fontSize(8).fillColor(ORANGE)
+       .text("BILL TO", 44, ROW_Y+12, { characterSpacing:1.5 });
+    doc.font("Helvetica-Bold").fontSize(15).fillColor(DARK_TEXT)
+       .text(invoice.customers?.shop_name || invoice.customer_name, 44, ROW_Y+26, { width:226 });
+    doc.font("Helvetica").fontSize(9).fillColor(MID_GRAY)
+       .text(invoice.customers?.phone || "", 44, ROW_Y+50)
+       .text(invoice.customers?.city || "Maharashtra", 44, ROW_Y+63)
+       .text(invoice.customers?.address || "", 44, ROW_Y+76, { width:226 });
+
+    // Invoice details box
+    const INF_X = 310;
+    doc.rect(INF_X, ROW_Y, 253, 100).fill(LIGHT_GRAY).stroke(BORDER);
+    const infoRows = [
+      ["Invoice No:",  invoice.invoice_number],
+      ["Date:",        fmt(invoice.created_at)],
+      ["Payment:",     (invoice.payment_method||"CASH").toUpperCase()],
+      ["Due Date:",    fmt(invoice.due_date || new Date(Date.now()+7*86400000))],
+    ];
+    infoRows.forEach(([label, val], i) => {
+      const y = ROW_Y + 14 + i * 20;
+      doc.font("Helvetica-Bold").fontSize(9).fillColor(MID_GRAY).text(label, INF_X+14, y);
+      doc.font("Helvetica-Bold").fontSize(9).fillColor(DARK_TEXT).text(val, INF_X+90, y);
+    });
+
+    // ── ITEMS TABLE ──
+    const TBL_Y = 280;
+    // Table header
+    doc.rect(32, TBL_Y, W-64, 28).fill(DARK);
+    const cols = { n:32, product:60, sku:250, qty:340, price:400, amount:480 };
+    doc.font("Helvetica-Bold").fontSize(9).fillColor(WHITE);
+    [["#",cols.n],["PRODUCT",cols.product],["SKU",cols.sku],["QTY",cols.qty],["UNIT PRICE",cols.price],["AMOUNT",cols.amount]]
+      .forEach(([t,x]) => doc.text(t, x, TBL_Y+10, { width: 70, align: x===cols.amount?"right":"left" }));
+
+    // Table rows
+    let rowY = TBL_Y + 28;
+    const ROWS = items || [];
+    ROWS.forEach((item, i) => {
+      const bg = i%2===0 ? WHITE : LIGHT_GRAY;
+      doc.rect(32, rowY, W-64, 28).fill(bg).stroke(BORDER);
+      doc.font("Helvetica").fontSize(9).fillColor(DARK_TEXT);
+      doc.text(String(i+1),          cols.n,       rowY+10);
+      doc.font("Helvetica-Bold").text(item.product_name||"", cols.product, rowY+10, { width:185, ellipsis:true });
+      doc.font("Helvetica").fillColor(MID_GRAY)
+         .text(item.sku||"",             cols.sku,     rowY+10, { width:85  })
+         .text(String(item.quantity||0), cols.qty,     rowY+10, { width:55, align:"center" });
+      doc.fillColor(DARK_TEXT)
+         .text(INR(item.unit_price),     cols.price,   rowY+10, { width:75  })
+         .text(INR(item.total_price),    cols.amount,  rowY+10, { width:75, align:"right" });
+      rowY += 28;
+    });
+
+    if (!ROWS.length) {
+      doc.rect(32, rowY, W-64, 30).fill(LIGHT_GRAY);
+      doc.font("Helvetica").fontSize(10).fillColor(MID_GRAY)
+         .text("No items in this invoice", 32, rowY+10, { width:W-64, align:"center" });
+      rowY += 30;
+    }
+
+    // ── TOTALS SECTION ──
+    rowY += 16;
+    const TOT_X = 350, TOT_W = 213;
+
+    const totRows = [
+      ["Subtotal",   INR(invoice.subtotal),        DARK_TEXT, false],
+      ["Discount",   "-"+INR(invoice.discount_amount), "#16a34a", false],
+      ["Tax / GST",  "+"+INR(invoice.tax_amount),  MID_GRAY,  false],
+    ];
+    totRows.forEach(([label, val, color]) => {
+      doc.font("Helvetica").fontSize(10).fillColor(MID_GRAY).text(label, TOT_X, rowY, { width:110 });
+      doc.font("Helvetica-Bold").fontSize(10).fillColor(color).text(val, TOT_X+110, rowY, { width:TOT_W-110, align:"right" });
+      rowY += 18;
+    });
+
+    // Grand Total bar
+    rowY += 4;
+    doc.rect(TOT_X-8, rowY-4, TOT_W+8, 32).fill(DARK);
+    doc.font("Helvetica-Bold").fontSize(12).fillColor(WHITE)
+       .text("GRAND TOTAL", TOT_X, rowY+8, { width:110 })
+       .text(INR(invoice.grand_total), TOT_X+110, rowY+8, { width:TOT_W-110, align:"right" });
+    rowY += 36;
+
+    // Balance due
+    const isPaid = invoice.payment_status === "paid";
+    doc.rect(TOT_X-8, rowY-4, TOT_W+8, 28).fill(isPaid?"#dcfce7":ORANGE_LIGHT).stroke(isPaid?"#16a34a":ORANGE);
+    doc.font("Helvetica-Bold").fontSize(11)
+       .fillColor(isPaid?"#16a34a":ORANGE)
+       .text("Balance Due", TOT_X, rowY+7, { width:110 })
+       .text(INR(invoice.amount_due), TOT_X+110, rowY+7, { width:TOT_W-110, align:"right" });
+    rowY += 36;
+
+    // Payment status badge
+    const statusLabel = invoice.payment_status === "paid" ? "FULLY PAID" : invoice.payment_status === "partial" ? "PARTIAL PAYMENT" : "PAYMENT PENDING";
+    const statusColor = invoice.payment_status === "paid" ? "#16a34a" : invoice.payment_status === "partial" ? "#d97706" : ORANGE;
+    doc.rect(32, rowY-4, 220, 28).fill(invoice.payment_status==="paid"?"#dcfce7":ORANGE_LIGHT).stroke(statusColor);
+    doc.font("Helvetica-Bold").fontSize(11).fillColor(statusColor)
+       .text(statusLabel, 32, rowY+7, { width:220, align:"center" });
+
+    // ── PAYMENT DETAILS ──
+    rowY += 48;
+    if (rowY < 680) {
+      doc.font("Helvetica-Bold").fontSize(9).fillColor(ORANGE).text("PAYMENT DETAILS", 32, rowY, { characterSpacing:1 });
+      rowY += 14;
+      doc.font("Helvetica").fontSize(9).fillColor(MID_GRAY)
+         .text("UPI: 9359540810@upi  |  GPay / PhonePe / Paytm accepted", 32, rowY)
+         .text("Bank: SBI  |  A/C: XXXXXXXX7890  |  IFSC: SBIN0001234  |  Branch: Warud", 32, rowY+13);
+    }
+
+    // Notes
+    if (invoice.notes) {
+      rowY += 44;
+      doc.font("Helvetica-Bold").fontSize(9).fillColor(ORANGE).text("NOTES", 32, rowY);
+      doc.font("Helvetica").fontSize(9).fillColor(MID_GRAY).text(invoice.notes, 32, rowY+13, { width:W-64 });
+    }
+
+    // ── FOOTER ──
+    const FOOT_Y = 790;
+    doc.rect(0, FOOT_Y, W, 52).fill(DARK);
+    doc.font("Helvetica-Bold").fontSize(10).fillColor(ORANGE)
+       .text("Mahalaxmi Mobile Accessories", 32, FOOT_Y+10);
+    doc.font("Helvetica").fontSize(8).fillColor("rgba(255,255,255,0.6)")
+       .text("Warud, Maharashtra - 444906  |  Ph: 9359540810", 32, FOOT_Y+26);
+    doc.font("Helvetica").fontSize(8).fillColor("rgba(255,255,255,0.5)")
+       .text("This is a computer generated invoice. No signature required.", W/2, FOOT_Y+10, { width:W/2-32, align:"right" })
+       .text("Thank you for your business! We appreciate your trust.", W/2, FOOT_Y+24, { width:W/2-32, align:"right" });
+
+    doc.end();
+  } catch(err) {
+    console.error("PDF error:", err);
+    if (!res.headersSent) res.status(500).json({ success:false, message:err.message });
+  }
 };
