@@ -81,9 +81,25 @@ export default function Landing() {
 
       {/* ── HERO ── */}
       <section style={{ minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center",padding:isMobile?"80px 24px 48px":"110px 52px 60px",textAlign:"center",position:"relative",overflow:"hidden",background:dk?"#07070f":bg }}>
-        {/* Animated background blobs */}
-        <div style={{ position:"absolute",top:"5%",left:"50%",transform:"translateX(-50%)",width:isMobile?320:700,height:isMobile?320:700,background:"radial-gradient(circle,rgba(232,93,36,0.08) 0%,transparent 65%)",pointerEvents:"none",animation:"floatY 6s ease-in-out infinite" }}/>
-        <div style={{ position:"absolute",top:"20%",left:"5%",width:250,height:250,background:"radial-gradient(circle,rgba(167,139,250,0.05) 0%,transparent 70%)",pointerEvents:"none" }}/>
+        {/* Animated mesh background */}
+        <div style={{ position:"absolute",inset:0,overflow:"hidden",pointerEvents:"none" }}>
+          {/* Main glow */}
+          <div style={{ position:"absolute",top:"30%",left:"50%",transform:"translate(-50%,-50%)",width:600,height:600,background:dk?"radial-gradient(circle,rgba(232,93,36,0.12) 0%,rgba(194,65,12,0.06) 40%,transparent 70%)":"radial-gradient(circle,rgba(232,93,36,0.1) 0%,rgba(249,115,22,0.05) 40%,transparent 70%)",animation:"floatY 8s ease-in-out infinite" }}/>
+          {/* Left purple glow */}
+          <div style={{ position:"absolute",top:"20%",left:"-5%",width:400,height:400,background:dk?"radial-gradient(circle,rgba(167,139,250,0.08) 0%,transparent 70%)":"radial-gradient(circle,rgba(167,139,250,0.06) 0%,transparent 70%)",animation:"floatY 10s ease-in-out infinite reverse" }}/>
+          {/* Right green glow */}
+          <div style={{ position:"absolute",bottom:"10%",right:"-5%",width:350,height:350,background:dk?"radial-gradient(circle,rgba(34,197,94,0.06) 0%,transparent 70%)":"radial-gradient(circle,rgba(34,197,94,0.05) 0%,transparent 70%)",animation:"floatY 12s ease-in-out infinite" }}/>
+          {/* Grid lines */}
+          <div style={{ position:"absolute",inset:0,backgroundImage:dk?"linear-gradient(rgba(255,255,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.03) 1px,transparent 1px)":"linear-gradient(rgba(0,0,0,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,0.04) 1px,transparent 1px)",backgroundSize:"60px 60px" }}/>
+          {/* Gradient overlay top */}
+          <div style={{ position:"absolute",top:0,left:0,right:0,height:200,background:dk?"linear-gradient(to bottom,#07070f,transparent)":"linear-gradient(to bottom,#ffffff,transparent)" }}/>
+          {/* Gradient overlay bottom */}
+          <div style={{ position:"absolute",bottom:0,left:0,right:0,height:200,background:dk?"linear-gradient(to top,#07070f,transparent)":"linear-gradient(to top,#ffffff,transparent)" }}/>
+          {/* Orange accent top-right */}
+          <div style={{ position:"absolute",top:"-10%",right:"-10%",width:500,height:500,background:dk?"radial-gradient(circle,rgba(232,93,36,0.07) 0%,transparent 60%)":"radial-gradient(circle,rgba(232,93,36,0.06) 0%,transparent 60%)",animation:"floatY 9s ease-in-out infinite 2s" }}/>
+          {/* Dot pattern */}
+          <div style={{ position:"absolute",inset:0,backgroundImage:dk?"radial-gradient(rgba(255,255,255,0.08) 1px,transparent 1px)":"radial-gradient(rgba(0,0,0,0.06) 1px,transparent 1px)",backgroundSize:"32px 32px",opacity:0.4 }}/>
+        </div>
         <div style={{ position:"absolute",top:"30%",right:"5%",width:250,height:250,background:"radial-gradient(circle,rgba(34,197,94,0.04) 0%,transparent 70%)",pointerEvents:"none" }}/>
 
         <div style={{ position:"relative",maxWidth:700,animation:"fadeUp 0.9s ease both" }}>
@@ -128,6 +144,7 @@ export default function Landing() {
 
       {/* ── FEATURES ── */}
       <section style={{ padding:isMobile?"56px 24px":"88px 52px",background:bg2,position:"relative",overflow:"hidden" }}>
+        <div style={{ position:"absolute",inset:0,backgroundImage:dk?"radial-gradient(rgba(255,255,255,0.03) 1px,transparent 1px)":"radial-gradient(rgba(0,0,0,0.04) 1px,transparent 1px)",backgroundSize:"40px 40px",pointerEvents:"none" }}/>
         <div style={{ position:"absolute",top:0,left:0,right:0,height:1,background:`linear-gradient(90deg,transparent,${dk?"rgba(232,93,36,0.3)":"rgba(232,93,36,0.2)"},transparent)` }}/>
         <div style={{ position:"absolute",bottom:0,left:0,right:0,height:1,background:`linear-gradient(90deg,transparent,${dk?"rgba(232,93,36,0.3)":"rgba(232,93,36,0.2)"},transparent)` }}/>
         <div style={{ maxWidth:1100,margin:"0 auto" }}>
@@ -185,6 +202,7 @@ export default function Landing() {
 
       {/* ── CTA ── */}
       <section style={{ padding:isMobile?"56px 24px":"88px 52px",background:bg2,position:"relative",overflow:"hidden" }}>
+        <div style={{ position:"absolute",inset:0,backgroundImage:dk?"radial-gradient(rgba(255,255,255,0.03) 1px,transparent 1px)":"radial-gradient(rgba(0,0,0,0.04) 1px,transparent 1px)",backgroundSize:"40px 40px",pointerEvents:"none" }}/>
         <div style={{ position:"absolute",top:0,left:0,right:0,height:1,background:`linear-gradient(90deg,transparent,${dk?"rgba(232,93,36,0.3)":"rgba(232,93,36,0.2)"},transparent)` }}/>
         <div style={{ maxWidth:680,margin:"0 auto" }}>
           <div style={{ background:dk?"linear-gradient(135deg,rgba(232,93,36,0.1),rgba(167,139,250,0.07),rgba(232,93,36,0.05))":"linear-gradient(135deg,rgba(232,93,36,0.06),rgba(167,139,250,0.04))",border:"0.5px solid rgba(232,93,36,0.2)",borderRadius:28,padding:isMobile?"36px 24px":"60px 52px",textAlign:"center",position:"relative",overflow:"hidden" }}>
