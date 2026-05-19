@@ -39,7 +39,9 @@ export default function PriceManager() {
     priceAPI.getCustomer(selectedCustomer.id)
       .then(r => {
         const map = {};
-        (r.data.data || []).forEach(p => { map[p.product_id] = p.custom_price; });
+        (r.data.data || []).forEach(p => {
+          if (p.id && p.custom_price) map[p.id] = p.custom_price;
+        });
         setCustomPrices(map);
       })
       .catch(() => setCustomPrices({}));
@@ -63,10 +65,13 @@ export default function PriceManager() {
     if (!selectedCustomer) return;
     setSaving(true);
     try {
-      await priceAPI.setCustomer({
-        customer_id: selectedCustomer.id,
-        prices: Object.entries(customPrices).filter(([product_id, price]) => product_id && price).map(([product_id, price]) => ({ product_id: product_id, custom_price: +price }))
-      });
+      const entries = Object.entries(customPrices).filter(([pid, price]) => pid && pid !== "undefined" && price);
+      if (!entries.length) return toast("No prices to save");
+      await Promise.all(
+        entries.map(([product_id, custom_price]) =>
+          priceAPI.setCustomer({ customer_id: selectedCustomer.id, product_id, custom_price: +custom_price })
+        )
+      );
       toast.success("Custom prices saved!");
     } catch(e) {
       toast.error(e.response?.data?.message || "Failed to save");
