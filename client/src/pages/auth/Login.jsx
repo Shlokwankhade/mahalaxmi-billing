@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
@@ -91,11 +91,6 @@ export default function Login() {
           </button>
         </form>
 
-        {/* Demo credentials */}
-        <div style={{ marginTop:16, padding:"10px 14px", background:dk?"rgba(255,255,255,0.03)":"rgba(0,0,0,0.03)", border:`0.5px solid ${border}`, borderRadius:10 }}>
-          <p style={{ fontSize:10, color:muted, margin:"0 0 3px", fontWeight:600, textTransform:"uppercase", letterSpacing:"0.05em" }}>Demo</p>
-          <p style={{ fontSize:12, fontFamily:"monospace", color:text, margin:0 }}>owner@mahalaxmi.com / Admin@123</p>
-        </div>
       </div>
 
       {/* Customer portal link */}
