@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, Zap, BarChart2, Package, Users, FileText, Star, Shield, Phone, Check, TrendingUp, Clock } from "lucide-react";
 import { AppLogoIcon } from "../../components/AppLogo";
@@ -107,18 +107,6 @@ export default function Landing() {
             Complete billing, inventory and customer management for <strong style={{ color:tc }}>U&i distributors</strong>. Create professional invoices in 30 seconds.
           </p>
 
-          {/* Social proof */}
-          <div style={{ display:"flex",alignItems:"center",justifyContent:"center",gap:12,marginBottom:28 }}>
-            <div style={{ display:"flex" }}>
-              {["R","S","V","K"].map((l,i)=>(
-                <div key={l} style={{ width:28,height:28,borderRadius:"50%",background:`hsl(${i*40+10},70%,55%)`,border:`2px solid ${bg}`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,fontWeight:700,color:"white",marginLeft:i?-8:0 }}>{l}</div>
-              ))}
-            </div>
-            <div style={{ textAlign:"left" }}>
-              <div style={{ display:"flex",gap:1 }}>{[1,2,3,4,5].map(i=><Star key={i} style={{ width:12,height:12,fill:"#fbbf24",color:"#fbbf24" }}/>)}</div>
-              <p style={{ fontSize:11,color:mc,margin:"2px 0 0" }}>Trusted by 20+ distributors</p>
-            </div>
-          </div>
 
           {/* CTA Buttons */}
           <div style={{ display:"flex",gap:12,justifyContent:"center",flexDirection:isMobile?"column":"row",alignItems:"center",marginBottom:40 }}>
@@ -135,10 +123,10 @@ export default function Landing() {
           {/* Stats */}
           <div style={{ display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:isMobile?8:12 }}>
             {[
-              { value:"30s",   label:"Invoice creation", icon:"⚡" },
-              { value:"100%",  label:"Stock accuracy",   icon:"📦" },
-              { value:"₹0",    label:"Setup cost",        icon:"🎁" },
-              { value:"24/7",  label:"Always online",     icon:"🌐" },
+              { value:"30s",   label:"Invoice creation", icon:"âš¡" },
+              { value:"100%",  label:"Stock accuracy",   icon:"ðŸ“¦" },
+              { value:"â‚¹0",    label:"Setup cost",        icon:"ðŸŽ" },
+              { value:"24/7",  label:"Always online",     icon:"ðŸŒ" },
             ].map(({ value,label,icon })=>(
               <div key={label} style={{ background:dk?"rgba(255,255,255,0.04)":"rgba(232,93,36,0.05)",border:`0.5px solid ${dk?"rgba(255,255,255,0.07)":"rgba(232,93,36,0.12)"}`,borderRadius:14,padding:isMobile?"12px 8px":"16px 12px",textAlign:"center" }}>
                 <p style={{ fontSize:isMobile?18:22,margin:0,lineHeight:1 }}>{icon}</p>
@@ -222,10 +210,10 @@ export default function Landing() {
           </div>
           <div style={{ display:"grid",gridTemplateColumns:isMobile?"1fr 1fr":"repeat(4,1fr)",gap:isMobile?10:14 }}>
             {[
-              { n:"1",icon:"📦",title:"Add Products",    desc:"Enter U&i products with SKU, buying/selling price, stock. Take photos." },
-              { n:"2",icon:"🏪",title:"Add Shops",       desc:"Add buyer shops. Set custom prices. Give portal login credentials."      },
-              { n:"3",icon:"🧾",title:"Create Invoice",  desc:"Select shop, add products, set payment. PDF auto-downloads."            },
-              { n:"4",icon:"📊",title:"Track & Grow",    desc:"Monitor stock, track dues, view analytics. WhatsApp invoices."          },
+              { n:"1",icon:"ðŸ“¦",title:"Add Products",    desc:"Enter U&i products with SKU, buying/selling price, stock. Take photos." },
+              { n:"2",icon:"ðŸª",title:"Add Shops",       desc:"Add buyer shops. Set custom prices. Give portal login credentials."      },
+              { n:"3",icon:"ðŸ§¾",title:"Create Invoice",  desc:"Select shop, add products, set payment. PDF auto-downloads."            },
+              { n:"4",icon:"ðŸ“Š",title:"Track & Grow",    desc:"Monitor stock, track dues, view analytics. WhatsApp invoices."          },
             ].map(({ n,icon,title,desc })=>(
               <div key={n} className="step-card" style={{ background:card,border:`0.5px solid ${bdr}`,borderRadius:16,padding:isMobile?"16px 12px":"22px 18px",textAlign:"center",boxShadow:dk?"none":"0 2px 12px rgba(0,0,0,0.05)" }}>
                 <div style={{ width:40,height:40,background:"linear-gradient(135deg,#e85d24,#c2410c)",borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center",fontSize:18,fontWeight:900,color:"white",margin:"0 auto 12px",boxShadow:"0 6px 20px rgba(232,93,36,0.35)" }}>{n}</div>
@@ -238,45 +226,12 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* TESTIMONIALS */}
-      <section style={{ padding:isMobile?"48px 20px":"80px 48px",background:bg }}>
-        <div style={{ maxWidth:920,margin:"0 auto" }}>
-          <div style={{ textAlign:"center",marginBottom:isMobile?28:44 }}>
-            <div style={{ display:"inline-block",background:"rgba(251,191,36,0.1)",border:"0.5px solid rgba(251,191,36,0.25)",borderRadius:20,padding:"5px 14px",marginBottom:12 }}>
-              <span style={{ fontSize:11,fontWeight:700,color:"#d97706",letterSpacing:"0.08em",textTransform:"uppercase" }}>⭐ Testimonials</span>
-            </div>
-            <h2 style={{ fontSize:isMobile?24:36,fontWeight:900,color:tc,margin:0,letterSpacing:"-0.03em" }}>Loved by distributors</h2>
-          </div>
-          <div style={{ display:"grid",gridTemplateColumns:isMobile?"1fr":"repeat(3,1fr)",gap:isMobile?10:16 }}>
-            {[
-              { name:"Ramesh Kumar", role:"Kumar Electronics",   city:"Pune",   text:"Invoice PDF looks so professional. My customers are impressed. Saving 2+ hours every day now!" },
-              { name:"Suresh Patil",  role:"Patil Mobile Store",  city:"Nashik", text:"Customer portal is game changing. Shops order themselves now. I just confirm and create invoice."  },
-              { name:"Vijay Sharma", role:"Sharma Electronics",  city:"Nagpur", text:"Stock tracking is perfect. Low stock alerts save me from running out of earphones and cables."    },
-            ].map(({ name,role,city,text },i)=>(
-              <div key={name} style={{ background:card,border:`0.5px solid ${bdr}`,borderRadius:16,padding:isMobile?"18px":"24px",boxShadow:dk?"none":"0 4px 24px rgba(0,0,0,0.06)",position:"relative",overflow:"hidden" }}>
-                <div style={{ position:"absolute",top:16,right:18,fontSize:40,opacity:0.06,fontWeight:900,color:"#e85d24",lineHeight:1 }}>"</div>
-                <div style={{ display:"flex",gap:2,marginBottom:12 }}>
-                  {[1,2,3,4,5].map(i=><Star key={i} style={{ width:15,height:15,fill:"#fbbf24",color:"#fbbf24" }}/>)}
-                </div>
-                <p style={{ fontSize:isMobile?13:14,color:mc,margin:"0 0 16px",lineHeight:1.7,fontStyle:"italic" }}>"{text}"</p>
-                <div style={{ display:"flex",alignItems:"center",gap:10 }}>
-                  <div style={{ width:36,height:36,borderRadius:"50%",background:`hsl(${i*60+20},65%,55%)`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:14,fontWeight:800,color:"white",flexShrink:0 }}>{name[0]}</div>
-                  <div>
-                    <p style={{ fontSize:13,fontWeight:700,color:tc,margin:0 }}>{name}</p>
-                    <p style={{ fontSize:10,color:sc,margin:"2px 0 0" }}>{role} · {city}</p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* CTA */}
       <section style={{ padding:isMobile?"48px 20px":"80px 48px",background:bg2 }}>
         <div style={{ maxWidth:640,margin:"0 auto",textAlign:"center" }}>
           <div style={{ background:dk?"linear-gradient(135deg,rgba(232,93,36,0.12),rgba(167,139,250,0.08))":"linear-gradient(135deg,rgba(232,93,36,0.07),rgba(167,139,250,0.05))",border:`0.5px solid rgba(232,93,36,0.2)`,borderRadius:24,padding:isMobile?"36px 24px":"56px 48px",boxShadow:dk?"0 0 80px rgba(232,93,36,0.06)":"0 8px 48px rgba(232,93,36,0.08)" }}>
-            <div style={{ fontSize:isMobile?36:48,marginBottom:16 }}>🚀</div>
+            <div style={{ fontSize:isMobile?36:48,marginBottom:16 }}>ðŸš€</div>
             <h2 style={{ fontSize:isMobile?26:40,fontWeight:900,color:tc,margin:"0 0 12px",letterSpacing:"-0.03em" }}>
               Start managing<br/>
               <span style={{ color:"#e85d24" }}>the smart way</span>
@@ -292,7 +247,7 @@ export default function Landing() {
                 <Phone style={{ width:17,height:17 }}/> 9359540810
               </a>
             </div>
-            <p style={{ fontSize:11,color:sc,margin:0 }}>✓ No credit card required &nbsp;·&nbsp; ✓ Free forever &nbsp;·&nbsp; ✓ Setup in 10 minutes</p>
+            <p style={{ fontSize:11,color:sc,margin:0 }}>âœ“ No credit card required &nbsp;Â·&nbsp; âœ“ Free forever &nbsp;Â·&nbsp; âœ“ Setup in 10 minutes</p>
           </div>
         </div>
       </section>
@@ -304,7 +259,7 @@ export default function Landing() {
             <AppLogoIcon size={30}/>
             <div>
               <p style={{ fontSize:13,fontWeight:800,color:tc,margin:0 }}>Mahalaxmi Mobile Accessories</p>
-              <p style={{ fontSize:10,color:sc,margin:"2px 0 0" }}>U&i Authorised Distributor · Warud, Maharashtra</p>
+              <p style={{ fontSize:10,color:sc,margin:"2px 0 0" }}>U&i Authorised Distributor Â· Warud, Maharashtra</p>
             </div>
           </div>
           <div style={{ display:"flex",gap:20,flexWrap:"wrap",alignItems:"center" }}>
@@ -312,7 +267,7 @@ export default function Landing() {
             <a href="/terms"   style={{ fontSize:12,color:sc }}>Terms of Service</a>
             <a href="tel:9359540810" style={{ fontSize:12,color:sc }}>9359540810</a>
           </div>
-          <p style={{ fontSize:11,color:sc,margin:0 }}>© 2026 Mahalaxmi Mobile Accessories</p>
+          <p style={{ fontSize:11,color:sc,margin:0 }}>Â© 2026 Mahalaxmi Mobile Accessories</p>
         </div>
       </footer>
     </div>
