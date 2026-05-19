@@ -106,10 +106,7 @@ export default function Landing() {
               style={{ display:"flex",alignItems:"center",justifyContent:"center",gap:10,padding:isMobile?"16px 36px":"18px 44px",background:"#e85d24",color:"white",border:"none",borderRadius:14,fontSize:isMobile?16:18,fontWeight:800,cursor:"pointer",fontFamily:"inherit",width:isMobile?"100%":"auto",boxShadow:"0 8px 40px rgba(232,93,36,0.4)",letterSpacing:"-0.01em" }}>
               <Zap style={{ width:20,height:20 }}/> Get Started Free
             </button>
-            <button className="hov" onClick={()=>navigate("/customer/login")}
-              style={{ display:"flex",alignItems:"center",justifyContent:"center",gap:8,padding:isMobile?"14px 28px":"16px 36px",background:dk?"rgba(255,255,255,0.07)":"rgba(0,0,0,0.05)",color:tc,border:`0.5px solid ${bdr}`,borderRadius:14,fontSize:isMobile?15:16,fontWeight:600,cursor:"pointer",fontFamily:"inherit",width:isMobile?"100%":"auto" }}>
-              Customer Portal <ArrowRight style={{ width:16,height:16 }}/>
-            </button>
+
           </div>
 
           {/* Stats */}
