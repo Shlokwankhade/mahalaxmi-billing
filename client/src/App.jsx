@@ -1,5 +1,5 @@
 ﻿import { useEffect } from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { HashRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import useAuthStore, { useCustomerAuthStore } from "./store/authStore";
 import useThemeStore from "./store/themeStore";
@@ -50,7 +50,7 @@ export default function App() {
 
   return (
     <ErrorBoundary>
-      <BrowserRouter>
+      <HashRouter>
         <PWAInstall />
       <Toaster position="top-right" toastOptions={{ duration:3000, style:toastStyle }} />
         <Routes>
@@ -81,7 +81,7 @@ export default function App() {
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </BrowserRouter>
+      </HashRouter>
     </ErrorBoundary>
   );
 }
