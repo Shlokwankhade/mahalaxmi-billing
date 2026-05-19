@@ -89,11 +89,32 @@ export default function Invoices() {
   const downloadPDF = async (id, number) => {
     setDownloading(id);
     try {
-      const res = await invoiceAPI.getPDF(id);
-      const url = URL.createObjectURL(new Blob([res.data],{type:"application/pdf"}));
-      const a = document.createElement("a"); a.href=url; a.download="Invoice-"+number+".pdf"; a.click();
-      URL.revokeObjectURL(url); toast.success("PDF downloaded!");
-    } catch { toast.error("Download failed"); }
+      const token = localStorage.getItem("token");
+      const baseURL = import.meta.env.VITE_API_URL;
+      const url = `${baseURL}/invoices/${id}/pdf`;
+
+      // Mobile-friendly: open in new tab
+      const isMobileDevice = /Android|iPhone|iPad/i.test(navigator.userAgent);
+      if (isMobileDevice) {
+        // Fetch with auth header and create blob URL
+        const res = await fetch(url, { headers:{ Authorization:`Bearer ${token}` } });
+        if (!res.ok) throw new Error("Failed");
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        window.open(blobUrl, "_blank");
+        toast.success("PDF opened! Use share button to save.");
+      } else {
+        // Desktop: normal download
+        const res = await invoiceAPI.getPDF(id);
+        const blobUrl = URL.createObjectURL(new Blob([res.data],{type:"application/pdf"}));
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = `Invoice-${number}.pdf`;
+        a.click();
+        URL.revokeObjectURL(blobUrl);
+        toast.success("PDF downloaded!");
+      }
+    } catch { toast.error("PDF failed. Try again."); }
     finally { setDownloading(null); }
   };
 
@@ -193,8 +214,7 @@ export default function Invoices() {
                 <button onClick={()=>downloadPDF(inv.id,inv.invoice_number)} disabled={downloading===inv.id}
                   style={{ flex:1,display:"flex",alignItems:"center",justifyContent:"center",gap:5,padding:"10px",background:"var(--brand-bg)",color:"var(--brand)",border:"0.5px solid var(--brand-border)",borderRadius:9,fontSize:12,fontWeight:700,cursor:"pointer",fontFamily:"inherit" }}>
                   {downloading===inv.id?<div style={{ width:12,height:12,border:"2px solid var(--brand)",borderTopColor:"transparent",borderRadius:"50%",animation:"spin 0.6s linear infinite" }}/>:<FileDown style={{ width:14,height:14 }}/>}
-                  PDF
-                </button>
+                  PDF</button>
                 <button onClick={()=>shareWhatsApp(inv)}
                   style={{ flex:1,display:"flex",alignItems:"center",justifyContent:"center",gap:5,padding:"10px",background:"rgba(37,211,102,0.1)",color:"#25d366",border:"0.5px solid rgba(37,211,102,0.3)",borderRadius:9,fontSize:12,fontWeight:700,cursor:"pointer",fontFamily:"inherit" }}>
                   <MessageCircle style={{ width:14,height:14 }}/> WhatsApp
@@ -240,8 +260,7 @@ export default function Invoices() {
                       <div style={{ display:"flex",gap:5,alignItems:"center" }}>
                         <button onClick={()=>downloadPDF(inv.id,inv.invoice_number)} disabled={downloading===inv.id}
                           style={{ display:"flex",alignItems:"center",gap:4,padding:"5px 8px",background:"var(--brand-bg)",color:"var(--brand)",border:"0.5px solid var(--brand-border)",borderRadius:7,fontSize:10,fontWeight:700,cursor:"pointer",fontFamily:"inherit" }}>
-                          {downloading===inv.id?<div style={{ width:10,height:10,border:"2px solid var(--brand)",borderTopColor:"transparent",borderRadius:"50%",animation:"spin 0.6s linear infinite" }}/>:<FileDown style={{ width:11,height:11 }}/>} PDF
-                        </button>
+                          {downloading===inv.id?<div style={{ width:10,height:10,border:"2px solid var(--brand)",borderTopColor:"transparent",borderRadius:"50%",animation:"spin 0.6s linear infinite" }}/>:<FileDown style={{ width:11,height:11 }}/>} PDF</button>
                         <button onClick={()=>shareWhatsApp(inv)}
                           style={{ display:"flex",alignItems:"center",gap:4,padding:"5px 8px",background:"var(--success-bg)",color:"var(--success)",border:"0.5px solid var(--success-bdr)",borderRadius:7,fontSize:10,fontWeight:700,cursor:"pointer",fontFamily:"inherit" }}>
                           <MessageCircle style={{ width:11,height:11 }}/> WA

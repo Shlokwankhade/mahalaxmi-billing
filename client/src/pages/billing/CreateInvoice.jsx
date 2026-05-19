@@ -110,7 +110,23 @@ export default function CreateInvoice() {
         amount_paid: amountPaid,
         notes,
       });
-      toast.success("Invoice created! PDF downloading...", { duration:4000 });
+      toast.success("Invoice created!", { duration:3000 });
+      // Auto open PDF
+      try {
+        const newInv = res.data.data;
+        if (newInv?.id) {
+          const token = localStorage.getItem("token");
+          const baseURL = import.meta.env.VITE_API_URL;
+          const pdfUrl = `${baseURL}/invoices/${newInv.id}/pdf`;
+          const pdfRes = await fetch(pdfUrl, { headers:{ Authorization:`Bearer ${token}` } });
+          if (pdfRes.ok) {
+            const blob = await pdfRes.blob();
+            const blobUrl = URL.createObjectURL(blob);
+            window.open(blobUrl, "_blank");
+            toast.success("PDF opened! Tap share to save.", { duration:4000 });
+          }
+        }
+      } catch { toast("Go to Invoices tab to download PDF."); }
       // Reset
       setSelectedCustomer(null); setItems([]); setCustSearch(""); setDiscountPct(0);
       setDiscountAmt(0); setTaxPct(0); setNotes(""); setAmountPaid(0); setStep(1);
