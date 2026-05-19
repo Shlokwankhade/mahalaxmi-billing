@@ -121,7 +121,19 @@ export default function Invoices() {
   const shareWhatsApp = (inv) => {
     const phone = (inv.customers?.phone||"").replace(/\D/g,"");
     const p = phone.startsWith("91")?phone:"91"+phone;
-    const msg = encodeURIComponent(`Invoice from Mahalaxmi\nNo: ${inv.invoice_number}\nAmount: Rs.${Number(inv.grand_total).toLocaleString("en-IN")}\nStatus: ${inv.payment_status.toUpperCase()}\nCall: 9359540810`);
+    const msg = encodeURIComponent(`Dear ${inv.customer_name},
+
+Your invoice from Mahalaxmi Mobile Accessories:
+Invoice No: ${inv.invoice_number}
+Date: ${new Date(inv.created_at).toLocaleDateString("en-IN")}
+Amount: Rs.${Number(inv.grand_total).toLocaleString("en-IN")}
+Paid: Rs.${Number(inv.amount_paid).toLocaleString("en-IN")}
+Balance Due: Rs.${Number(inv.amount_due).toLocaleString("en-IN")}
+Status: ${inv.payment_status.toUpperCase()}
+
+Thank you for your business!
+Mahalaxmi Mobile Accessories
+Ph: 9359540810`);
     window.open("https://wa.me/"+p+"?text="+msg,"_blank");
   };
 

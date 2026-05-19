@@ -27,11 +27,11 @@ export default function Dashboard() {
         const [s, tp, orders] = await Promise.all([
           analyticsAPI.getDashboard(),
           analyticsAPI.getTopProducts(),
-          orderAPI.getAll({ status:"pending" })
+          orderAPI.getAll()
         ]);
         setStats(s.data.data);
         setTopProducts(tp.data.data || []);
-        setPendingOrders(orders.data.data || []);
+        setPendingOrders((orders.data.data||[]).filter(o=>o.status==="pending"));
       } catch { toast.error("Failed to load dashboard"); }
       finally { setLoading(false); }
     })();
