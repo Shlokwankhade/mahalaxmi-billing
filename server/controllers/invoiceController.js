@@ -260,14 +260,7 @@ exports.getInvoicePDF = async (req, res) => {
     doc.font("Helvetica-Bold").fontSize(11).fillColor(statusColor)
        .text(statusLabel, 32, rowY+7, { width:220, align:"center" });
 
-    // ── PAYMENT DETAILS ──
-    rowY += 48;
-    if (rowY < 680) {
-      doc.font("Helvetica-Bold").fontSize(9).fillColor(ORANGE).text("PAYMENT DETAILS", 32, rowY, { characterSpacing:1 });
-      rowY += 14;
-      doc.font("Helvetica").fontSize(9).fillColor(MID_GRAY)
-         .text("UPI: 9359540810@upi  |  GPay / PhonePe / Paytm accepted", 32, rowY)
-         .text("Bank: SBI  |  A/C: XXXXXXXX7890  |  IFSC: SBIN0001234  |  Branch: Warud", 32, rowY+13);
+
     }
 
     // Notes
