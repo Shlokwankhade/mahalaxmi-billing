@@ -1,5 +1,5 @@
 ﻿import { useEffect, useState } from "react";
-import { DollarSign, Save, Search, TrendingUp, Users } from "lucide-react";
+import { Save, Search, Users } from "lucide-react";
 import { productAPI, customerAPI, priceAPI } from "../../services/api";
 import useThemeStore from "../../store/themeStore";
 import toast from "react-hot-toast";
@@ -26,19 +26,23 @@ export default function PriceManager() {
 
   useEffect(() => {
     Promise.all([productAPI.getAll(), customerAPI.getAll()])
-      .then(([p, c]) => { setProducts(p.data.data||[]); setCustomers(c.data.data||[]); })
+      .then(([p, c]) => {
+        setProducts(p.data.data || []);
+        setCustomers(c.data.data || []);
+      })
       .catch(() => toast.error("Failed to load"))
       .finally(() => setLoading(false));
   }, []);
 
   useEffect(() => {
     if (!selectedCustomer) return;
-    priceAPI.getCustomerPrices(selectedCustomer.id)
+    priceAPI.getCustomer(selectedCustomer.id)
       .then(r => {
         const map = {};
-        (r.data.data||[]).forEach(p => { map[p.product_id] = p.custom_price; });
+        (r.data.data || []).forEach(p => { map[p.product_id] = p.custom_price; });
         setCustomPrices(map);
-      }).catch(() => {});
+      })
+      .catch(() => setCustomPrices({}));
   }, [selectedCustomer]);
 
   const saveGlobalPrices = async () => {
@@ -50,7 +54,7 @@ export default function PriceManager() {
       toast.success("Global prices updated!");
       setGlobalEdits({});
       const res = await productAPI.getAll();
-      setProducts(res.data.data||[]);
+      setProducts(res.data.data || []);
     } catch { toast.error("Failed to save"); }
     finally { setSaving(false); }
   };
@@ -59,10 +63,17 @@ export default function PriceManager() {
     if (!selectedCustomer) return;
     setSaving(true);
     try {
-      await priceAPI.setCustomerPrices(selectedCustomer.id, Object.entries(customPrices).map(([product_id, price]) => ({ product_id, custom_price: +price })));
+      await priceAPI.setCustomer({
+        customer_id: selectedCustomer.id,
+        prices: Object.entries(customPrices).map(([product_id, price]) => ({
+          product_id,
+          custom_price: +price
+        }))
+      });
       toast.success("Custom prices saved!");
-    } catch { toast.error("Failed to save"); }
-    finally { setSaving(false); }
+    } catch(e) {
+      toast.error(e.response?.data?.message || "Failed to save");
+    } finally { setSaving(false); }
   };
 
   const tc  = dk ? "white" : "#111118";
@@ -73,12 +84,13 @@ export default function PriceManager() {
 
   const marginColor = (buy, sell) => {
     if (!buy || !sell) return mc;
-    const m = ((sell-buy)/sell)*100;
+    const m = ((sell - buy) / sell) * 100;
     return m >= 20 ? "#22c55e" : m >= 10 ? "#fbbf24" : "#f87171";
   };
 
   const filteredProds = products.filter(p =>
-    p.name?.toLowerCase().includes(search.toLowerCase()) || p.sku?.toLowerCase().includes(search.toLowerCase())
+    p.name?.toLowerCase().includes(search.toLowerCase()) ||
+    p.sku?.toLowerCase().includes(search.toLowerCase())
   );
 
   if (loading) return (
@@ -112,40 +124,41 @@ export default function PriceManager() {
       {/* Search */}
       <div style={{ display:"flex", alignItems:"center", gap:10, background:cbg, border:`0.5px solid ${cbr}`, borderRadius:12, padding:"10px 14px", marginBottom:12 }}>
         <Search style={{ width:15, height:15, color:mc, flexShrink:0 }} />
-        <input style={{ flex:1, border:"none", outline:"none", fontSize:14, background:"transparent", color:tc, fontFamily:"inherit" }} placeholder="Search products..." value={search} onChange={e=>setSearch(e.target.value)} />
+        <input style={{ flex:1, border:"none", outline:"none", fontSize:14, background:"transparent", color:tc, fontFamily:"inherit" }}
+          placeholder="Search products..." value={search} onChange={e=>setSearch(e.target.value)} />
       </div>
 
       {/* GLOBAL TAB */}
       {tab === "global" && (
         <>
-          <div style={{ display:"flex", flexDirection:"column", gap:8, marginBottom:14 }}>
+          <div style={{ display:"flex", flexDirection:"column", gap:8, marginBottom:72 }}>
             {filteredProds.map((p,i) => {
-              const curSell = globalEdits[p.id] ?? p.selling_price;
-              const margin  = p.buying_price > 0 ? (((curSell-p.buying_price)/curSell)*100).toFixed(0) : null;
+              const curSell = globalEdits[p.id] !== undefined ? globalEdits[p.id] : p.selling_price;
+              const margin  = p.buying_price > 0 ? (((curSell - p.buying_price) / curSell) * 100).toFixed(0) : null;
               return (
                 <div key={p.id} style={{ background:cbg, border:`0.5px solid ${cbr}`, borderRadius:14, padding:"14px 16px", animation:`fadeUp 0.2s ease ${Math.min(i*0.03,0.2)}s both` }}>
-                  <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:10 }}>
+                  <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:8 }}>
                     <div style={{ flex:1, minWidth:0 }}>
                       <p style={{ fontSize:13, fontWeight:700, color:tc, margin:0, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{p.name}</p>
-                      <div style={{ display:"flex", gap:6, marginTop:3, flexWrap:"wrap" }}>
+                      <div style={{ display:"flex", gap:8, marginTop:3 }}>
                         <span style={{ fontSize:10, color:mc, fontFamily:"monospace" }}>{p.sku}</span>
                         <span style={{ fontSize:10, color:mc }}>Buy: Rs.{p.buying_price}</span>
                         {margin && <span style={{ fontSize:10, fontWeight:700, color:marginColor(p.buying_price, curSell) }}>Margin: {margin}%</span>}
                       </div>
                     </div>
                     <div style={{ flexShrink:0, marginLeft:12 }}>
-                      <p style={{ fontSize:9, color:mc, margin:"0 0 4px", textAlign:"right", textTransform:"uppercase", fontWeight:600 }}>Selling Price</p>
+                      <p style={{ fontSize:9, color:mc, margin:"0 0 4px", textAlign:"right", textTransform:"uppercase", fontWeight:600 }}>Sell Price</p>
                       <div style={{ position:"relative" }}>
-                        <span style={{ position:"absolute", left:10, top:"50%", transform:"translateY(-50%)", fontSize:12, color:mc }}>Rs.</span>
-                        <input type="number" value={curSell} onChange={e=>setGlobalEdits(prev=>({...prev,[p.id]:e.target.value}))}
-                          style={{ width:90, background:ibg, border:`0.5px solid ${cbr}`, borderRadius:9, padding:"8px 8px 8px 28px", fontSize:14, fontWeight:700, color:tc, outline:"none", fontFamily:"inherit", textAlign:"right" }} />
+                        <span style={{ position:"absolute", left:8, top:"50%", transform:"translateY(-50%)", fontSize:11, color:mc }}>Rs.</span>
+                        <input type="number" value={curSell}
+                          onChange={e => setGlobalEdits(prev => ({ ...prev, [p.id]: e.target.value }))}
+                          style={{ width:88, background:ibg, border:`0.5px solid ${cbr}`, borderRadius:9, padding:"8px 8px 8px 26px", fontSize:14, fontWeight:700, color:tc, outline:"none", fontFamily:"inherit", textAlign:"right" }} />
                       </div>
                     </div>
                   </div>
-                  {/* Margin bar */}
                   {margin && (
                     <div style={{ height:3, background:cbr, borderRadius:2 }}>
-                      <div style={{ height:3, borderRadius:2, background:marginColor(p.buying_price,curSell), width:Math.min(100,Math.max(0,+margin))+"%", transition:"width 0.4s ease" }} />
+                      <div style={{ height:3, borderRadius:2, background:marginColor(p.buying_price, curSell), width:Math.min(100, Math.max(0, +margin)) + "%", transition:"width 0.4s ease" }} />
                     </div>
                   )}
                 </div>
@@ -154,8 +167,8 @@ export default function PriceManager() {
           </div>
           {Object.keys(globalEdits).length > 0 && (
             <button onClick={saveGlobalPrices} disabled={saving}
-              style={{ position:isMobile?"fixed":"relative", bottom:isMobile?70:0, left:isMobile?12:0, right:isMobile?12:0, width:isMobile?"auto":"100%", padding:"14px", background:"#e85d24", color:"white", border:"none", borderRadius:14, fontSize:15, fontWeight:800, cursor:"pointer", fontFamily:"inherit", display:"flex", alignItems:"center", justifyContent:"center", gap:8, boxShadow:"0 8px 24px rgba(232,93,36,0.3)", zIndex:50 }}>
-              <Save style={{ width:18,height:18 }}/> {saving?"Saving...":"Save "+Object.keys(globalEdits).length+" Changes"}
+              style={{ position:"fixed", bottom:isMobile?70:20, left:isMobile?12:24, right:isMobile?12:"auto", padding:"14px 24px", background:"#e85d24", color:"white", border:"none", borderRadius:14, fontSize:15, fontWeight:800, cursor:"pointer", fontFamily:"inherit", display:"flex", alignItems:"center", justifyContent:"center", gap:8, boxShadow:"0 8px 24px rgba(232,93,36,0.3)", zIndex:50, minWidth:isMobile?"auto":240 }}>
+              <Save style={{ width:18, height:18 }}/> {saving ? "Saving..." : `Save ${Object.keys(globalEdits).length} Changes`}
             </button>
           )}
         </>
@@ -164,20 +177,22 @@ export default function PriceManager() {
       {/* CUSTOM TAB */}
       {tab === "custom" && (
         <>
-          {/* Shop selector */}
-          <div style={{ marginBottom:12 }}>
-            <p style={{ fontSize:12, fontWeight:600, color:mc, marginBottom:8 }}>Select Shop</p>
-            <div style={{ display:"flex", gap:8, overflowX:"auto", WebkitOverflowScrolling:"touch", paddingBottom:4 }}>
-              {customers.map(c => (
-                <button key={c.id} onClick={()=>setSelectedCustomer(c)}
-                  style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:4, padding:"10px 14px", borderRadius:12, border:`0.5px solid ${selectedCustomer?.id===c.id?"#e85d24":cbr}`, background:selectedCustomer?.id===c.id?"rgba(232,93,36,0.1)":"transparent", cursor:"pointer", fontFamily:"inherit", flexShrink:0, minWidth:80 }}>
-                  <div style={{ width:36, height:36, background:"linear-gradient(135deg,#e85d24,#c2410c)", borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center", fontSize:14, fontWeight:800, color:"white" }}>
-                    {(c.shop_name||c.name)?.[0]?.toUpperCase()}
-                  </div>
-                  <span style={{ fontSize:10, fontWeight:600, color:selectedCustomer?.id===c.id?"#e85d24":mc, textAlign:"center", maxWidth:70, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{c.shop_name||c.name}</span>
-                </button>
-              ))}
-            </div>
+          <p style={{ fontSize:12, fontWeight:600, color:mc, marginBottom:8 }}>Select Shop</p>
+          <div style={{ display:"flex", gap:8, overflowX:"auto", WebkitOverflowScrolling:"touch", paddingBottom:8, marginBottom:12 }}>
+            {customers.map(c => (
+              <button key={c.id} onClick={() => setSelectedCustomer(c)}
+                style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:5, padding:"10px 14px", borderRadius:12,
+                  border:`0.5px solid ${selectedCustomer?.id === c.id ? "#e85d24" : cbr}`,
+                  background:selectedCustomer?.id === c.id ? "rgba(232,93,36,0.1)" : "transparent",
+                  cursor:"pointer", fontFamily:"inherit", flexShrink:0, minWidth:80 }}>
+                <div style={{ width:38, height:38, background:"linear-gradient(135deg,#e85d24,#c2410c)", borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center", fontSize:15, fontWeight:800, color:"white" }}>
+                  {(c.shop_name || c.name)?.[0]?.toUpperCase()}
+                </div>
+                <span style={{ fontSize:10, fontWeight:600, color:selectedCustomer?.id === c.id ? "#e85d24" : mc, textAlign:"center", maxWidth:72, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>
+                  {c.shop_name || c.name}
+                </span>
+              </button>
+            ))}
           </div>
 
           {!selectedCustomer ? (
@@ -188,20 +203,22 @@ export default function PriceManager() {
             </div>
           ) : (
             <>
-              <div style={{ display:"flex", flexDirection:"column", gap:8, marginBottom:14 }}>
-                {filteredProds.map((p,i) => (
+              <div style={{ display:"flex", flexDirection:"column", gap:8, marginBottom:72 }}>
+                {filteredProds.map(p => (
                   <div key={p.id} style={{ background:cbg, border:`0.5px solid ${cbr}`, borderRadius:14, padding:"14px 16px" }}>
                     <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
                       <div style={{ flex:1, minWidth:0 }}>
                         <p style={{ fontSize:13, fontWeight:700, color:tc, margin:0, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{p.name}</p>
-                        <p style={{ fontSize:11, color:mc, margin:"2px 0 0" }}>Global: Rs.{p.selling_price}</p>
+                        <p style={{ fontSize:11, color:mc, margin:"3px 0 0" }}>Global: Rs.{p.selling_price}</p>
                       </div>
                       <div style={{ flexShrink:0, marginLeft:12 }}>
                         <p style={{ fontSize:9, color:mc, margin:"0 0 4px", textAlign:"right", textTransform:"uppercase", fontWeight:600 }}>Custom Price</p>
                         <div style={{ position:"relative" }}>
-                          <span style={{ position:"absolute", left:10, top:"50%", transform:"translateY(-50%)", fontSize:12, color:mc }}>Rs.</span>
-                          <input type="number" value={customPrices[p.id]??p.selling_price} onChange={e=>setCustomPrices(prev=>({...prev,[p.id]:e.target.value}))}
-                            style={{ width:90, background:ibg, border:`0.5px solid ${cbr}`, borderRadius:9, padding:"8px 8px 8px 28px", fontSize:14, fontWeight:700, color:tc, outline:"none", fontFamily:"inherit", textAlign:"right" }} />
+                          <span style={{ position:"absolute", left:8, top:"50%", transform:"translateY(-50%)", fontSize:11, color:mc }}>Rs.</span>
+                          <input type="number"
+                            value={customPrices[p.id] !== undefined ? customPrices[p.id] : p.selling_price}
+                            onChange={e => setCustomPrices(prev => ({ ...prev, [p.id]: e.target.value }))}
+                            style={{ width:88, background:ibg, border:`0.5px solid ${cbr}`, borderRadius:9, padding:"8px 8px 8px 26px", fontSize:14, fontWeight:700, color:tc, outline:"none", fontFamily:"inherit", textAlign:"right" }} />
                         </div>
                       </div>
                     </div>
@@ -209,8 +226,8 @@ export default function PriceManager() {
                 ))}
               </div>
               <button onClick={saveCustomPrices} disabled={saving}
-                style={{ position:isMobile?"fixed":"relative", bottom:isMobile?70:0, left:isMobile?12:0, right:isMobile?12:0, width:isMobile?"auto":"100%", padding:"14px", background:"#a78bfa", color:"white", border:"none", borderRadius:14, fontSize:15, fontWeight:800, cursor:"pointer", fontFamily:"inherit", display:"flex", alignItems:"center", justifyContent:"center", gap:8, boxShadow:"0 8px 24px rgba(167,139,250,0.3)", zIndex:50 }}>
-                <Save style={{ width:18,height:18 }}/> {saving?"Saving...":"Save Custom Prices for "+( selectedCustomer.shop_name||selectedCustomer.name)}
+                style={{ position:"fixed", bottom:isMobile?70:20, left:isMobile?12:24, right:isMobile?12:"auto", padding:"14px 24px", background:"#a78bfa", color:"white", border:"none", borderRadius:14, fontSize:15, fontWeight:800, cursor:"pointer", fontFamily:"inherit", display:"flex", alignItems:"center", justifyContent:"center", gap:8, boxShadow:"0 8px 24px rgba(167,139,250,0.3)", zIndex:50 }}>
+                <Save style={{ width:18, height:18 }}/> {saving ? "Saving..." : `Save Prices for ${selectedCustomer.shop_name || selectedCustomer.name}`}
               </button>
             </>
           )}
