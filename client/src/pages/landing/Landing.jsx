@@ -102,7 +102,7 @@ export default function Landing() {
 
           {/* CTA Buttons */}
           <div style={{ display:"flex",gap:12,justifyContent:"center",flexDirection:isMobile?"column":"row",alignItems:"center",marginBottom:isMobile?36:48 }}>
-            <button className="hov" onClick={()=>navigate("/login")}
+            <button className="hov" onClick={()=>navigate("/customer/login")}
               style={{ display:"flex",alignItems:"center",justifyContent:"center",gap:10,padding:isMobile?"16px 36px":"18px 44px",background:"#e85d24",color:"white",border:"none",borderRadius:14,fontSize:isMobile?16:18,fontWeight:800,cursor:"pointer",fontFamily:"inherit",width:isMobile?"100%":"auto",boxShadow:"0 8px 40px rgba(232,93,36,0.4)",letterSpacing:"-0.01em" }}>
               <Zap style={{ width:20,height:20 }}/> Get Started Free
             </button>
