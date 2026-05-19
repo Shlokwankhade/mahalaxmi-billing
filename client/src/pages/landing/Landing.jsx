@@ -163,42 +163,6 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* TWO PANELS */}
-      <section style={{ padding:isMobile?"48px 20px":"80px 48px",background:bg }}>
-        <div style={{ maxWidth:920,margin:"0 auto" }}>
-          <div style={{ textAlign:"center",marginBottom:isMobile?28:44 }}>
-            <h2 style={{ fontSize:isMobile?24:36,fontWeight:900,color:tc,margin:"0 0 10px",letterSpacing:"-0.03em" }}>Two powerful panels</h2>
-            <p style={{ fontSize:isMobile?13:15,color:mc,margin:0 }}>Complete control for you. Your shops get their own secure portal.</p>
-          </div>
-          <div style={{ display:"grid",gridTemplateColumns:isMobile?"1fr":"1fr 1fr",gap:isMobile?12:16 }}>
-            {[
-              { title:"Owner Panel",     sub:"Full control of your business",   color:"#e85d24", items:["Sales dashboard with live stats","Create invoices and auto PDF download","Inventory with camera photo capture","Custom pricing per shop","Real-time order notifications","Analytics and due tracking"] },
-              { title:"Customer Portal", sub:"Each shop gets their own login",   color:"#a78bfa", items:["Browse full product catalog with photos","See exclusive custom prices","Add to cart and place order requests","Track order status in real-time","Download and share invoice PDFs","Direct WhatsApp invoice sharing"] },
-            ].map(({ title,sub,color,items })=>(
-              <div key={title} style={{ background:card,border:`0.5px solid ${bdr}`,borderRadius:18,overflow:"hidden",boxShadow:dk?"none":"0 4px 24px rgba(0,0,0,0.06)" }}>
-                <div style={{ padding:isMobile?"16px 18px":"20px 24px",background:dk?`${color}10`:`${color}07`,borderBottom:`0.5px solid ${color}20` }}>
-                  <div style={{ display:"flex",alignItems:"center",gap:10,marginBottom:4 }}>
-                    <div style={{ width:8,height:8,borderRadius:"50%",background:color,flexShrink:0 }} />
-                    <p style={{ fontSize:isMobile?15:18,fontWeight:900,color,margin:0 }}>{title}</p>
-                  </div>
-                  <p style={{ fontSize:12,color:mc,margin:0,marginLeft:18 }}>{sub}</p>
-                </div>
-                <div style={{ padding:isMobile?"16px 18px":"20px 24px" }}>
-                  {items.map((item,i)=>(
-                    <div key={i} style={{ display:"flex",alignItems:"flex-start",gap:10,marginBottom:i===items.length-1?0:10 }}>
-                      <div style={{ width:20,height:20,background:`${color}15`,border:`0.5px solid ${color}25`,borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,marginTop:1 }}>
-                        <Check style={{ width:11,height:11,color }}/>
-                      </div>
-                      <span style={{ fontSize:isMobile?12:13,color:mc,lineHeight:1.5 }}>{item}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* HOW IT WORKS */}
       <section style={{ padding:isMobile?"48px 20px":"80px 48px",background:bg2 }}>
         <div style={{ maxWidth:920,margin:"0 auto" }}>
