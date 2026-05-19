@@ -65,10 +65,7 @@ export default function PriceManager() {
     try {
       await priceAPI.setCustomer({
         customer_id: selectedCustomer.id,
-        prices: Object.entries(customPrices).map(([product_id, price]) => ({
-          product_id,
-          custom_price: +price
-        }))
+        prices: Object.entries(customPrices).filter(([product_id, price]) => product_id && price).map(([product_id, price]) => ({ product_id: product_id, custom_price: +price }))
       });
       toast.success("Custom prices saved!");
     } catch(e) {
