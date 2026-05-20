@@ -158,7 +158,7 @@ export default function Customers() {
       <div style={{ display:"flex", alignItems:"flex-start", justifyContent:"space-between", marginBottom:14, gap:10 }}>
         <div>
           <h1 style={{ fontSize:isMobile?18:20, fontWeight:800, color:tc, margin:0 }}>Shops & Customers</h1>
-          <p style={{ fontSize:11, color:mc, margin:"3px 0 0" }}>{customers.length} shops Â· Total due: Rs.{customers.reduce((s,c)=>s+Number(c.total_due),0).toLocaleString("en-IN")}</p>
+          <p style={{ fontSize:11, color:mc, margin:"3px 0 0" }}>{customers.length} shops · Total due: Rs.{customers.reduce((s,c)=>s+Number(c.total_due),0).toLocaleString("en-IN")}</p>
         </div>
         <button onClick={()=>setShowAdd(true)} className="btn-primary" style={{ flexShrink:0, padding:"10px 16px", fontSize:13 }}>
           <Plus style={{ width:15,height:15 }}/> Add
