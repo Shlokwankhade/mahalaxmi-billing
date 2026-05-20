@@ -71,11 +71,11 @@ exports.revokeAccess = async (req, res) => {
   try {
     const { id } = req.params;
     const { error } = await supabase
-      .from("customers")
-      .update({ portal_email: null, portal_password: null, has_portal_access: false })
-      .eq("id", id);
+      .from("customer_users")
+      .delete()
+      .eq("customer_id", id);
     if (error) throw error;
-    res.json({ success: true, message: "Portal access revoked" });
+    res.json({ success: true, message: "Portal access revoked successfully" });
   } catch(err) {
     res.status(500).json({ success: false, message: err.message });
   }
