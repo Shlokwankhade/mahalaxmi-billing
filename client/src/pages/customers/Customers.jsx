@@ -61,7 +61,7 @@ function CreatePortalModal({ customer, onClose }) {
     if (!form.email || !form.password) return toast.error("Email and password required");
     if (form.password.length < 6) return toast.error("Min 6 characters");
     setLoading(true);
-    try { await customerAPI.createPortalAccess(customer.id, form); toast.success("Portal access created!"); onClose(); }
+    try { await customerAPI.createPortalAccess(customer.id, { ...form, name: customer.shop_name || customer.name }); toast.success("Portal access created!"); onClose(); }
     catch(e) { toast.error(e.response?.data?.message||"Error"); }
     finally { setLoading(false); }
   };
