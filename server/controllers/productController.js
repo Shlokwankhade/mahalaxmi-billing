@@ -68,7 +68,24 @@ exports.getLowStock = async (req, res) => {
 };
 
 exports.deleteProduct = async (req, res) => {
-  const { error } = await supabase.from("products").update({ is_active: false }).eq("id", req.params.id);
-  if (error) return res.status(500).json({ success: false, message: error.message });
-  res.json({ success: true, message: "Product deactivated" });
+  try {
+    const { id } = req.params;
+    // Check if product is used in any invoice
+    const { data: used } = await supabase
+      .from("invoice_items")
+      .select("id")
+      .eq("product_id", id)
+      .limit(1);
+
+    if (used && used.length > 0) {
+      return res.status(400).json({ success: false, message: "Cannot delete — product is used in invoices" });
+    }
+
+    // Hard delete
+    const { error } = await supabase.from("products").delete().eq("id", id);
+    if (error) throw error;
+    res.json({ success: true, message: "Product deleted successfully" });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
 };
