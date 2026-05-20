@@ -1,4 +1,6 @@
 ﻿import { useState, useRef } from "react";
+import jsPDF from "jspdf";
+import html2canvas from "html2canvas";
 import { Plus, Trash2, Download, Share2, User, Package, IndianRupee, CheckCircle } from "lucide-react";
 import useThemeStore from "../../store/themeStore";
 import toast from "react-hot-toast";
@@ -44,35 +46,23 @@ export default function ReceiptGenerator() {
 
   const handleDownload = async () => {
     try {
-      const content = `
-        <!DOCTYPE html>
-        <html>
-        <head>
-          <meta charset="UTF-8">
-          <title>Receipt ${receiptNo}</title>
-          <style>
-            *{margin:0;padding:0;box-sizing:border-box}
-            body{font-family:Arial,sans-serif;background:#fff;width:595px}
-            @page{size:A5;margin:0}
-            @media print{
-              html,body{width:148mm;height:210mm}
-              body{padding:0;margin:0}
-            }
-          </style>
-        </head>
-        <body>${printRef.current.innerHTML}</body>
-        </html>
-      `;
-      const blob = new Blob([content], { type:"text/html" });
-      const url  = URL.createObjectURL(blob);
-      const a    = document.createElement("a");
-      a.href     = url;
-      a.download = "Receipt-" + receiptNo + ".html";
-      a.click();
-      URL.revokeObjectURL(url);
-      toast.success("Receipt downloaded!");
+      toast.loading("Generating PDF...", { id:"pdf" });
+      const canvas = await html2canvas(printRef.current, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: "#ffffff",
+        logging: false
+      });
+      const imgData = canvas.toDataURL("image/png");
+      const pdf = new jsPDF({ orientation:"portrait", unit:"mm", format:"a5" });
+      const w = pdf.internal.pageSize.getWidth();
+      const h = (canvas.height * w) / canvas.width;
+      pdf.addImage(imgData, "PNG", 0, 0, w, h);
+      pdf.save("Receipt-" + receiptNo + ".pdf");
+      toast.success("PDF downloaded!", { id:"pdf" });
     } catch(e) {
-      toast.error("Download failed");
+      toast.error("Download failed. Try again.", { id:"pdf" });
+      console.error(e);
     }
   };
 
