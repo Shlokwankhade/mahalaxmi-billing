@@ -39,7 +39,7 @@ export default function Landing() {
     { icon:Package,   color:"#f97316", title:"Live Inventory",      desc:"Camera photo capture. Barcode scanner. Real-time stock with low stock alerts."    },
     { icon:Users,     color:"#a78bfa", title:"Customer Portal",     desc:"Each shop gets their own login. Browse products, place orders, view invoices."    },
     { icon:BarChart2, color:"#22c55e", title:"Sales Analytics",     desc:"Revenue charts, top products, shop-wise sales and outstanding dues tracking."     },
-    { icon:Zap,       color:"#fbbf24", title:"Custom Pricing",      desc:"Set different prices per shop. Profit margins shown with color coding."           },
+    { icon:Zap,       color:"#fbbf24", title:"Order Management",    desc:"Shops place orders from portal. You confirm and auto-create invoice instantly."      },
     { icon:Shield,    color:"#60a5fa", title:"Secure & Reliable",   desc:"JWT auth, encrypted data, Supabase cloud. 99.9% uptime guaranteed."              },
   ];
 
