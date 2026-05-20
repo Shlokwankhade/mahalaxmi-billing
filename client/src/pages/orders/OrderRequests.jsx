@@ -82,12 +82,47 @@ export default function OrderRequests() {
 
   useEffect(() => { load(); }, []);
 
-  const confirm = async (id) => {
+  const confirm = async (id, order) => {
     try {
-      await orderAPI.updateStatus(id, "confirmed");
-      toast.success("Order confirmed! Invoice created.");
+      // Find the order details
+      const o = order || orders.find(x => x.id === id);
+      if (!o) return toast.error("Order not found");
+
+      // Create invoice from order items
+      const invoiceItems = (o.items || []).map(item => ({
+        product_id: item.product_id,
+        quantity: item.quantity,
+        unit_price: item.unit_price,
+      }));
+
+      const invoiceRes = await invoiceAPI.create({
+        customer_id: o.customer_id,
+        items: invoiceItems,
+        payment_method: "CASH",
+        amount_paid: 0,
+        notes: `Created from Order #${o.id.slice(-6).toUpperCase()}`,
+      });
+
+      const invoiceId = invoiceRes.data.data?.id;
+
+      // Update order status to invoiced
+      await orderAPI.updateStatus(id, "invoiced", invoiceId);
+      toast.success("Invoice created successfully!");
+
+      // Open PDF
+      if (invoiceId) {
+        const token = localStorage.getItem("token");
+        const baseURL = import.meta.env.VITE_API_URL;
+        const pdfRes = await fetch(`${baseURL}/invoices/${invoiceId}/pdf`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (pdfRes.ok) {
+          const blob = await pdfRes.blob();
+          window.open(URL.createObjectURL(blob), "_blank");
+        }
+      }
       load();
-    } catch(e) { toast.error(e.response?.data?.message || "Failed"); }
+    } catch(e) { toast.error(e.response?.data?.message || "Failed to create invoice"); }
   };
 
   const reject = async (id) => {
