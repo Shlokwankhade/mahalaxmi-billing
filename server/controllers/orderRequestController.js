@@ -165,12 +165,14 @@ exports.createOrderRequest = async (req, res) => {
     if (error) throw error;
 
     // Notification
-    await supabase.from("notifications").insert({
-      type: "order_request",
-      title: "New Order Request",
-      message: `${customer.shop_name || customer.name} placed an order of Rs.${total_amount.toFixed(2)}`,
-      data: { order_id: data.id, customer_id }
-    }).catch(() => {});
+    try {
+      await supabase.from("notifications").insert({
+        type: "order_request",
+        title: "New Order Request",
+        message: `${customer.shop_name || customer.name} placed an order of Rs.${total_amount.toFixed(2)}`,
+        data: { order_id: data.id, customer_id }
+      });
+    } catch(_) {}
 
     res.status(201).json({
       success: true,
