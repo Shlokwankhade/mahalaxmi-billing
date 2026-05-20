@@ -208,85 +208,102 @@ export default function ReceiptGenerator() {
             )}
           </div>
 
-          <div ref={printRef} style={{ background:"#ffffff", borderRadius:16, overflow:"hidden", boxShadow:"0 4px 32px rgba(0,0,0,0.15)", fontFamily:"Arial,sans-serif" }}>
-            <div style={{ background:"#111827", padding:"20px 24px" }}>
+          <div ref={printRef} style={{ background:"#ffffff", fontFamily:"Arial,sans-serif", maxWidth:480, margin:"0 auto" }}>
+
+            {/* Header */}
+            <div style={{ background:"linear-gradient(135deg,#111827,#1f2937)", padding:"24px 20px 20px" }}>
               <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start" }}>
-                <div>
-                  <p style={{ fontSize:18, fontWeight:800, color:"#ffffff", margin:0 }}>{STORE.name}</p>
-                  <p style={{ fontSize:10, color:"rgba(255,255,255,0.6)", margin:"4px 0 0" }}>U&i Authorised Distributor · {STORE.address}</p>
-                  <p style={{ fontSize:10, color:"rgba(255,255,255,0.6)", margin:"2px 0 0" }}>Ph: {STORE.phone}</p>
+                <div style={{ flex:1 }}>
+                  <div style={{ width:40, height:40, background:"#e85d24", borderRadius:10, display:"flex", alignItems:"center", justifyContent:"center", marginBottom:10 }}>
+                    <span style={{ fontSize:20, fontWeight:900, color:"white" }}>M</span>
+                  </div>
+                  <p style={{ fontSize:16, fontWeight:900, color:"#ffffff", margin:0, lineHeight:1.2 }}>Mahalaxmi Mobile</p>
+                  <p style={{ fontSize:16, fontWeight:900, color:"#e85d24", margin:0, lineHeight:1.2 }}>Accessories</p>
+                  <p style={{ fontSize:9, color:"rgba(255,255,255,0.55)", margin:"8px 0 0", lineHeight:1.5 }}>U&i Authorised Distributor{"\n"}Warud, Maharashtra - 444906{"\n"}Ph: 9359540810</p>
                 </div>
-                <div style={{ background:"#e85d24", padding:"10px 16px", borderRadius:10, textAlign:"center", flexShrink:0 }}>
-                  <p style={{ fontSize:14, fontWeight:800, color:"white", margin:0 }}>RECEIPT</p>
-                  <p style={{ fontSize:11, color:"rgba(255,255,255,0.85)", margin:"3px 0 0" }}>{receiptNo}</p>
-                  <p style={{ fontSize:10, color:"rgba(255,255,255,0.7)", margin:"2px 0 0" }}>{date}</p>
+                <div style={{ background:"#e85d24", padding:"14px 16px", borderRadius:14, textAlign:"center", minWidth:110, flexShrink:0 }}>
+                  <p style={{ fontSize:13, fontWeight:900, color:"white", margin:0, letterSpacing:"0.08em" }}>RECEIPT</p>
+                  <div style={{ width:"100%", height:1, background:"rgba(255,255,255,0.3)", margin:"6px 0" }}/>
+                  <p style={{ fontSize:12, fontWeight:700, color:"white", margin:0 }}>{receiptNo}</p>
+                  <p style={{ fontSize:10, color:"rgba(255,255,255,0.8)", margin:"4px 0 0" }}>{date}</p>
                 </div>
               </div>
             </div>
 
-            <div style={{ padding:"14px 24px", background:"#fff7f3", borderBottom:"1px solid #e5e7eb" }}>
-              <div style={{ display:"flex", justifyContent:"space-between", flexWrap:"wrap", gap:8 }}>
+            {/* Customer Bar */}
+            <div style={{ background:"#fff7f3", padding:"14px 20px", borderBottom:"2px solid #e85d24" }}>
+              <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
                 <div>
-                  <p style={{ fontSize:10, fontWeight:700, color:"#e85d24", margin:"0 0 3px", letterSpacing:"0.05em" }}>CUSTOMER</p>
-                  <p style={{ fontSize:15, fontWeight:800, color:"#111827", margin:0 }}>{customer.name}</p>
-                  {customer.phone && <p style={{ fontSize:11, color:"#6b7280", margin:"2px 0 0" }}>Ph: {customer.phone}</p>}
+                  <p style={{ fontSize:9, fontWeight:800, color:"#e85d24", margin:"0 0 4px", letterSpacing:"0.1em", textTransform:"uppercase" }}>Bill To</p>
+                  <p style={{ fontSize:17, fontWeight:900, color:"#111827", margin:0 }}>{customer.name}</p>
+                  {customer.phone && <p style={{ fontSize:11, color:"#6b7280", margin:"3px 0 0" }}>📱 {customer.phone}</p>}
                 </div>
                 <div style={{ textAlign:"right" }}>
-                  <p style={{ fontSize:10, color:"#6b7280", margin:0 }}>Payment: <strong style={{ color:"#111827" }}>{payment.method}</strong></p>
-                  <p style={{ fontSize:10, color:"#6b7280", margin:"3px 0 0" }}>Date: {date}</p>
+                  <div style={{ background:"#111827", padding:"4px 10px", borderRadius:6, marginBottom:4 }}>
+                    <p style={{ fontSize:10, fontWeight:700, color:"#e85d24", margin:0 }}>{payment.method}</p>
+                  </div>
+                  <p style={{ fontSize:10, color:"#9ca3af", margin:0 }}>{date}</p>
                 </div>
               </div>
             </div>
 
-            <div style={{ padding:"0 24px" }}>
-              <table style={{ width:"100%", borderCollapse:"collapse", marginTop:8 }}>
+            {/* Items */}
+            <div style={{ padding:"0 20px" }}>
+              <table style={{ width:"100%", borderCollapse:"collapse", marginTop:12 }}>
                 <thead>
-                  <tr style={{ background:"#111827" }}>
-                    {["#","Product","Qty","Rate","Amount"].map(h=>(
-                      <th key={h} style={{ padding:"8px 10px", fontSize:10, fontWeight:700, color:"white", textAlign:["Amount","Rate","Qty"].includes(h)?"right":"left" }}>{h}</th>
-                    ))}
+                  <tr style={{ background:"#111827", borderRadius:8 }}>
+                    <th style={{ padding:"9px 10px", fontSize:10, fontWeight:700, color:"#9ca3af", textAlign:"left", borderRadius:"8px 0 0 0" }}>#</th>
+                    <th style={{ padding:"9px 10px", fontSize:10, fontWeight:700, color:"white", textAlign:"left" }}>PRODUCT</th>
+                    <th style={{ padding:"9px 10px", fontSize:10, fontWeight:700, color:"#9ca3af", textAlign:"center" }}>QTY</th>
+                    <th style={{ padding:"9px 10px", fontSize:10, fontWeight:700, color:"#9ca3af", textAlign:"right" }}>RATE</th>
+                    <th style={{ padding:"9px 10px", fontSize:10, fontWeight:700, color:"#e85d24", textAlign:"right", borderRadius:"0 8px 0 0" }}>AMOUNT</th>
                   </tr>
                 </thead>
                 <tbody>
                   {items.filter(i=>i.name&&i.price).map((item,i)=>(
-                    <tr key={item.id} style={{ background:i%2===0?"#f9fafb":"#ffffff", borderBottom:"1px solid #e5e7eb" }}>
-                      <td style={{ padding:"8px 10px", fontSize:12, color:"#6b7280" }}>{i+1}</td>
-                      <td style={{ padding:"8px 10px", fontSize:13, fontWeight:600, color:"#111827" }}>{item.name}</td>
-                      <td style={{ padding:"8px 10px", fontSize:12, color:"#374151", textAlign:"right" }}>{item.qty}</td>
-                      <td style={{ padding:"8px 10px", fontSize:12, color:"#374151", textAlign:"right" }}>Rs.{Number(item.price).toLocaleString("en-IN")}</td>
-                      <td style={{ padding:"8px 10px", fontSize:13, fontWeight:700, color:"#111827", textAlign:"right" }}>Rs.{(Number(item.price)*Number(item.qty)).toLocaleString("en-IN")}</td>
+                    <tr key={item.id} style={{ borderBottom:"1px solid #f3f4f6" }}>
+                      <td style={{ padding:"10px", fontSize:11, color:"#9ca3af" }}>{i+1}</td>
+                      <td style={{ padding:"10px", fontSize:13, fontWeight:700, color:"#111827" }}>{item.name}</td>
+                      <td style={{ padding:"10px", fontSize:12, color:"#374151", textAlign:"center" }}>
+                        <span style={{ background:"#f3f4f6", padding:"2px 8px", borderRadius:12, fontWeight:600 }}>{item.qty}</span>
+                      </td>
+                      <td style={{ padding:"10px", fontSize:12, color:"#6b7280", textAlign:"right" }}>Rs.{Number(item.price).toLocaleString("en-IN")}</td>
+                      <td style={{ padding:"10px", fontSize:13, fontWeight:800, color:"#111827", textAlign:"right" }}>Rs.{(Number(item.price)*Number(item.qty)).toLocaleString("en-IN")}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
 
-            <div style={{ padding:"12px 24px 4px" }}>
-              <div style={{ marginLeft:"auto", maxWidth:240 }}>
-                <div style={{ display:"flex", justifyContent:"space-between", padding:"5px 0", borderBottom:"1px solid #e5e7eb" }}>
+            {/* Totals */}
+            <div style={{ padding:"12px 20px 16px" }}>
+              <div style={{ background:"#f9fafb", borderRadius:12, padding:"12px 14px" }}>
+                <div style={{ display:"flex", justifyContent:"space-between", padding:"6px 0", borderBottom:"1px dashed #e5e7eb" }}>
                   <p style={{ fontSize:12, color:"#6b7280", margin:0 }}>Subtotal</p>
-                  <p style={{ fontSize:13, fontWeight:700, color:"#111827", margin:0 }}>Rs.{subtotal.toLocaleString("en-IN")}</p>
+                  <p style={{ fontSize:13, fontWeight:700, color:"#374151", margin:0 }}>Rs.{subtotal.toLocaleString("en-IN")}</p>
                 </div>
-                <div style={{ display:"flex", justifyContent:"space-between", padding:"5px 0", borderBottom:"1px solid #e5e7eb" }}>
+                <div style={{ display:"flex", justifyContent:"space-between", padding:"6px 0", borderBottom:"1px dashed #e5e7eb" }}>
                   <p style={{ fontSize:12, color:"#6b7280", margin:0 }}>Paid ({payment.method})</p>
                   <p style={{ fontSize:13, fontWeight:700, color:"#16a34a", margin:0 }}>Rs.{paid.toLocaleString("en-IN")}</p>
                 </div>
-                <div style={{ display:"flex", justifyContent:"space-between", padding:"8px 10px", background:"#111827", borderRadius:8, margin:"6px 0" }}>
-                  <p style={{ fontSize:13, fontWeight:700, color:"white", margin:0 }}>TOTAL</p>
-                  <p style={{ fontSize:15, fontWeight:900, color:"#e85d24", margin:0 }}>Rs.{subtotal.toLocaleString("en-IN")}</p>
+                <div style={{ display:"flex", justifyContent:"space-between", padding:"10px 12px", background:"#111827", borderRadius:10, margin:"8px 0 6px" }}>
+                  <p style={{ fontSize:14, fontWeight:800, color:"white", margin:0 }}>GRAND TOTAL</p>
+                  <p style={{ fontSize:16, fontWeight:900, color:"#e85d24", margin:0 }}>Rs.{subtotal.toLocaleString("en-IN")}</p>
                 </div>
-                {due>0 && <div style={{ display:"flex", justifyContent:"space-between", padding:"6px 10px", background:"#fef2f2", border:"1px solid #fecaca", borderRadius:8 }}>
-                  <p style={{ fontSize:12, fontWeight:700, color:"#b91c1c", margin:0 }}>Balance Due</p>
-                  <p style={{ fontSize:13, fontWeight:800, color:"#b91c1c", margin:0 }}>Rs.{due.toLocaleString("en-IN")}</p>
-                </div>}
-                {due===0 && <div style={{ display:"flex", justifyContent:"space-between", padding:"6px 10px", background:"#f0fdf4", border:"1px solid #bbf7d0", borderRadius:8 }}>
-                  <p style={{ fontSize:12, fontWeight:700, color:"#15803d", margin:0 }}>FULLY PAID</p>
-                  <p style={{ fontSize:13, fontWeight:800, color:"#15803d", margin:0 }}>Paid</p>
-                </div>}
+                {due>0 ? (
+                  <div style={{ display:"flex", justifyContent:"space-between", padding:"8px 12px", background:"#fef2f2", border:"1.5px solid #fca5a5", borderRadius:10 }}>
+                    <p style={{ fontSize:12, fontWeight:800, color:"#b91c1c", margin:0 }}>⚠️ Balance Due</p>
+                    <p style={{ fontSize:14, fontWeight:900, color:"#b91c1c", margin:0 }}>Rs.{due.toLocaleString("en-IN")}</p>
+                  </div>
+                ) : (
+                  <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"8px 12px", background:"#f0fdf4", border:"1.5px solid #86efac", borderRadius:10 }}>
+                    <p style={{ fontSize:12, fontWeight:800, color:"#15803d", margin:0 }}>✅ FULLY PAID</p>
+                    <p style={{ fontSize:13, fontWeight:900, color:"#15803d", margin:0 }}>Rs.{paid.toLocaleString("en-IN")}</p>
+                  </div>
+                )}
               </div>
             </div>
-
-            {payment.note && <div style={{ padding:"0 24px 12px" }}>
+          {payment.note && <div style={{ padding:"0 24px 12px" }}>
               <p style={{ fontSize:10, color:"#6b7280", margin:0 }}>Note: {payment.note}</p>
             </div>}
 
