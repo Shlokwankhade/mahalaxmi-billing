@@ -1,6 +1,6 @@
 ﻿import { useState, useEffect } from "react";
 import { Outlet, NavLink, useNavigate, useLocation } from "react-router-dom";
-import { LayoutDashboard, FileText, Package, Users, LogOut, ShoppingBag, DollarSign, ClipboardList, Menu, X, BarChart2, ChevronRight } from "lucide-react";
+import { LayoutDashboard, FileText, Package, Users, LogOut, ShoppingBag, DollarSign, ClipboardList, Menu, X, BarChart2, ChevronRight , Receipt } from "lucide-react";
 import { AppLogoIcon } from "./AppLogo";
 import ThemeToggle from "./ThemeToggle";
 import NotificationBell from "./NotificationBell";
@@ -20,6 +20,7 @@ const NAV_MORE = [
   { to:"/orders",    icon:ClipboardList, label:"Order Requests" },
   { to:"/pricing",   icon:DollarSign,   label:"Price Manager"  },
   { to:"/analytics", icon:BarChart2,    label:"Analytics"      },
+  { to:"/receipts",  icon:Receipt,      label:"Receipt"        },
 ];
 
 function NavItem({ to, icon: Icon, label, collapsed, onClick }) {
@@ -67,7 +68,7 @@ export default function Layout() {
     const map = {
       "/dashboard":"Dashboard","/billing":"New Invoice","/invoices":"All Invoices",
       "/inventory":"Inventory","/customers":"Shops","/orders":"Orders",
-      "/pricing":"Prices","/analytics":"Analytics"
+      "/pricing":"Prices","/analytics":"Analytics","/receipts":"Receipt Generator"
     };
     return map[location.pathname] || "Dashboard";
   };
