@@ -73,27 +73,17 @@ exports.deleteProduct = async (req, res) => {
     const force = req.query.force === "true";
 
     if (!force) {
-      // Check if product is used in any invoice
-      const { data: used } = await supabase
-        .from("invoice_items")
-        .select("id")
-        .eq("product_id", id)
-        .limit(1);
-
+      const { data: used } = await supabase.from("invoice_items").select("id").eq("product_id", id).limit(1);
       if (used && used.length > 0) {
-        return res.status(400).json({
-          success: false,
-          message: "Product is used in invoices",
-          canForce: true
-        });
+        return res.status(400).json({ success: false, message: "Product is used in invoices", canForce: true });
       }
     }
 
-    // If force=true, delete from invoice_items first
-    if (force) {
-      await supabase.from("invoice_items").delete().eq("product_id", id);
-      await supabase.from("customer_prices").delete().eq("product_id", id);
-    }
+    // Delete from ALL related tables first
+    await supabase.from("stock_ledger").delete().eq("product_id", id);
+    await supabase.from("invoice_items").delete().eq("product_id", id);
+    await supabase.from("customer_prices").delete().eq("product_id", id);
+    await supabase.from("order_requests").delete().eq("product_id", id);
 
     const { error } = await supabase.from("products").delete().eq("id", id);
     if (error) throw error;
