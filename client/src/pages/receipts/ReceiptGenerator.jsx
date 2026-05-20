@@ -195,6 +195,9 @@ export default function ReceiptGenerator() {
             <button onClick={()=>setGenerated(false)} style={{ padding:"10px 18px", background:cbg, color:mc, border:`0.5px solid ${cbr}`, borderRadius:10, fontSize:13, fontWeight:600, cursor:"pointer", fontFamily:"inherit" }}>
               Back
             </button>
+            <button onClick={()=>{ setGenerated(false); setCustomer({name:"",phone:""}); setItems([{id:1,name:"",qty:1,price:""}]); setPayment({method:"CASH",paid:"",note:""}); }} style={{ padding:"10px 18px", background:"rgba(167,139,250,0.15)", color:"#a78bfa", border:"0.5px solid rgba(167,139,250,0.3)", borderRadius:10, fontSize:13, fontWeight:700, cursor:"pointer", fontFamily:"inherit", whiteSpace:"nowrap" }}>
+              + New Receipt
+            </button>
             <button onClick={handleDownload} style={{ display:"flex", alignItems:"center", gap:8, padding:"10px 18px", background:"#e85d24", color:"white", border:"none", borderRadius:10, fontSize:13, fontWeight:700, cursor:"pointer", fontFamily:"inherit", flex:1, justifyContent:"center" }}>
               <Download style={{ width:16, height:16 }}/> Download Receipt
             </button>
