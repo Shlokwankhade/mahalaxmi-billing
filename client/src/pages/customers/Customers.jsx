@@ -50,7 +50,7 @@ function AddCustomerModal({ onClose, onSave }) {
   );
 }
 
-function CreatePortalModal({ customer, onClose }) {
+function CreatePortalModal({ customer, onClose, onSuccess }) {
   const { theme } = useThemeStore();
   const dk = theme === "dark";
   const [form, setForm] = useState({ email:"", password:"" });
@@ -61,7 +61,7 @@ function CreatePortalModal({ customer, onClose }) {
     if (!form.email || !form.password) return toast.error("Email and password required");
     if (form.password.length < 6) return toast.error("Min 6 characters");
     setLoading(true);
-    try { await customerAPI.createPortalAccess(customer.id, { ...form, name: customer.shop_name || customer.name }); toast.success("Portal access created!"); onClose(); }
+    try { await customerAPI.createPortalAccess(customer.id, { ...form, name: customer.shop_name || customer.name }); toast.success("Portal access created!"); onClose(); if(onSuccess) onSuccess(); }
     catch(e) { toast.error(e.response?.data?.message||"Error"); }
     finally { setLoading(false); }
   };
@@ -268,7 +268,7 @@ export default function Customers() {
         </div>
       )}
       {showAdd && <AddCustomerModal onClose={()=>setShowAdd(false)} onSave={()=>{ setShowAdd(false); load(); }} />}
-      {portalCustomer && <CreatePortalModal customer={portalCustomer} onClose={()=>setPortalCustomer(null)} />}
+      {portalCustomer && <CreatePortalModal customer={portalCustomer} onClose={()=>setPortalCustomer(null)} onSuccess={()=>{ setPortalCustomer(null); load(); }} />}
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
     </div>
   );
