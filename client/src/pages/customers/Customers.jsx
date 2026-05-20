@@ -1,6 +1,5 @@
 ﻿import { useEffect, useState } from "react";
 import { Plus, Search, Users, Key, Phone, MapPin, X, Save } from "lucide-react";
-import API from "../../services/api";
 import { customerAPI } from "../../services/api";
 import useThemeStore from "../../store/themeStore";
 import toast from "react-hot-toast";
@@ -123,8 +122,19 @@ export default function Customers() {
 
   const load = async () => {
     setLoading(true);
-    try { const res = await customerAPI.getAll(); setCustomers(res.data.data||[]); }
-    catch { toast.error("Failed to load"); }
+    try {
+      const [custRes, portalRes] = await Promise.all([
+        customerAPI.getAll(),
+        customerAPI.getPortalList()
+      ]);
+      const portalIds = new Set((portalRes.data.data || []).map(p => p.customer_id));
+      setCustomers((custRes.data.data || []).map(c => ({ ...c, hasPortalAccess: portalIds.has(c.id) })));
+    } catch {
+      try {
+        const res = await customerAPI.getAll();
+        setCustomers(res.data.data || []);
+      } catch { toast.error("Failed to load"); }
+    }
     finally { setLoading(false); }
   };
 
