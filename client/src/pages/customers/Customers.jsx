@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { Plus, Search, Users, Key, Phone, MapPin, X, Save } from "lucide-react";
+import API from "../../services/api";
 import { customerAPI } from "../../services/api";
 import useThemeStore from "../../store/themeStore";
 import toast from "react-hot-toast";
@@ -147,7 +148,7 @@ export default function Customers() {
       <div style={{ display:"flex", alignItems:"flex-start", justifyContent:"space-between", marginBottom:14, gap:10 }}>
         <div>
           <h1 style={{ fontSize:isMobile?18:20, fontWeight:800, color:tc, margin:0 }}>Shops & Customers</h1>
-          <p style={{ fontSize:11, color:mc, margin:"3px 0 0" }}>{customers.length} shops · Total due: Rs.{customers.reduce((s,c)=>s+Number(c.total_due),0).toLocaleString("en-IN")}</p>
+          <p style={{ fontSize:11, color:mc, margin:"3px 0 0" }}>{customers.length} shops Â· Total due: Rs.{customers.reduce((s,c)=>s+Number(c.total_due),0).toLocaleString("en-IN")}</p>
         </div>
         <button onClick={()=>setShowAdd(true)} className="btn-primary" style={{ flexShrink:0, padding:"10px 16px", fontSize:13 }}>
           <Plus style={{ width:15,height:15 }}/> Add
@@ -224,18 +225,29 @@ export default function Customers() {
                       </div>
                     </td>
                     <td style={{ padding:"13px 16px",fontSize:12,color:mc }}>{c.phone}</td>
-                    <td style={{ padding:"13px 16px",fontSize:12,color:mc }}>{c.city||"—"}</td>
+                    <td style={{ padding:"13px 16px",fontSize:12,color:mc }}>{c.city||"â€”"}</td>
                     <td style={{ padding:"13px 16px" }}><span style={{ background:"var(--bg-hover)",color:mc,padding:"3px 10px",borderRadius:20,fontSize:10,textTransform:"capitalize",fontWeight:600 }}>{c.type}</span></td>
                     <td style={{ padding:"13px 16px",textAlign:"right",fontWeight:700,color:"var(--success)",fontSize:13 }}>Rs.{Number(c.total_purchased).toLocaleString("en-IN")}</td>
                     <td style={{ padding:"13px 16px",textAlign:"right",fontWeight:700,color:c.total_due>0?"var(--danger)":"var(--text-muted)",fontSize:13 }}>Rs.{Number(c.total_due).toLocaleString("en-IN")}</td>
                     <td style={{ padding:"13px 16px" }}>
-                      <div style={{ display:"flex",gap:6,flexWrap:"wrap" }}>
-                        <button onClick={()=>setPortalCustomer(c)} style={{ display:"flex",alignItems:"center",gap:6,padding:"6px 12px",background:"rgba(124,58,237,0.12)",color:"#a78bfa",border:"0.5px solid rgba(124,58,237,0.25)",borderRadius:8,fontSize:11,fontWeight:700,cursor:"pointer",whiteSpace:"nowrap",fontFamily:"inherit" }}>
-                          <Key style={{ width:12,height:12 }}/> Give Access
-                        </button>
-                        <button onClick={()=>cancelAccess(c.id, c.shop_name||c.name)} style={{ display:"flex",alignItems:"center",gap:6,padding:"6px 12px",background:"rgba(239,68,68,0.1)",color:"#ef4444",border:"0.5px solid rgba(239,68,68,0.25)",borderRadius:8,fontSize:11,fontWeight:700,cursor:"pointer",whiteSpace:"nowrap",fontFamily:"inherit" }}>
-                          <X style={{ width:12,height:12 }}/> Cancel Access
-                        </button>
+                      <div style={{ display:"flex",gap:6,flexWrap:"wrap",alignItems:"center" }}>
+                        {c.hasPortalAccess ? (
+                          <>
+                            <span style={{ fontSize:10,color:"#22c55e",fontWeight:700,display:"flex",alignItems:"center",gap:4 }}>
+                              <div style={{ width:6,height:6,borderRadius:"50%",background:"#22c55e" }}/> Active
+                            </span>
+                            <button onClick={()=>cancelAccess(c.id, c.shop_name||c.name)} style={{ display:"flex",alignItems:"center",gap:6,padding:"6px 12px",background:"rgba(239,68,68,0.1)",color:"#ef4444",border:"0.5px solid rgba(239,68,68,0.25)",borderRadius:8,fontSize:11,fontWeight:700,cursor:"pointer",whiteSpace:"nowrap",fontFamily:"inherit" }}>
+                              <X style={{ width:12,height:12 }}/> Cancel Access
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            <span style={{ fontSize:10,color:"#6b7280",fontWeight:600 }}>No Access</span>
+                            <button onClick={()=>setPortalCustomer(c)} style={{ display:"flex",alignItems:"center",gap:6,padding:"6px 12px",background:"rgba(124,58,237,0.12)",color:"#a78bfa",border:"0.5px solid rgba(124,58,237,0.25)",borderRadius:8,fontSize:11,fontWeight:700,cursor:"pointer",whiteSpace:"nowrap",fontFamily:"inherit" }}>
+                              <Key style={{ width:12,height:12 }}/> Give Access
+                            </button>
+                          </>
+                        )}
                       </div>
                     </td>
                   </tr>

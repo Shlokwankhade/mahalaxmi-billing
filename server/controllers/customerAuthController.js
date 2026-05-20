@@ -80,3 +80,15 @@ exports.revokeAccess = async (req, res) => {
     res.status(500).json({ success: false, message: err.message });
   }
 };
+
+exports.getPortalList = async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from("customer_users")
+      .select("customer_id, email, is_active, created_at");
+    if (error) throw error;
+    res.json({ success: true, data });
+  } catch(err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
