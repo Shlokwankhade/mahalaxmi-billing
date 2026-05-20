@@ -64,7 +64,7 @@ export const productAPI = {
   update:   (id, d) => API.put("/products/" + id, d),
   addStock: (id, d) => API.post("/products/" + id + "/add-stock", d),
   getLowStock: ()   => API.get("/products/low-stock"),
-  remove:   (id)    => API.delete("/products/" + id),
+  remove:   (id, force) => API.delete("/products/" + id + (force ? "?force=true" : "")),
 };
 
 // ── Invoices ────────────────────────────────────────────────

@@ -148,10 +148,25 @@ export default function Inventory() {
 
   useEffect(() => { load(); }, []);
 
-  const deleteProduct = async (id) => {
-    if (!window.confirm("Delete this product?")) return;
-    try { await productAPI.remove(id); toast.success("Deleted!"); load(); }
-    catch { toast.error("Cannot delete — used in invoices"); }
+  const deleteProduct = async (id, force = false) => {
+    if (!force && !window.confirm("Delete this product?")) return;
+    try {
+      await productAPI.remove(id, force);
+      toast.success("Product deleted!");
+      load();
+    } catch(e) {
+      const msg = e.response?.data?.message || "";
+      const canForce = e.response?.data?.canForce;
+      if (canForce) {
+        // Show force delete option
+        const yes = window.confirm(
+          "This product is used in existing invoices.\n\nForce delete anyway?\n(Invoice history will be kept but product link removed)"
+        );
+        if (yes) deleteProduct(id, true);
+      } else {
+        toast.error(msg || "Cannot delete");
+      }
+    }
   };
 
   const filtered = products.filter(p => {

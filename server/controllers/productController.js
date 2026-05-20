@@ -70,21 +70,34 @@ exports.getLowStock = async (req, res) => {
 exports.deleteProduct = async (req, res) => {
   try {
     const { id } = req.params;
-    // Check if product is used in any invoice
-    const { data: used } = await supabase
-      .from("invoice_items")
-      .select("id")
-      .eq("product_id", id)
-      .limit(1);
+    const force = req.query.force === "true";
 
-    if (used && used.length > 0) {
-      return res.status(400).json({ success: false, message: "Cannot delete — product is used in invoices" });
+    if (!force) {
+      // Check if product is used in any invoice
+      const { data: used } = await supabase
+        .from("invoice_items")
+        .select("id")
+        .eq("product_id", id)
+        .limit(1);
+
+      if (used && used.length > 0) {
+        return res.status(400).json({
+          success: false,
+          message: "Product is used in invoices",
+          canForce: true
+        });
+      }
     }
 
-    // Hard delete
+    // If force=true, delete from invoice_items first
+    if (force) {
+      await supabase.from("invoice_items").delete().eq("product_id", id);
+      await supabase.from("customer_prices").delete().eq("product_id", id);
+    }
+
     const { error } = await supabase.from("products").delete().eq("id", id);
     if (error) throw error;
-    res.json({ success: true, message: "Product deleted successfully" });
+    res.json({ success: true, message: "Product deleted!" });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
