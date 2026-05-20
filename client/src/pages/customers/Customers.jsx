@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Plus, Search, Users, Key, Phone, MapPin, X, Save } from "lucide-react";
 import { customerAPI } from "../../services/api";
 import useThemeStore from "../../store/themeStore";
@@ -111,6 +111,15 @@ export default function Customers() {
     return () => window.removeEventListener("resize", fn);
   }, []);
 
+  const cancelAccess = async (customerId, customerName) => {
+    if (!window.confirm(`Remove portal access for ${customerName}?`)) return;
+    try {
+      await customerAPI.revokeAccess(customerId);
+      toast.success("Portal access removed!");
+      load();
+    } catch(e) { toast.error(e.response?.data?.message || "Failed to remove access"); }
+  };
+
   const load = async () => {
     setLoading(true);
     try { const res = await customerAPI.getAll(); setCustomers(res.data.data||[]); }
@@ -220,9 +229,14 @@ export default function Customers() {
                     <td style={{ padding:"13px 16px",textAlign:"right",fontWeight:700,color:"var(--success)",fontSize:13 }}>Rs.{Number(c.total_purchased).toLocaleString("en-IN")}</td>
                     <td style={{ padding:"13px 16px",textAlign:"right",fontWeight:700,color:c.total_due>0?"var(--danger)":"var(--text-muted)",fontSize:13 }}>Rs.{Number(c.total_due).toLocaleString("en-IN")}</td>
                     <td style={{ padding:"13px 16px" }}>
-                      <button onClick={()=>setPortalCustomer(c)} style={{ display:"flex",alignItems:"center",gap:6,padding:"6px 12px",background:"rgba(124,58,237,0.12)",color:"#a78bfa",border:"0.5px solid rgba(124,58,237,0.25)",borderRadius:8,fontSize:11,fontWeight:700,cursor:"pointer",whiteSpace:"nowrap",fontFamily:"inherit" }}>
-                        <Key style={{ width:12,height:12 }}/> Give Access
-                      </button>
+                      <div style={{ display:"flex",gap:6,flexWrap:"wrap" }}>
+                        <button onClick={()=>setPortalCustomer(c)} style={{ display:"flex",alignItems:"center",gap:6,padding:"6px 12px",background:"rgba(124,58,237,0.12)",color:"#a78bfa",border:"0.5px solid rgba(124,58,237,0.25)",borderRadius:8,fontSize:11,fontWeight:700,cursor:"pointer",whiteSpace:"nowrap",fontFamily:"inherit" }}>
+                          <Key style={{ width:12,height:12 }}/> Give Access
+                        </button>
+                        <button onClick={()=>cancelAccess(c.id, c.shop_name||c.name)} style={{ display:"flex",alignItems:"center",gap:6,padding:"6px 12px",background:"rgba(239,68,68,0.1)",color:"#ef4444",border:"0.5px solid rgba(239,68,68,0.25)",borderRadius:8,fontSize:11,fontWeight:700,cursor:"pointer",whiteSpace:"nowrap",fontFamily:"inherit" }}>
+                          <X style={{ width:12,height:12 }}/> Cancel Access
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}

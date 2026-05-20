@@ -81,6 +81,7 @@ export const customerAPI = {
   getAll:      (p)  => API.get("/customers", { params: p }),
   create:      (d)  => API.post("/customers", d),
   getInvoices: (id) => API.get("/customers/" + id + "/invoices"),
+  revokeAccess: (id) => API.delete("/customer-auth/revoke/" + id),
 };
 
 // ── Analytics ────────────────────────────────────────────────
