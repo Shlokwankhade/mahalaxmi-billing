@@ -1,5 +1,5 @@
 ﻿import { useState, useRef } from "react";
-import { Plus, Trash2, Printer, Share2, User, Package, IndianRupee, CheckCircle } from "lucide-react";
+import { Plus, Trash2, Download, Share2, User, Package, IndianRupee, CheckCircle } from "lucide-react";
 import useThemeStore from "../../store/themeStore";
 import toast from "react-hot-toast";
 
@@ -42,13 +42,11 @@ export default function ReceiptGenerator() {
 
   const generate = () => { if(validate()) setGenerated(true); };
 
-  const handlePrint = () => {
+  const handleDownload = () => {
     const content = printRef.current.innerHTML;
     const w = window.open("", "_blank");
-    w.document.write(`<html><head><title>Receipt ${receiptNo}</title><style>body{margin:0;font-family:Arial,sans-serif;background:#fff}@media print{body{margin:0}}</style></head><body>${content}</body></html>`);
+    w.document.write(`<html><head><title>Receipt ${receiptNo}</title><style>body{margin:0;font-family:Arial,sans-serif;background:#fff;padding:0}@media print{@page{margin:0;size:A5}body{margin:0}button{display:none!important}}</style></head><body>${content}<script>window.onload=function(){window.print();setTimeout(()=>window.close(),1000)}<\/script></body></html>`);
     w.document.close();
-    w.focus();
-    setTimeout(() => w.print(), 500);
   };
 
   const handleShare = () => {
@@ -180,8 +178,8 @@ export default function ReceiptGenerator() {
             <button onClick={()=>setGenerated(false)} style={{ padding:"10px 18px", background:cbg, color:mc, border:`0.5px solid ${cbr}`, borderRadius:10, fontSize:13, fontWeight:600, cursor:"pointer", fontFamily:"inherit" }}>
               Back
             </button>
-            <button onClick={handlePrint} style={{ display:"flex", alignItems:"center", gap:8, padding:"10px 18px", background:"#e85d24", color:"white", border:"none", borderRadius:10, fontSize:13, fontWeight:700, cursor:"pointer", fontFamily:"inherit", flex:1, justifyContent:"center" }}>
-              <Printer style={{ width:16, height:16 }}/> Print Receipt
+            <button onClick={handleDownload} style={{ display:"flex", alignItems:"center", gap:8, padding:"10px 18px", background:"#e85d24", color:"white", border:"none", borderRadius:10, fontSize:13, fontWeight:700, cursor:"pointer", fontFamily:"inherit", flex:1, justifyContent:"center" }}>
+              <Download style={{ width:16, height:16 }}/> Download Receipt
             </button>
             {customer.phone && (
               <button onClick={handleShare} style={{ display:"flex", alignItems:"center", gap:8, padding:"10px 18px", background:"#22c55e", color:"white", border:"none", borderRadius:10, fontSize:13, fontWeight:700, cursor:"pointer", fontFamily:"inherit", flex:1, justifyContent:"center" }}>
