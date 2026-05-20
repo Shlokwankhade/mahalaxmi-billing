@@ -42,11 +42,38 @@ export default function ReceiptGenerator() {
 
   const generate = () => { if(validate()) setGenerated(true); };
 
-  const handleDownload = () => {
-    const content = printRef.current.innerHTML;
-    const w = window.open("", "_blank");
-    w.document.write(`<html><head><title>Receipt ${receiptNo}</title><style>body{margin:0;font-family:Arial,sans-serif;background:#fff;padding:0}@media print{@page{margin:0;size:A5}body{margin:0}button{display:none!important}}</style></head><body>${content}<script>window.onload=function(){window.print();setTimeout(()=>window.close(),1000)}<\/script></body></html>`);
-    w.document.close();
+  const handleDownload = async () => {
+    try {
+      const content = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="UTF-8">
+          <title>Receipt ${receiptNo}</title>
+          <style>
+            *{margin:0;padding:0;box-sizing:border-box}
+            body{font-family:Arial,sans-serif;background:#fff;width:595px}
+            @page{size:A5;margin:0}
+            @media print{
+              html,body{width:148mm;height:210mm}
+              body{padding:0;margin:0}
+            }
+          </style>
+        </head>
+        <body>${printRef.current.innerHTML}</body>
+        </html>
+      `;
+      const blob = new Blob([content], { type:"text/html" });
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement("a");
+      a.href     = url;
+      a.download = "Receipt-" + receiptNo + ".html";
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success("Receipt downloaded!");
+    } catch(e) {
+      toast.error("Download failed");
+    }
   };
 
   const handleShare = () => {
