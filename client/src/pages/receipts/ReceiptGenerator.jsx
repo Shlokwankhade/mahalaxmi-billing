@@ -2,20 +2,14 @@
 import { productAPI } from "../../services/api";
 import jsPDF from "jspdf";
 
-const inputCls =
-  "w-full bg-gray-800 border border-gray-700 text-white placeholder-gray-500 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500 transition-all";
-
-const cardCls =
-  "bg-gray-900 border border-gray-800 rounded-2xl p-5 mb-4";
-
 export default function ReceiptGenerator() {
-  const [products, setProducts] = useState([]);
-  const [loaded, setLoaded] = useState(false);
-  const [items, setItems] = useState([{ product_id: "", name: "", qty: 1, price: 0 }]);
+  const [products, setProducts]       = useState([]);
+  const [loaded, setLoaded]           = useState(false);
+  const [items, setItems]             = useState([{ product_id: "", name: "", qty: 1, price: 0 }]);
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [paymentMode, setPaymentMode] = useState("Cash");
-  const [generating, setGenerating] = useState(false);
+  const [generating, setGenerating]   = useState(false);
 
   const loadProducts = async () => {
     if (loaded) return;
@@ -23,54 +17,39 @@ export default function ReceiptGenerator() {
       const data = await productAPI.getAll();
       setProducts(data || []);
       setLoaded(true);
-    } catch (e) {
-      console.error(e);
-    }
+    } catch (e) { console.error(e); }
   };
 
-  const addItem = () =>
-    setItems([...items, { product_id: "", name: "", qty: 1, price: 0 }]);
-
+  const addItem    = () => setItems([...items, { product_id: "", name: "", qty: 1, price: 0 }]);
   const removeItem = (i) => setItems(items.filter((_, idx) => idx !== i));
 
   const updateItem = (i, field, value) => {
     const updated = [...items];
     if (field === "product_id" && value) {
       const p = products.find((x) => String(x.id) === String(value));
-      if (p) {
-        updated[i] = {
-          ...updated[i],
-          product_id: p.id,
-          name: p.name,
-          price: p.selling_price || p.price || 0,
-        };
-      }
+      if (p) updated[i] = { ...updated[i], product_id: p.id, name: p.name, price: p.selling_price || p.price || 0 };
     } else {
       updated[i] = { ...updated[i], [field]: value };
     }
     setItems(updated);
   };
 
-  const total = items.reduce(
-    (s, it) => s + Number(it.qty) * Number(it.price),
-    0
-  );
-
+  const total       = items.reduce((s, it) => s + Number(it.qty) * Number(it.price), 0);
   const filledItems = items.filter((it) => it.name);
 
   const generatePDF = () => {
     if (!filledItems.length) return;
     setGenerating(true);
     try {
-      const doc = new jsPDF({ unit: "mm", format: "a5" });
+      const doc   = new jsPDF({ unit: "mm", format: "a5" });
       const pageW = doc.internal.pageSize.getWidth();
       const margin = 12;
       let y = 14;
 
-      // Header bar
+      // Header
       doc.setFillColor(15, 23, 42);
       doc.rect(0, 0, pageW, 30, "F");
-      doc.setFillColor(249, 115, 22);
+      doc.setFillColor(232, 93, 36);
       doc.rect(0, 0, 4, 30, "F");
       doc.setTextColor(255, 255, 255);
       doc.setFontSize(15);
@@ -79,76 +58,72 @@ export default function ReceiptGenerator() {
       doc.setFontSize(7.5);
       doc.setFont("helvetica", "normal");
       doc.setTextColor(180, 180, 180);
-      doc.text("Walk-in Receipt  •  " + new Date().toLocaleString("en-IN"), pageW / 2, 21, { align: "center" });
-
+      doc.text("Walk-in Receipt  •  " + new Date().toLocaleString("en-IN"), pageW / 2, 22, { align: "center" });
       y = 38;
 
-      // Customer block
+      // Customer info block
       if (customerName || customerPhone || paymentMode) {
+        const blockH = (customerName ? 7 : 0) + (customerPhone ? 7 : 0) + 10;
         doc.setFillColor(241, 245, 249);
-        doc.roundedRect(margin, y - 4, pageW - margin * 2, customerName || customerPhone ? 22 : 12, 2, 2, "F");
-        doc.setTextColor(30, 41, 59);
+        doc.roundedRect(margin, y - 3, pageW - margin * 2, blockH, 2, 2, "F");
         doc.setFontSize(8);
-        doc.setFont("helvetica", "bold");
         if (customerName) {
-          doc.text("Customer:", margin + 3, y + 2);
+          doc.setFont("helvetica", "bold"); doc.setTextColor(30, 41, 59);
+          doc.text("Customer:", margin + 3, y + 3);
           doc.setFont("helvetica", "normal");
-          doc.text(customerName, margin + 28, y + 2);
+          doc.text(customerName, margin + 30, y + 3);
           y += 7;
         }
         if (customerPhone) {
-          doc.setFont("helvetica", "bold");
-          doc.text("Phone:", margin + 3, y + 2);
+          doc.setFont("helvetica", "bold"); doc.setTextColor(30, 41, 59);
+          doc.text("Phone:", margin + 3, y + 3);
           doc.setFont("helvetica", "normal");
-          doc.text(customerPhone, margin + 28, y + 2);
+          doc.text(customerPhone, margin + 30, y + 3);
           y += 7;
         }
-        doc.setFont("helvetica", "bold");
-        doc.text("Payment:", margin + 3, y + 2);
+        doc.setFont("helvetica", "bold"); doc.setTextColor(30, 41, 59);
+        doc.text("Payment:", margin + 3, y + 3);
         doc.setFont("helvetica", "normal");
-        doc.text(paymentMode, margin + 28, y + 2);
+        doc.text(paymentMode, margin + 30, y + 3);
         y += 12;
       }
 
       // Table header
       doc.setFillColor(15, 23, 42);
       doc.rect(margin, y, pageW - margin * 2, 8, "F");
-      doc.setTextColor(249, 115, 22);
+      doc.setTextColor(232, 93, 36);
       doc.setFontSize(7.5);
       doc.setFont("helvetica", "bold");
-      doc.text("ITEM", margin + 2, y + 5.5);
-      doc.text("QTY", pageW - 52, y + 5.5, { align: "right" });
-      doc.text("RATE", pageW - 33, y + 5.5, { align: "right" });
+      doc.text("ITEM",   margin + 2,    y + 5.5);
+      doc.text("QTY",    pageW - 52,    y + 5.5, { align: "right" });
+      doc.text("RATE",   pageW - 33,    y + 5.5, { align: "right" });
       doc.text("AMOUNT", pageW - margin - 1, y + 5.5, { align: "right" });
       y += 11;
 
       // Rows
       filledItems.forEach((it, idx) => {
         const amt = Number(it.qty) * Number(it.price);
-        if (idx % 2 === 0) {
-          doc.setFillColor(248, 250, 252);
-          doc.rect(margin, y - 3, pageW - margin * 2, 8, "F");
-        }
+        if (idx % 2 === 0) { doc.setFillColor(248, 250, 252); doc.rect(margin, y - 3, pageW - margin * 2, 8, "F"); }
         doc.setTextColor(30, 41, 59);
         doc.setFont("helvetica", "normal");
         doc.setFontSize(8);
         const nm = it.name.length > 24 ? it.name.slice(0, 22) + ".." : it.name;
-        doc.text(nm, margin + 2, y + 2.5);
-        doc.text(String(it.qty), pageW - 52, y + 2.5, { align: "right" });
+        doc.text(nm,                      margin + 2,         y + 2.5);
+        doc.text(String(it.qty),          pageW - 52,         y + 2.5, { align: "right" });
         doc.text("Rs." + Number(it.price).toFixed(0), pageW - 33, y + 2.5, { align: "right" });
-        doc.text("Rs." + amt.toFixed(0), pageW - margin - 1, y + 2.5, { align: "right" });
+        doc.text("Rs." + amt.toFixed(0),  pageW - margin - 1, y + 2.5, { align: "right" });
         y += 8;
       });
 
       // Total row
       y += 2;
-      doc.setFillColor(249, 115, 22);
+      doc.setFillColor(232, 93, 36);
       doc.rect(margin, y, pageW - margin * 2, 10, "F");
       doc.setTextColor(255, 255, 255);
       doc.setFontSize(10);
       doc.setFont("helvetica", "bold");
-      doc.text("TOTAL", margin + 3, y + 7);
-      doc.text("Rs." + total.toFixed(0), pageW - margin - 1, y + 7, { align: "right" });
+      doc.text("TOTAL",                   margin + 3,         y + 7);
+      doc.text("Rs." + total.toFixed(0),  pageW - margin - 1, y + 7, { align: "right" });
 
       // Footer
       y += 18;
@@ -168,181 +143,228 @@ export default function ReceiptGenerator() {
   const shareWhatsApp = () => {
     if (!filledItems.length) return;
     const lines = filledItems.map(
-      (it) =>
-        `• ${it.name} x${it.qty} = Rs.${(Number(it.qty) * Number(it.price)).toFixed(0)}`
+      (it) => `• ${it.name} x${it.qty} = Rs.${(Number(it.qty) * Number(it.price)).toFixed(0)}`
     );
     const msg =
-      `*Mahalaxmi Mobile Accessories*\n` +
-      `🧾 Receipt — ${new Date().toLocaleString("en-IN")}\n` +
+      `*Mahalaxmi Mobile Accessories*\n🧾 Receipt — ${new Date().toLocaleString("en-IN")}\n` +
       (customerName ? `👤 ${customerName}\n` : "") +
       (customerPhone ? `📞 ${customerPhone}\n` : "") +
-      `\n${lines.join("\n")}\n\n` +
-      `*Total: Rs.${total.toFixed(0)}*\n` +
-      `💳 Payment: ${paymentMode}\n\n` +
-      `Thank you! 🙏`;
+      `\n${lines.join("\n")}\n\n*Total: Rs.${total.toFixed(0)}*\n💳 Payment: ${paymentMode}\n\nThank you! 🙏`;
     const phone = customerPhone ? customerPhone.replace(/\D/g, "") : "";
     window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(msg), "_blank");
   };
 
+  // ─── shared inline style helpers using YOUR CSS variables ───
+  const card = {
+    background: "var(--bg-card)",
+    border: "0.5px solid var(--border-md)",
+    borderRadius: "16px",
+    padding: "20px",
+    marginBottom: "16px",
+  };
+  const inp = {
+    width: "100%",
+    background: "var(--bg-input)",
+    border: "0.5px solid var(--border-md)",
+    borderRadius: "10px",
+    padding: "10px 14px",
+    color: "var(--text)",
+    fontSize: "13px",
+    outline: "none",
+    boxSizing: "border-box",
+  };
+  const label = { fontSize: "11px", fontWeight: 600, color: "var(--text-sub)", textTransform: "uppercase", letterSpacing: "0.06em" };
+
   return (
-    <div className="min-h-screen bg-gray-950 p-4 md:p-6">
-      <div className="max-w-2xl mx-auto">
+    <div style={{ padding: "24px 16px", maxWidth: 640, margin: "0 auto" }}>
 
-        {/* Page header */}
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-10 h-10 rounded-xl bg-orange-500 flex items-center justify-center text-white text-lg">
-            🧾
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-white">Receipt Generator</h1>
-            <p className="text-xs text-gray-500">Walk-in customer billing</p>
-          </div>
+      {/* Page header */}
+      <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 24 }}>
+        <div style={{
+          width: 40, height: 40, borderRadius: 12,
+          background: "var(--brand)", display: "flex",
+          alignItems: "center", justifyContent: "center",
+          fontSize: 18, flexShrink: 0,
+          boxShadow: "0 4px 14px var(--brand-bg)"
+        }}>🧾</div>
+        <div>
+          <div style={{ fontSize: 18, fontWeight: 700, color: "var(--text)" }}>Receipt Generator</div>
+          <div style={{ fontSize: 12, color: "var(--text-muted)" }}>Walk-in customer billing</div>
         </div>
-
-        {/* Customer Info Card */}
-        <div className={cardCls}>
-          <div className="flex items-center gap-2 mb-4">
-            <div className="w-1 h-5 bg-orange-500 rounded-full" />
-            <h2 className="text-sm font-semibold text-white tracking-wide uppercase">Customer Info</h2>
-          </div>
-          <div className="grid grid-cols-2 gap-3 mb-3">
-            <input
-              className={inputCls}
-              placeholder="Customer name"
-              value={customerName}
-              onChange={(e) => setCustomerName(e.target.value)}
-            />
-            <input
-              className={inputCls}
-              placeholder="Phone number"
-              value={customerPhone}
-              onChange={(e) => setCustomerPhone(e.target.value)}
-            />
-          </div>
-          <div className="grid grid-cols-4 gap-2">
-            {["Cash", "UPI", "Card", "Credit"].map((m) => (
-              <button
-                key={m}
-                onClick={() => setPaymentMode(m)}
-                className={`py-2.5 rounded-xl text-sm font-medium transition-all ${
-                  paymentMode === m
-                    ? "bg-orange-500 text-white shadow-lg shadow-orange-500/30"
-                    : "bg-gray-800 text-gray-400 border border-gray-700 hover:border-orange-500 hover:text-orange-400"
-                }`}
-              >
-                {m}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Items Card */}
-        <div className={cardCls}>
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <div className="w-1 h-5 bg-orange-500 rounded-full" />
-              <h2 className="text-sm font-semibold text-white tracking-wide uppercase">Items</h2>
-            </div>
-            <span className="text-xs text-gray-500">{filledItems.length} item{filledItems.length !== 1 ? "s" : ""}</span>
-          </div>
-
-          <div className="space-y-2">
-            {/* Column labels */}
-            <div className="grid grid-cols-12 gap-2 px-1">
-              <span className="col-span-5 text-xs text-gray-600 uppercase tracking-wider">Product</span>
-              <span className="col-span-2 text-xs text-gray-600 uppercase tracking-wider text-center">Qty</span>
-              <span className="col-span-3 text-xs text-gray-600 uppercase tracking-wider text-center">Price</span>
-              <span className="col-span-2" />
-            </div>
-
-            {items.map((it, i) => (
-              <div key={i} className="grid grid-cols-12 gap-2 items-center">
-                <select
-                  className="col-span-5 bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-orange-500 transition-all"
-                  value={it.product_id}
-                  onFocus={loadProducts}
-                  onChange={(e) => updateItem(i, "product_id", e.target.value)}
-                >
-                  <option value="">Select product</option>
-                  {products.map((p) => (
-                    <option key={p.id} value={p.id}>{p.name}</option>
-                  ))}
-                </select>
-                <input
-                  type="number"
-                  min="1"
-                  className="col-span-2 bg-gray-800 border border-gray-700 text-white rounded-xl px-2 py-2.5 text-sm text-center focus:outline-none focus:border-orange-500 transition-all"
-                  value={it.qty}
-                  onChange={(e) => updateItem(i, "qty", e.target.value)}
-                />
-                <input
-                  type="number"
-                  min="0"
-                  className="col-span-3 bg-gray-800 border border-gray-700 text-white rounded-xl px-2 py-2.5 text-sm text-center focus:outline-none focus:border-orange-500 transition-all"
-                  placeholder="0"
-                  value={it.price}
-                  onChange={(e) => updateItem(i, "price", e.target.value)}
-                />
-                <div className="col-span-2 flex items-center justify-center">
-                  {items.length > 1 ? (
-                    <button
-                      onClick={() => removeItem(i)}
-                      className="w-8 h-8 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 hover:bg-red-500/20 transition-all flex items-center justify-center text-lg leading-none"
-                    >
-                      ×
-                    </button>
-                  ) : (
-                    <div className="w-8 h-8" />
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <button
-            onClick={addItem}
-            className="mt-4 w-full border border-dashed border-gray-700 hover:border-orange-500 text-gray-500 hover:text-orange-400 rounded-xl py-2.5 text-sm transition-all flex items-center justify-center gap-2"
-          >
-            <span className="text-lg leading-none">+</span>
-            Add item
-          </button>
-        </div>
-
-        {/* Total Card */}
-        <div className="bg-gradient-to-r from-orange-500 to-orange-600 rounded-2xl p-5 mb-4 flex items-center justify-between shadow-xl shadow-orange-500/20">
-          <div>
-            <p className="text-orange-100 text-xs font-medium uppercase tracking-widest mb-0.5">Total Amount</p>
-            <p className="text-white text-3xl font-bold">Rs.{total.toLocaleString("en-IN")}</p>
-          </div>
-          <div className="text-right">
-            <p className="text-orange-100 text-xs mb-1">Payment</p>
-            <span className="bg-white/20 text-white text-sm font-semibold px-3 py-1 rounded-full">
-              {paymentMode}
-            </span>
-          </div>
-        </div>
-
-        {/* Action Buttons */}
-        <div className="grid grid-cols-2 gap-3">
-          <button
-            onClick={generatePDF}
-            disabled={generating || !filledItems.length}
-            className="bg-gray-800 hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed border border-gray-700 hover:border-orange-500 text-white font-semibold py-4 rounded-2xl transition-all flex items-center justify-center gap-2 group"
-          >
-            <span className="text-lg">📥</span>
-            <span>{generating ? "Generating..." : "Download PDF"}</span>
-          </button>
-          <button
-            onClick={shareWhatsApp}
-            disabled={!filledItems.length}
-            className="bg-green-500 hover:bg-green-400 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold py-4 rounded-2xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-green-500/20"
-          >
-            <span className="text-lg">💬</span>
-            <span>WhatsApp</span>
-          </button>
-        </div>
-
       </div>
+
+      {/* Customer Info */}
+      <div style={card}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16 }}>
+          <div style={{ width: 3, height: 18, background: "var(--brand)", borderRadius: 2 }} />
+          <span style={label}>Customer Info</span>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 12 }}>
+          <input style={inp} placeholder="Customer name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
+          <input style={inp} placeholder="Phone number"  value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} />
+        </div>
+        {/* Payment mode toggles */}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 8 }}>
+          {["Cash","UPI","Card","Credit"].map((m) => (
+            <button
+              key={m}
+              onClick={() => setPaymentMode(m)}
+              style={{
+                padding: "9px 0",
+                borderRadius: 10,
+                border: paymentMode === m ? "none" : "0.5px solid var(--border-md)",
+                background: paymentMode === m ? "var(--brand)" : "var(--bg-input)",
+                color: paymentMode === m ? "#fff" : "var(--text-sub)",
+                fontWeight: 600,
+                fontSize: 13,
+                cursor: "pointer",
+                transition: "all 0.15s",
+                boxShadow: paymentMode === m ? "0 4px 12px var(--brand-bg)" : "none",
+              }}
+            >{m}</button>
+          ))}
+        </div>
+      </div>
+
+      {/* Items */}
+      <div style={card}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <div style={{ width: 3, height: 18, background: "var(--brand)", borderRadius: 2 }} />
+            <span style={label}>Items</span>
+          </div>
+          <span style={{ fontSize: 12, color: "var(--text-muted)" }}>{filledItems.length} item{filledItems.length !== 1 ? "s" : ""}</span>
+        </div>
+
+        {/* Column labels */}
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 64px 80px 32px", gap: 8, marginBottom: 6, paddingLeft: 2 }}>
+          {["Product","Qty","Price",""].map((h) => (
+            <span key={h} style={{ ...label, fontSize: 10 }}>{h}</span>
+          ))}
+        </div>
+
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          {items.map((it, i) => (
+            <div key={i} style={{ display: "grid", gridTemplateColumns: "1fr 64px 80px 32px", gap: 8, alignItems: "center" }}>
+              <select
+                style={{ ...inp, padding: "10px 10px" }}
+                value={it.product_id}
+                onFocus={loadProducts}
+                onChange={(e) => updateItem(i, "product_id", e.target.value)}
+              >
+                <option value="">Select product</option>
+                {products.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+              </select>
+              <input
+                type="number" min="1"
+                style={{ ...inp, textAlign: "center", padding: "10px 6px" }}
+                value={it.qty}
+                onChange={(e) => updateItem(i, "qty", e.target.value)}
+              />
+              <input
+                type="number" min="0"
+                style={{ ...inp, textAlign: "center", padding: "10px 6px" }}
+                placeholder="0"
+                value={it.price}
+                onChange={(e) => updateItem(i, "price", e.target.value)}
+              />
+              {items.length > 1 ? (
+                <button
+                  onClick={() => removeItem(i)}
+                  style={{
+                    width: 30, height: 30, borderRadius: 8,
+                    background: "var(--danger-bg)", border: "0.5px solid var(--danger-bdr)",
+                    color: "var(--danger)", fontSize: 18, lineHeight: 1,
+                    cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
+                  }}
+                >×</button>
+              ) : <div />}
+            </div>
+          ))}
+        </div>
+
+        <button
+          onClick={addItem}
+          style={{
+            marginTop: 12, width: "100%",
+            border: "1px dashed var(--border-md)",
+            background: "transparent",
+            borderRadius: 10, padding: "10px 0",
+            color: "var(--text-muted)", fontSize: 13, cursor: "pointer",
+            transition: "all 0.15s",
+          }}
+          onMouseEnter={(e) => { e.target.style.borderColor = "var(--brand)"; e.target.style.color = "var(--brand)"; }}
+          onMouseLeave={(e) => { e.target.style.borderColor = "var(--border-md)"; e.target.style.color = "var(--text-muted)"; }}
+        >+ Add item</button>
+      </div>
+
+      {/* Total */}
+      <div style={{
+        background: "linear-gradient(135deg, var(--brand), #d14520)",
+        borderRadius: 16, padding: "18px 22px",
+        display: "flex", alignItems: "center", justifyContent: "space-between",
+        marginBottom: 16,
+        boxShadow: "0 8px 24px var(--brand-bg)",
+      }}>
+        <div>
+          <div style={{ fontSize: 11, color: "rgba(255,255,255,0.7)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.07em", marginBottom: 4 }}>
+            Total Amount
+          </div>
+          <div style={{ fontSize: 28, fontWeight: 800, color: "#fff" }}>
+            Rs.{total.toLocaleString("en-IN")}
+          </div>
+        </div>
+        <div style={{ textAlign: "right" }}>
+          <div style={{ fontSize: 11, color: "rgba(255,255,255,0.6)", marginBottom: 6 }}>Payment</div>
+          <span style={{
+            background: "rgba(255,255,255,0.2)", color: "#fff",
+            padding: "5px 14px", borderRadius: 99, fontSize: 13, fontWeight: 600,
+          }}>{paymentMode}</span>
+        </div>
+      </div>
+
+      {/* Action buttons */}
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+        <button
+          onClick={generatePDF}
+          disabled={generating || !filledItems.length}
+          style={{
+            padding: "14px 0",
+            borderRadius: 12,
+            border: "0.5px solid var(--border-md)",
+            background: "var(--bg-card)",
+            color: "var(--text)",
+            fontWeight: 600, fontSize: 14,
+            cursor: filledItems.length ? "pointer" : "not-allowed",
+            opacity: filledItems.length ? 1 : 0.4,
+            display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+            transition: "all 0.15s",
+          }}
+        >
+          <span>📥</span>
+          <span>{generating ? "Generating..." : "Download PDF"}</span>
+        </button>
+        <button
+          onClick={shareWhatsApp}
+          disabled={!filledItems.length}
+          style={{
+            padding: "14px 0",
+            borderRadius: 12, border: "none",
+            background: "#25d366",
+            color: "#fff",
+            fontWeight: 600, fontSize: 14,
+            cursor: filledItems.length ? "pointer" : "not-allowed",
+            opacity: filledItems.length ? 1 : 0.4,
+            display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+            boxShadow: "0 4px 14px rgba(37,211,102,0.3)",
+            transition: "all 0.15s",
+          }}
+        >
+          <span>💬</span>
+          <span>WhatsApp</span>
+        </button>
+      </div>
+
     </div>
   );
 }
