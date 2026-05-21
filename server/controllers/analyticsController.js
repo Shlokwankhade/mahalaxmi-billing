@@ -1,153 +1,133 @@
 ﻿const supabase = require("../config/supabase");
 
-exports.getDashboardStats = async (req, res) => {
+const getDashboard = async (req, res) => {
   try {
-    const [invoices, products, customers, orders] = await Promise.all([
-      supabase.from("invoices").select("grand_total,amount_paid,amount_due,payment_status,created_at"),
-      supabase.from("products").select("id,name,available_stock,sold_quantity,selling_price,buying_price,category,low_stock_alert"),
-      supabase.from("customers").select("id,total_purchased,total_due"),
-      supabase.from("order_requests").select("id,status,total_amount,created_at"),
+    const userId = req.user.id;
+
+    const [invoicesRes, customersRes, productsRes] = await Promise.all([
+      supabase.from("invoices").select("id, total_amount").eq("user_id", userId),
+      supabase.from("customers").select("id").eq("user_id", userId),
+      supabase.from("products").select("id").eq("user_id", userId),
     ]);
 
-    const inv = invoices.data || [];
-    const prod = products.data || [];
-    const cust = customers.data || [];
-    const ord = orders.data || [];
-
-    const now = new Date();
-    const thisMonth = inv.filter(i => new Date(i.created_at).getMonth() === now.getMonth() && new Date(i.created_at).getFullYear() === now.getFullYear());
-    const lastMonth = inv.filter(i => {
-      const d = new Date(i.created_at);
-      const lm = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-      return d.getMonth() === lm.getMonth() && d.getFullYear() === lm.getFullYear();
-    });
+    const invoices = invoicesRes.data || [];
+    const total_revenue = invoices.reduce((s, inv) => s + Number(inv.total_amount || 0), 0);
 
     res.json({
-      success: true,
-      data: {
-        totalRevenue:    inv.reduce((s,i) => s + Number(i.grand_total), 0),
-        monthRevenue:    thisMonth.reduce((s,i) => s + Number(i.grand_total), 0),
-        lastMonthRev:    lastMonth.reduce((s,i) => s + Number(i.grand_total), 0),
-        totalCollected:  inv.reduce((s,i) => s + Number(i.amount_paid), 0),
-        pendingDue:      inv.reduce((s,i) => s + Number(i.amount_due), 0),
-        totalInvoices:   inv.length,
-        paidInvoices:    inv.filter(i => i.payment_status === "paid").length,
-        unpaidInvoices:  inv.filter(i => i.payment_status === "unpaid").length,
-        partialInvoices: inv.filter(i => i.payment_status === "partial").length,
-        totalProducts:   prod.length,
-        lowStockCount:   prod.filter(p => p.available_stock <= (p.low_stock_alert || 10)).length,
-        outOfStock:      prod.filter(p => p.available_stock === 0).length,
-        totalStockValue: prod.reduce((s,p) => s + (p.available_stock * p.buying_price), 0),
-        totalRetailValue:prod.reduce((s,p) => s + (p.available_stock * p.selling_price), 0),
-        totalCustomers:  cust.length,
-        pendingOrders:   ord.filter(o => o.status === "pending").length,
-        totalOrders:     ord.length,
-      }
+      total_revenue,
+      revenue: total_revenue, // alias for safety
+      total_invoices: invoices.length,
+      total_customers: (customersRes.data || []).length,
+      total_products: (productsRes.data || []).length,
     });
-  } catch(err) { res.status(500).json({ success:false, message:err.message }); }
+  } catch (err) {
+    console.error("getDashboard error:", err);
+    res.status(500).json({ error: err.message });
+  }
 };
 
-exports.getRevenueChart = async (req, res) => {
+const getRevenueChart = async (req, res) => {
   try {
-    const { data: inv } = await supabase.from("invoices")
-      .select("grand_total,amount_paid,created_at")
+    const userId = req.user.id;
+    const { data, error } = await supabase
+      .from("invoices")
+      .select("total_amount, created_at")
+      .eq("user_id", userId)
       .order("created_at", { ascending: true });
 
-    const now = new Date();
-    const months = [];
-    for (let i = 5; i >= 0; i--) {
-      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-      const label = d.toLocaleString("en-IN", { month:"short", year:"2-digit" });
-      const filtered = (inv||[]).filter(inv => {
-        const id = new Date(inv.created_at);
-        return id.getMonth() === d.getMonth() && id.getFullYear() === d.getFullYear();
-      });
-      months.push({
-        month: label,
-        revenue:   filtered.reduce((s,i) => s + Number(i.grand_total), 0),
-        collected: filtered.reduce((s,i) => s + Number(i.amount_paid), 0),
-        count:     filtered.length,
-      });
-    }
+    if (error) throw error;
 
-    // Daily for current month
-    const daily = [];
-    const daysInMonth = new Date(now.getFullYear(), now.getMonth()+1, 0).getDate();
-    for (let d = 1; d <= daysInMonth; d++) {
-      const dayInvs = (inv||[]).filter(i => {
-        const id = new Date(i.created_at);
-        return id.getDate() === d && id.getMonth() === now.getMonth() && id.getFullYear() === now.getFullYear();
-      });
-      daily.push({ day: d, revenue: dayInvs.reduce((s,i) => s + Number(i.grand_total), 0), count: dayInvs.length });
-    }
-
-    res.json({ success:true, data:{ monthly: months, daily } });
-  } catch(err) { res.status(500).json({ success:false, message:err.message }); }
-};
-
-exports.getTopProducts = async (req, res) => {
-  try {
-    const { data: items } = await supabase.from("invoice_items")
-      .select("product_id,product_name,sku,quantity,unit_price,total_price");
-    const { data: products } = await supabase.from("products")
-      .select("id,name,sku,available_stock,selling_price,buying_price,category,image_url");
-
-    const grouped = {};
-    (items||[]).forEach(item => {
-      if (!grouped[item.product_id]) {
-        grouped[item.product_id] = { id:item.product_id, name:item.product_name, sku:item.sku, sold_quantity:0, revenue:0, orders:0 };
-      }
-      grouped[item.product_id].sold_quantity += Number(item.quantity);
-      grouped[item.product_id].revenue += Number(item.total_price || item.unit_price * item.quantity);
-      grouped[item.product_id].orders += 1;
+    // Group by month
+    const monthly = {};
+    (data || []).forEach((inv) => {
+      const d = new Date(inv.created_at);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+      monthly[key] = (monthly[key] || 0) + Number(inv.total_amount || 0);
     });
 
-    const top = Object.values(grouped)
-      .sort((a,b) => b.revenue - a.revenue)
-      .slice(0,10)
-      .map(p => {
-        const prod = (products||[]).find(pr => pr.id === p.id);
-        return { ...p, available_stock: prod?.available_stock || 0, category: prod?.category || "", buying_price: prod?.buying_price || 0, selling_price: prod?.selling_price || 0, image_url: prod?.image_url || null };
-      });
+    const chart = Object.entries(monthly)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .slice(-6)
+      .map(([month, revenue]) => ({ month, revenue }));
 
-    res.json({ success:true, data:top });
-  } catch(err) { res.status(500).json({ success:false, message:err.message }); }
+    res.json(chart);
+  } catch (err) {
+    console.error("getRevenueChart error:", err);
+    res.status(500).json({ error: err.message });
+  }
 };
 
-exports.getCategoryBreakdown = async (req, res) => {
+const getTopProducts = async (req, res) => {
   try {
-    const { data: items } = await supabase.from("invoice_items").select("product_id,quantity,total_price,unit_price");
-    const { data: products } = await supabase.from("products").select("id,category,selling_price,buying_price,available_stock");
+    const userId = req.user.id;
+    const { data, error } = await supabase
+      .from("invoice_items")
+      .select("product_name, quantity, total_price, invoices!inner(user_id)")
+      .eq("invoices.user_id", userId);
 
-    const cats = {};
-    (items||[]).forEach(item => {
-      const prod = (products||[]).find(p => p.id === item.product_id);
-      const cat  = prod?.category || "other";
-      if (!cats[cat]) cats[cat] = { category:cat, revenue:0, quantity:0, profit:0 };
-      const rev = Number(item.total_price || item.unit_price * item.quantity);
-      cats[cat].revenue   += rev;
-      cats[cat].quantity  += Number(item.quantity);
-      cats[cat].profit    += rev - (Number(prod?.buying_price||0) * Number(item.quantity));
+    if (error) throw error;
+
+    const agg = {};
+    (data || []).forEach((item) => {
+      const k = item.product_name;
+      if (!agg[k]) agg[k] = { name: k, quantity: 0, revenue: 0 };
+      agg[k].quantity += Number(item.quantity || 0);
+      agg[k].revenue += Number(item.total_price || 0);
     });
 
-    res.json({ success:true, data: Object.values(cats).sort((a,b) => b.revenue - a.revenue) });
-  } catch(err) { res.status(500).json({ success:false, message:err.message }); }
+    const top = Object.values(agg)
+      .sort((a, b) => b.revenue - a.revenue)
+      .slice(0, 5);
+
+    res.json(top);
+  } catch (err) {
+    console.error("getTopProducts error:", err);
+    res.status(500).json({ error: err.message });
+  }
 };
 
-exports.getShopSales = async (req, res) => {
+const getCategoryBreakdown = async (req, res) => {
   try {
-    const { data: inv } = await supabase.from("invoices")
-      .select("customer_id,customer_name,grand_total,amount_paid,amount_due,payment_status,created_at,customers(shop_name,phone,city)");
-    const grouped = {};
-    (inv||[]).forEach(i => {
-      if (!grouped[i.customer_id]) {
-        grouped[i.customer_id] = { id:i.customer_id, name:i.customer_name, shop:i.customers?.shop_name||i.customer_name, phone:i.customers?.phone||"", city:i.customers?.city||"", total:0, collected:0, due:0, count:0 };
-      }
-      grouped[i.customer_id].total     += Number(i.grand_total);
-      grouped[i.customer_id].collected += Number(i.amount_paid);
-      grouped[i.customer_id].due       += Number(i.amount_due);
-      grouped[i.customer_id].count     += 1;
-    });
-    res.json({ success:true, data: Object.values(grouped).sort((a,b) => b.total - a.total) });
-  } catch(err) { res.status(500).json({ success:false, message:err.message }); }
+    const userId = req.user.id;
+    const { data, error } = await supabase
+      .from("invoice_items")
+      .select("product_name, total_price, invoices!inner(user_id)")
+      .eq("invoices.user_id", userId);
+
+    if (error) throw error;
+    res.json(data || []);
+  } catch (err) {
+    console.error("getCategoryBreakdown error:", err);
+    res.status(500).json({ error: err.message });
+  }
 };
+
+const getShopSales = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const { data, error } = await supabase
+      .from("invoices")
+      .select("customer_name, total_amount")
+      .eq("user_id", userId);
+
+    if (error) throw error;
+
+    const agg = {};
+    (data || []).forEach((inv) => {
+      const k = inv.customer_name || "Walk-in";
+      agg[k] = (agg[k] || 0) + Number(inv.total_amount || 0);
+    });
+
+    const shops = Object.entries(agg)
+      .map(([name, revenue]) => ({ name, revenue }))
+      .sort((a, b) => b.revenue - a.revenue)
+      .slice(0, 10);
+
+    res.json(shops);
+  } catch (err) {
+    console.error("getShopSales error:", err);
+    res.status(500).json({ error: err.message });
+  }
+};
+
+module.exports = { getDashboard, getRevenueChart, getTopProducts, getCategoryBreakdown, getShopSales };
