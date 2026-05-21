@@ -28,158 +28,163 @@ export default function ReceiptGenerator() {
       const doc = new jsPDF({ unit: "mm", format: "a5" });
       const W   = doc.internal.pageSize.getWidth();
       const H   = doc.internal.pageSize.getHeight();
-      const L   = 12;
-      const R   = W - 12;
+      const L   = 10;
+      const R   = W - 10;
       const rcp = makeRcp();
       let y     = 0;
 
-      // helpers — never pass arrays to setTextColor
-      const dark   = () => doc.setTextColor(17, 24, 39);
-      const gray   = () => doc.setTextColor(100, 116, 139);
-      const orange = () => doc.setTextColor(232, 93, 36);
-      const white  = () => doc.setTextColor(255, 255, 255);
-      const muted  = () => doc.setTextColor(160, 178, 200);
-      const green  = () => doc.setTextColor(22, 163, 74);
-      const red    = () => doc.setTextColor(220, 38, 38);
+      // color helpers - always r,g,b never arrays
+      const col = {
+        dark:   () => doc.setTextColor(15, 23, 42),
+        gray:   () => doc.setTextColor(107, 114, 128),
+        orange: () => doc.setTextColor(234, 88, 12),
+        white:  () => doc.setTextColor(255, 255, 255),
+        muted:  () => doc.setTextColor(156, 163, 175),
+        green:  () => doc.setTextColor(21, 128, 61),
+        red:    () => doc.setTextColor(185, 28, 28),
+        lgray:  () => doc.setTextColor(148, 163, 184),
+      };
+      const fill = {
+        dark:   () => doc.setFillColor(15, 23, 42),
+        orange: () => doc.setFillColor(234, 88, 12),
+        white:  () => doc.setFillColor(255, 255, 255),
+        off:    () => doc.setFillColor(248, 249, 251),
+        stripe: () => doc.setFillColor(245, 247, 250),
+        green:  () => doc.setFillColor(240, 253, 244),
+        red:    () => doc.setFillColor(254, 242, 242),
+      };
+      const draw = {
+        light:  () => { doc.setDrawColor(226, 232, 240); doc.setLineWidth(0.3); },
+        orange: () => { doc.setDrawColor(234, 88, 12);   doc.setLineWidth(0.5); },
+        thin:   () => { doc.setDrawColor(226, 232, 240); doc.setLineWidth(0.2); },
+      };
 
-      // ── Background ──
-      doc.setFillColor(255, 255, 255);
-      doc.rect(0, 0, W, H, "F");
+      // ── Page white bg ──────────────────────────────────
+      fill.white(); doc.rect(0, 0, W, H, "F");
 
-      // ── Header ──
-      doc.setFillColor(17, 24, 39);
-      doc.rect(0, 0, W, 36, "F");
-      doc.setFillColor(232, 93, 36);
-      doc.rect(0, 0, 4, 36, "F");
-      doc.setFillColor(232, 93, 36);
-      doc.rect(0, 33, W, 3, "F");
+      // ── HEADER ─────────────────────────────────────────
+      fill.dark();  doc.rect(0, 0, W, 32, "F");
+      fill.orange(); doc.rect(0, 0, 3, 32, "F");   // left bar
+      fill.orange(); doc.rect(0, 29, W, 3, "F");   // bottom stripe
 
-      white(); doc.setFontSize(17); doc.setFont("helvetica", "bold");
-      doc.text("Mahalaxmi Mobile Accessories", W / 2, 15, { align: "center" });
-      muted(); doc.setFontSize(8.5); doc.setFont("helvetica", "normal");
-      doc.text("Walk-in Receipt", W / 2, 24, { align: "center" });
+      col.white(); doc.setFontSize(15); doc.setFont("helvetica", "bold");
+      doc.text("Mahalaxmi Mobile Accessories", W / 2, 14, { align: "center" });
+      col.muted(); doc.setFontSize(8); doc.setFont("helvetica", "normal");
+      doc.text("Walk-in Receipt", W / 2, 22, { align: "center" });
 
-      y = 44;
+      y = 38;
 
-      // ── RCP + Date ──
-      orange(); doc.setFontSize(8); doc.setFont("helvetica", "bold");
+      // ── RCP + DATE ─────────────────────────────────────
+      col.orange(); doc.setFontSize(7.5); doc.setFont("helvetica", "bold");
       doc.text(rcp, L, y);
-      gray(); doc.setFont("helvetica", "normal");
+      col.lgray(); doc.setFont("helvetica", "normal");
       doc.text(new Date().toLocaleString("en-IN"), R, y, { align: "right" });
-      y += 4;
-      doc.setDrawColor(225, 230, 240); doc.setLineWidth(0.4);
-      doc.line(L, y, R, y);
-      y += 9;
+      y += 3;
+      draw.light(); doc.line(L, y, R, y);
+      y += 6;
 
-      // ── Customer info block ──
-      if (customerName || customerPhone || paymentMode) {
-        const rows = (customerName ? 1 : 0) + (customerPhone ? 1 : 0) + 1;
-        const bh   = rows * 10 + 6;
-        doc.setFillColor(249, 250, 252);
-        doc.setDrawColor(220, 228, 240); doc.setLineWidth(0.3);
-        doc.roundedRect(L, y, W - L * 2, bh, 2, 2, "FD");
-        doc.setFillColor(232, 93, 36);
-        doc.rect(L, y, 3, bh, "F");
-
-        let iy = y + 9;
-        const infoRow = (label, value, isOrange) => {
-          gray(); doc.setFontSize(8); doc.setFont("helvetica", "normal");
-          doc.text(label, L + 7, iy);
-          if (isOrange) orange(); else dark();
+      // ── CUSTOMER SECTION ───────────────────────────────
+      // Only draw if we have customer data
+      const hasCustomer = customerName || customerPhone;
+      if (hasCustomer || paymentMode) {
+        // tight rows - no big box, just clean key-value lines
+        const kv = (label, value, isOrange) => {
+          col.lgray(); doc.setFontSize(8); doc.setFont("helvetica", "normal");
+          doc.text(label, L, y);
+          if (isOrange) col.orange(); else col.dark();
           doc.setFont("helvetica", "bold");
-          doc.text(value, R - 2, iy, { align: "right" });
-          iy += 10;
+          doc.text(value, R, y, { align: "right" });
+          y += 6;
+          draw.thin(); doc.line(L, y - 1, R, y - 1);
         };
-        if (customerName)  infoRow("Customer", customerName, false);
-        if (customerPhone) infoRow("Phone",    customerPhone, false);
-        infoRow("Payment", paymentMode, true);
-        y += bh + 8;
+        if (customerName)  kv("Customer", customerName, false);
+        if (customerPhone) kv("Phone",    customerPhone, false);
+        kv("Payment Mode", paymentMode, true);
+        y += 4;
       }
 
-      // ── Table columns ──
-      const cItem = L + 3;
-      const cQty  = W - 52;
-      const cRate = W - 30;
-      const cAmt  = R - 1;
+      // ── TABLE ──────────────────────────────────────────
+      // fixed column x positions — all aligned perfectly
+      const xN = L + 2;          // item name
+      const xQ = L + 88;         // qty  (right-align)
+      const xP = L + 106;        // rate (right-align)
+      const xA = R;              // amount (right-align)
 
-      // header
-      doc.setFillColor(17, 24, 39);
-      doc.roundedRect(L, y, W - L * 2, 10, 2, 2, "F");
-      orange(); doc.setFontSize(8); doc.setFont("helvetica", "bold");
-      doc.text("ITEM",   cItem, y + 7);
-      doc.text("QTY",    cQty,  y + 7, { align: "right" });
-      doc.text("RATE",   cRate, y + 7, { align: "right" });
-      doc.text("AMOUNT", cAmt,  y + 7, { align: "right" });
-      y += 12;
+      // header row
+      fill.dark(); doc.rect(L, y, W - L * 2, 8, "F");
+      col.orange(); doc.setFontSize(7.5); doc.setFont("helvetica", "bold");
+      doc.text("ITEM",   xN,     y + 5.5);
+      doc.text("QTY",    xQ,     y + 5.5, { align: "right" });
+      doc.text("RATE",   xP,     y + 5.5, { align: "right" });
+      doc.text("AMOUNT", xA,     y + 5.5, { align: "right" });
+      y += 9;
 
-      // rows
+      // data rows
       filledItems.forEach((it, idx) => {
         const amt  = (Number(it.qty) || 1) * Number(it.price);
-        const rowH = 10;
-        if (idx % 2 === 0) {
-          doc.setFillColor(250, 251, 254);
-          doc.rect(L, y - 1, W - L * 2, rowH, "F");
+        const rowH = 8;
+        if (idx % 2 === 1) {
+          fill.stripe(); doc.rect(L, y - 1, W - L * 2, rowH, "F");
         }
-        doc.setDrawColor(230, 236, 245); doc.setLineWidth(0.2);
-        doc.line(L, y + rowH - 1, R, y + rowH - 1);
+        draw.thin(); doc.line(L, y + rowH - 1, R, y + rowH - 1);
 
-        const nm = it.name.length > 25 ? it.name.slice(0, 23) + ".." : it.name;
-        dark(); doc.setFontSize(9); doc.setFont("helvetica", "bold");
-        doc.text(nm, cItem, y + 6);
-        gray(); doc.setFontSize(8.5); doc.setFont("helvetica", "normal");
-        doc.text(String(it.qty || 1),                    cQty,  y + 6, { align: "right" });
-        doc.text("Rs." + Number(it.price).toFixed(0),    cRate, y + 6, { align: "right" });
-        dark(); doc.setFont("helvetica", "bold");
-        doc.text("Rs." + amt.toFixed(0),                 cAmt,  y + 6, { align: "right" });
+        const nm = it.name.length > 28 ? it.name.slice(0, 26) + ".." : it.name;
+        col.dark(); doc.setFontSize(8.5); doc.setFont("helvetica", "bold");
+        doc.text(nm, xN, y + 5);
+        col.gray(); doc.setFont("helvetica", "normal"); doc.setFontSize(8);
+        doc.text(String(it.qty || 1),                     xQ, y + 5, { align: "right" });
+        doc.text("Rs." + Number(it.price).toFixed(0),     xP, y + 5, { align: "right" });
+        col.dark(); doc.setFont("helvetica", "bold"); doc.setFontSize(8.5);
+        doc.text("Rs." + amt.toFixed(0),                  xA, y + 5, { align: "right" });
         y += rowH;
       });
 
-      // ── Total bar ──
-      y += 5;
-      doc.setFillColor(232, 93, 36);
-      doc.roundedRect(L, y, W - L * 2, 13, 2, 2, "F");
-      white(); doc.setFontSize(11); doc.setFont("helvetica", "bold");
-      doc.text("TOTAL",              cItem, y + 9);
-      doc.text("Rs." + total.toFixed(0), cAmt,  y + 9, { align: "right" });
-      y += 18;
+      // ── TOTAL BAR — flush below table, no gap ──────────
+      fill.orange(); doc.rect(L, y, W - L * 2, 10, "F");
+      col.white(); doc.setFontSize(10); doc.setFont("helvetica", "bold");
+      doc.text("TOTAL",               xN, y + 7);
+      doc.text("Rs." + total.toFixed(0), xA, y + 7, { align: "right" });
+      y += 14;
 
-      // ── Payment summary ──
+      // ── PAYMENT SUMMARY ────────────────────────────────
       if (paid > 0) {
-        doc.setFillColor(249, 250, 252);
-        doc.setDrawColor(220, 228, 240); doc.setLineWidth(0.3);
-        doc.roundedRect(L, y, W - L * 2, 22, 2, 2, "FD");
+        // Amount Paid row
+        col.gray(); doc.setFontSize(8); doc.setFont("helvetica", "normal");
+        doc.text("Amount Paid", L, y);
+        col.dark(); doc.setFont("helvetica", "bold");
+        doc.text("Rs." + paid.toFixed(0), R, y, { align: "right" });
+        y += 5;
+        draw.thin(); doc.line(L, y, R, y);
+        y += 5;
 
-        gray(); doc.setFontSize(9); doc.setFont("helvetica", "normal");
-        doc.text("Amount Paid", cItem, y + 9);
-        dark(); doc.setFont("helvetica", "bold");
-        doc.text("Rs." + paid.toFixed(0), cAmt, y + 9, { align: "right" });
-
-        doc.setDrawColor(220, 228, 240); doc.setLineWidth(0.2);
-        doc.line(L + 3, y + 12, R - 3, y + 12);
-
-        gray(); doc.setFont("helvetica", "normal");
-        doc.text(change >= 0 ? "Change" : "Balance Due", cItem, y + 18);
+        // Change / Balance row
+        const chLabel = change >= 0 ? "Change to Return" : "Balance Due";
+        col.gray(); doc.setFont("helvetica", "normal");
+        doc.text(chLabel, L, y);
         doc.setFont("helvetica", "bold");
-        if (change >= 0) green(); else red();
-        doc.text("Rs." + Math.abs(change).toFixed(0), cAmt, y + 18, { align: "right" });
-        y += 27;
+        if (change >= 0) col.green(); else col.red();
+        doc.text("Rs." + Math.abs(change).toFixed(0), R, y, { align: "right" });
+        y += 8;
+        draw.light(); doc.line(L, y, R, y);
+        y += 7;
+      } else {
+        y += 2;
+        draw.light(); doc.line(L, y, R, y);
+        y += 7;
       }
 
-      // ── Divider ──
-      doc.setDrawColor(220, 228, 240); doc.setLineWidth(0.4);
-      doc.line(L, y, R, y);
-      y += 9;
-
-      // ── Thank you ──
-      dark(); doc.setFontSize(11); doc.setFont("helvetica", "bold");
+      // ── THANK YOU ──────────────────────────────────────
+      col.dark(); doc.setFontSize(9.5); doc.setFont("helvetica", "bold");
       doc.text("Thank you for your purchase!", W / 2, y, { align: "center" });
-      y += 7;
-      muted(); doc.setFontSize(8); doc.setFont("helvetica", "normal");
+      y += 5;
+      col.lgray(); doc.setFontSize(7); doc.setFont("helvetica", "normal");
       doc.text("Mahalaxmi Mobile Accessories  |  " + rcp, W / 2, y, { align: "center" });
 
-      // ── Bottom accent ──
-      doc.setFillColor(232, 93, 36);
-      doc.rect(0, H - 4, W, 4, "F");
+      // ── BOTTOM BAR ─────────────────────────────────────
+      fill.dark();   doc.rect(0, H - 10, W, 10, "F");
+      fill.orange(); doc.rect(0, H - 3,  W, 3,  "F");
+      col.muted(); doc.setFontSize(7); doc.setFont("helvetica", "normal");
+      doc.text(rcp + "  |  " + new Date().toLocaleDateString("en-IN"), W / 2, H - 5, { align: "center" });
 
       doc.save("Receipt-" + rcp + ".pdf");
     } catch (err) { alert("PDF error: " + err.message); }
@@ -314,13 +319,13 @@ export default function ReceiptGenerator() {
         )}
       </div>
 
-      <div style={{ background:"linear-gradient(135deg,#e85d24,#c94115)", borderRadius:18, padding:"20px 24px", display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:16, boxShadow:"0 10px 30px rgba(232,93,36,0.35)" }}>
+      <div style={{ background:"linear-gradient(135deg,#ea580c,#c2410c)", borderRadius:18, padding:"20px 24px", display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:16, boxShadow:"0 10px 30px rgba(234,88,12,0.35)" }}>
         <div>
-          <div style={{ fontSize:11, color:"rgba(255,255,255,0.7)", fontWeight:700, textTransform:"uppercase", letterSpacing:"0.08em", marginBottom:6 }}>Total Bill</div>
-          <div style={{ fontSize:34, fontWeight:900, color:"#fff", letterSpacing:"-0.5px" }}>Rs.{total.toLocaleString("en-IN")}</div>
+          <div style={{ fontSize:11, color:"rgba(255,255,255,0.65)", fontWeight:700, textTransform:"uppercase", letterSpacing:"0.08em", marginBottom:6 }}>Total Bill</div>
+          <div style={{ fontSize:36, fontWeight:900, color:"#fff", letterSpacing:"-1px" }}>Rs.{total.toLocaleString("en-IN")}</div>
           {paid>0&&<div style={{ fontSize:12, color:"rgba(255,255,255,0.75)", marginTop:4 }}>Paid: Rs.{paid.toFixed(0)} {change>=0?"• Change: Rs."+change.toFixed(0):"• Due: Rs."+Math.abs(change).toFixed(0)}</div>}
         </div>
-        <span style={{ background:"rgba(255,255,255,0.2)", color:"#fff", padding:"8px 20px", borderRadius:99, fontSize:14, fontWeight:700 }}>{paymentMode}</span>
+        <span style={{ background:"rgba(255,255,255,0.18)", color:"#fff", padding:"8px 20px", borderRadius:99, fontSize:14, fontWeight:700 }}>{paymentMode}</span>
       </div>
 
       <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:12 }}>
