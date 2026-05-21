@@ -3,25 +3,30 @@ import { analyticsAPI, orderAPI } from "../../services/api";
 import { useNavigate } from "react-router-dom";
 
 export default function Dashboard() {
-  const [stats, setStats] = useState(null);
-  const [rawStats, setRawStats] = useState(null);
+  const [stats,         setStats]        = useState(null);
   const [pendingOrders, setPendingOrders] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [loading,       setLoading]      = useState(true);
+  const [error,         setError]        = useState(null);
   const navigate = useNavigate();
 
   useEffect(() => {
     const load = async () => {
       try {
-        const [s, orders] = await Promise.all([
+        const [s, ordersRaw] = await Promise.all([
           analyticsAPI.getDashboard(),
           orderAPI.getAll(),
         ]);
-        console.log("=== DASHBOARD STATS RAW ===", JSON.stringify(s, null, 2));
-        setRawStats(s);
+
         setStats(s);
-        const pending = (orders || []).filter((o) => o.status === "pending");
-        setPendingOrders(pending);
+
+        // ordersRaw may be array, or { data: [...] }, or { data: { data: [...] } }
+        let orderArr = [];
+        if (Array.isArray(ordersRaw))                          orderArr = ordersRaw;
+        else if (Array.isArray(ordersRaw?.data))               orderArr = ordersRaw.data;
+        else if (Array.isArray(ordersRaw?.data?.data))         orderArr = ordersRaw.data.data;
+        else if (Array.isArray(ordersRaw?.orders))             orderArr = ordersRaw.orders;
+
+        setPendingOrders(orderArr.filter((o) => o.status === "pending"));
       } catch (e) {
         console.error("Dashboard load error:", e);
         setError(e.message);
@@ -34,153 +39,123 @@ export default function Dashboard() {
 
   const extractRevenue = (s) => {
     if (!s) return 0;
-    // Try every possible key name
-    const candidates = [
-      s.total_revenue, s.revenue, s.totalRevenue,
-      s.total_sales, s.sales, s.amount,
-      s.data?.total_revenue, s.data?.revenue,
-    ];
-    for (const v of candidates) {
-      if (v !== undefined && v !== null && !isNaN(Number(v))) {
-        return Number(v);
-      }
+    for (const k of ["total_revenue","revenue","totalRevenue","total_sales","sales"]) {
+      if (s[k] !== undefined && !isNaN(Number(s[k]))) return Number(s[k]);
     }
-    // If it's a number itself
-    if (typeof s === "number") return s;
     return 0;
   };
 
   const extractCount = (s, ...keys) => {
     if (!s) return 0;
     for (const k of keys) {
-      if (s[k] !== undefined && s[k] !== null) return Number(s[k]) || 0;
-      if (s.data?.[k] !== undefined) return Number(s.data[k]) || 0;
+      if (s[k] !== undefined) return Number(s[k]) || 0;
     }
     return 0;
   };
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600"></div>
+  if (loading) return (
+    <div style={{ display:"flex", alignItems:"center", justifyContent:"center", height:300 }}>
+      <div style={{ width:36,height:36,borderRadius:"50%",border:"3px solid var(--brand)",borderTopColor:"transparent",animation:"spin 0.8s linear infinite" }}/>
+      <style>{"@keyframes spin{to{transform:rotate(360deg)}}"}</style>
+    </div>
+  );
+
+  if (error) return (
+    <div style={{ padding:20 }}>
+      <div style={{ background:"var(--danger-bg)",border:"0.5px solid var(--danger-bdr)",borderRadius:14,padding:"16px 18px" }}>
+        <p style={{ fontSize:15,fontWeight:700,color:"var(--danger)",margin:"0 0 4px" }}>Dashboard Error</p>
+        <p style={{ fontSize:13,color:"var(--danger)",margin:"0 0 4px" }}>{error}</p>
+        <p style={{ fontSize:12,color:"var(--text-muted)",margin:0 }}>Check browser console for details</p>
       </div>
-    );
-  }
+    </div>
+  );
 
-  if (error) {
-    return (
-      <div className="p-4 max-w-2xl mx-auto">
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4">
-          <p className="text-red-600 dark:text-red-400 font-semibold">Dashboard Error</p>
-          <p className="text-red-500 text-sm mt-1">{error}</p>
-          <p className="text-gray-400 text-xs mt-2">Check browser console for details</p>
-        </div>
-      </div>
-    );
-  }
+  const revenue      = extractRevenue(stats);
+  const invoiceCount = extractCount(stats, "total_invoices","invoices","invoice_count");
+  const customerCount= extractCount(stats, "total_customers","customers","customer_count");
+  const productCount = extractCount(stats, "total_products","products","product_count");
 
-  const revenue = extractRevenue(stats);
-  const invoiceCount = extractCount(stats, "total_invoices", "invoices", "invoice_count", "invoiceCount");
-  const customerCount = extractCount(stats, "total_customers", "customers", "customer_count", "customerCount");
-  const productCount = extractCount(stats, "total_products", "products", "product_count", "productCount");
-
-  const cards = [
-    {
-      label: "Total Revenue",
-      value: "Rs." + revenue.toLocaleString("en-IN"),
-      icon: "💰",
-      color: "from-blue-500 to-blue-600",
-      click: () => navigate("/analytics"),
-    },
-    {
-      label: "Invoices",
-      value: invoiceCount,
-      icon: "📄",
-      color: "from-indigo-500 to-indigo-600",
-      click: () => navigate("/invoices"),
-    },
-    {
-      label: "Customers",
-      value: customerCount,
-      icon: "🏪",
-      color: "from-purple-500 to-purple-600",
-      click: () => navigate("/customers"),
-    },
-    {
-      label: "Products",
-      value: productCount,
-      icon: "📦",
-      color: "from-emerald-500 to-emerald-600",
-      click: () => navigate("/inventory"),
-    },
+  const statCards = [
+    { label:"Total Revenue", value:"Rs."+revenue.toLocaleString("en-IN"), icon:"💰", color:"var(--brand)",   bg:"var(--brand-bg)",   bdr:"var(--brand-border)", path:"/analytics" },
+    { label:"Invoices",      value:invoiceCount,  icon:"📄", color:"var(--info)",    bg:"var(--info-bg)",    bdr:"var(--info-bdr)",    path:"/invoices"  },
+    { label:"Customers",     value:customerCount, icon:"🏪", color:"var(--success)", bg:"var(--success-bg)", bdr:"var(--success-bdr)", path:"/customers" },
+    { label:"Products",      value:productCount,  icon:"📦", color:"var(--warning)", bg:"var(--warning-bg)", bdr:"var(--warning-bdr)", path:"/inventory" },
   ];
 
   return (
-    <div className="p-4 max-w-2xl mx-auto">
-      <h1 className="text-2xl font-bold mb-6 text-gray-800 dark:text-white">Dashboard</h1>
+    <div style={{ padding:"20px 14px", minHeight:"100%", background:"var(--bg)", fontFamily:"Inter,system-ui,sans-serif" }}>
 
-      {/* TEMP DEBUG - remove after confirming revenue works */}
-      {rawStats && revenue === 0 && (
-        <div className="mb-4 p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-300 dark:border-yellow-700 rounded-xl text-xs font-mono overflow-auto max-h-32">
-          <p className="font-bold text-yellow-700 dark:text-yellow-400 mb-1">Debug: API returned (revenue=0)</p>
-          <pre className="text-yellow-600 dark:text-yellow-300 whitespace-pre-wrap">{JSON.stringify(rawStats, null, 2)}</pre>
-        </div>
-      )}
+      {/* Header */}
+      <div style={{ marginBottom:20 }}>
+        <h1 style={{ fontSize:22, fontWeight:800, color:"var(--text)", margin:0 }}>Dashboard</h1>
+        <p style={{ fontSize:12, color:"var(--text-muted)", margin:"4px 0 0" }}>
+          Welcome back · {new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"short"})}
+        </p>
+      </div>
 
-      {/* Stats Grid */}
-      <div className="grid grid-cols-2 gap-3 mb-6">
-        {cards.map((c) => (
-          <button
-            key={c.label}
-            onClick={c.click}
-            className={`bg-gradient-to-br ${c.color} text-white rounded-2xl p-4 text-left shadow-lg hover:shadow-xl transition-all hover:scale-105 active:scale-95`}
+      {/* Stat cards — 2x2 grid */}
+      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:12, marginBottom:20 }}>
+        {statCards.map((c)=>(
+          <button key={c.label} onClick={()=>navigate(c.path)} style={{
+            background:c.bg, border:"0.5px solid "+c.bdr, borderRadius:16,
+            padding:"16px 14px", textAlign:"left", cursor:"pointer", fontFamily:"inherit",
+            transition:"transform 0.15s",
+          }}
+            onMouseEnter={(e)=>e.currentTarget.style.transform="translateY(-2px)"}
+            onMouseLeave={(e)=>e.currentTarget.style.transform="translateY(0)"}
           >
-            <div className="text-2xl mb-1">{c.icon}</div>
-            <div className="text-xl font-bold truncate">{c.value}</div>
-            <div className="text-xs opacity-80 mt-1">{c.label}</div>
+            <div style={{ fontSize:22, marginBottom:8 }}>{c.icon}</div>
+            <div style={{ fontSize:20, fontWeight:800, color:c.color, marginBottom:4 }}>{c.value}</div>
+            <div style={{ fontSize:11, fontWeight:600, color:c.color, opacity:0.7, textTransform:"uppercase", letterSpacing:"0.05em" }}>{c.label}</div>
           </button>
         ))}
       </div>
 
       {/* Pending Orders */}
-      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow p-4">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="font-semibold text-gray-700 dark:text-gray-200">
-            Pending Orders
+      <div style={{ background:"var(--bg-card)", border:"0.5px solid var(--border)", borderRadius:16, overflow:"hidden" }}>
+        <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"14px 16px", borderBottom:"0.5px solid var(--border)" }}>
+          <div style={{ display:"flex", alignItems:"center", gap:8 }}>
+            <div style={{ width:3, height:18, background:"var(--brand)", borderRadius:2 }}/>
+            <span style={{ fontSize:13, fontWeight:700, color:"var(--text)" }}>Pending Orders</span>
             {pendingOrders.length > 0 && (
-              <span className="ml-2 bg-orange-500 text-white text-xs px-2 py-0.5 rounded-full">
+              <span style={{ background:"var(--brand)", color:"#fff", fontSize:11, fontWeight:700, padding:"2px 8px", borderRadius:99 }}>
                 {pendingOrders.length}
               </span>
             )}
-          </h2>
-          <button
-            onClick={() => navigate("/orders")}
-            className="text-blue-600 dark:text-blue-400 text-sm hover:underline"
-          >
-            View all
+          </div>
+          <button onClick={()=>navigate("/orders")} style={{ fontSize:12, color:"var(--brand)", fontWeight:600, background:"none", border:"none", cursor:"pointer", fontFamily:"inherit" }}>
+            View all →
           </button>
         </div>
+
         {pendingOrders.length === 0 ? (
-          <p className="text-gray-400 dark:text-gray-500 text-sm text-center py-4">
-            No pending orders 🎉
-          </p>
+          <div style={{ padding:"32px 16px", textAlign:"center" }}>
+            <div style={{ fontSize:32, marginBottom:8 }}>🎉</div>
+            <p style={{ fontSize:14, fontWeight:600, color:"var(--text)", margin:"0 0 4px" }}>All caught up!</p>
+            <p style={{ fontSize:12, color:"var(--text-muted)", margin:0 }}>No pending orders right now</p>
+          </div>
         ) : (
-          <div className="space-y-2">
-            {pendingOrders.slice(0, 5).map((o) => (
-              <div
-                key={o.id}
-                onClick={() => navigate("/orders")}
-                className="flex items-center justify-between p-3 bg-orange-50 dark:bg-orange-900/20 rounded-xl cursor-pointer hover:bg-orange-100 dark:hover:bg-orange-900/30 transition"
+          <div>
+            {pendingOrders.slice(0, 5).map((o, i) => (
+              <div key={o.id} onClick={()=>navigate("/orders")} style={{
+                display:"flex", alignItems:"center", justifyContent:"space-between",
+                padding:"13px 16px", cursor:"pointer",
+                borderBottom: i < Math.min(pendingOrders.length,5)-1 ? "0.5px solid var(--border)" : "none",
+                background:"transparent",
+              }}
+                onMouseEnter={(e)=>e.currentTarget.style.background="var(--bg-hover)"}
+                onMouseLeave={(e)=>e.currentTarget.style.background="transparent"}
               >
                 <div>
-                  <p className="text-sm font-medium text-gray-800 dark:text-gray-200">
+                  <p style={{ fontSize:13, fontWeight:600, color:"var(--text)", margin:"0 0 2px" }}>
                     {o.customer_name || o.shop_name || "Unknown"}
                   </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                  <p style={{ fontSize:11, color:"var(--text-muted)", margin:0 }}>
                     {new Date(o.created_at).toLocaleDateString("en-IN")}
+                    {o.total_amount ? " · Rs."+Number(o.total_amount).toLocaleString("en-IN") : ""}
                   </p>
                 </div>
-                <span className="text-xs bg-orange-200 dark:bg-orange-800 text-orange-800 dark:text-orange-200 px-2 py-1 rounded-full">
+                <span style={{ background:"var(--warning-bg)", color:"var(--warning)", border:"0.5px solid var(--warning-bdr)", fontSize:11, fontWeight:700, padding:"4px 10px", borderRadius:99, textTransform:"uppercase" }}>
                   Pending
                 </span>
               </div>
@@ -188,6 +163,7 @@ export default function Dashboard() {
           </div>
         )}
       </div>
+
     </div>
   );
 }
