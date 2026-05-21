@@ -4,8 +4,10 @@ import { useNavigate } from "react-router-dom";
 
 export default function Dashboard() {
   const [stats, setStats] = useState(null);
+  const [rawStats, setRawStats] = useState(null);
   const [pendingOrders, setPendingOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -15,13 +17,14 @@ export default function Dashboard() {
           analyticsAPI.getDashboard(),
           orderAPI.getAll(),
         ]);
-        // Debug log to see actual shape
-        console.log("Dashboard stats raw:", s);
+        console.log("=== DASHBOARD STATS RAW ===", JSON.stringify(s, null, 2));
+        setRawStats(s);
         setStats(s);
         const pending = (orders || []).filter((o) => o.status === "pending");
         setPendingOrders(pending);
       } catch (e) {
         console.error("Dashboard load error:", e);
+        setError(e.message);
       } finally {
         setLoading(false);
       }
@@ -29,24 +32,29 @@ export default function Dashboard() {
     load();
   }, []);
 
-  // Safely extract revenue from various possible response shapes
   const extractRevenue = (s) => {
     if (!s) return 0;
-    // Try all common keys
-    const val =
-      s.total_revenue ??
-      s.revenue ??
-      s.totalRevenue ??
-      s.total_sales ??
-      s.sales ??
-      0;
-    return Number(val) || 0;
+    // Try every possible key name
+    const candidates = [
+      s.total_revenue, s.revenue, s.totalRevenue,
+      s.total_sales, s.sales, s.amount,
+      s.data?.total_revenue, s.data?.revenue,
+    ];
+    for (const v of candidates) {
+      if (v !== undefined && v !== null && !isNaN(Number(v))) {
+        return Number(v);
+      }
+    }
+    // If it's a number itself
+    if (typeof s === "number") return s;
+    return 0;
   };
 
   const extractCount = (s, ...keys) => {
     if (!s) return 0;
     for (const k of keys) {
-      if (s[k] !== undefined) return Number(s[k]) || 0;
+      if (s[k] !== undefined && s[k] !== null) return Number(s[k]) || 0;
+      if (s.data?.[k] !== undefined) return Number(s.data[k]) || 0;
     }
     return 0;
   };
@@ -59,10 +67,22 @@ export default function Dashboard() {
     );
   }
 
+  if (error) {
+    return (
+      <div className="p-4 max-w-2xl mx-auto">
+        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4">
+          <p className="text-red-600 dark:text-red-400 font-semibold">Dashboard Error</p>
+          <p className="text-red-500 text-sm mt-1">{error}</p>
+          <p className="text-gray-400 text-xs mt-2">Check browser console for details</p>
+        </div>
+      </div>
+    );
+  }
+
   const revenue = extractRevenue(stats);
-  const invoiceCount = extractCount(stats, "total_invoices", "invoices", "invoice_count");
-  const customerCount = extractCount(stats, "total_customers", "customers", "customer_count");
-  const productCount = extractCount(stats, "total_products", "products", "product_count");
+  const invoiceCount = extractCount(stats, "total_invoices", "invoices", "invoice_count", "invoiceCount");
+  const customerCount = extractCount(stats, "total_customers", "customers", "customer_count", "customerCount");
+  const productCount = extractCount(stats, "total_products", "products", "product_count", "productCount");
 
   const cards = [
     {
@@ -98,6 +118,14 @@ export default function Dashboard() {
   return (
     <div className="p-4 max-w-2xl mx-auto">
       <h1 className="text-2xl font-bold mb-6 text-gray-800 dark:text-white">Dashboard</h1>
+
+      {/* TEMP DEBUG - remove after confirming revenue works */}
+      {rawStats && revenue === 0 && (
+        <div className="mb-4 p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-300 dark:border-yellow-700 rounded-xl text-xs font-mono overflow-auto max-h-32">
+          <p className="font-bold text-yellow-700 dark:text-yellow-400 mb-1">Debug: API returned (revenue=0)</p>
+          <pre className="text-yellow-600 dark:text-yellow-300 whitespace-pre-wrap">{JSON.stringify(rawStats, null, 2)}</pre>
+        </div>
+      )}
 
       {/* Stats Grid */}
       <div className="grid grid-cols-2 gap-3 mb-6">

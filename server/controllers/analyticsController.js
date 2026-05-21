@@ -3,6 +3,7 @@
 const getDashboard = async (req, res) => {
   try {
     const userId = req.user.id;
+    console.log("getDashboard called for user:", userId);
 
     const [invoicesRes, customersRes, productsRes] = await Promise.all([
       supabase.from("invoices").select("id, total_amount").eq("user_id", userId),
@@ -10,16 +11,31 @@ const getDashboard = async (req, res) => {
       supabase.from("products").select("id").eq("user_id", userId),
     ]);
 
-    const invoices = invoicesRes.data || [];
-    const total_revenue = invoices.reduce((s, inv) => s + Number(inv.total_amount || 0), 0);
+    if (invoicesRes.error) console.error("invoices error:", invoicesRes.error);
+    if (customersRes.error) console.error("customers error:", customersRes.error);
+    if (productsRes.error) console.error("products error:", productsRes.error);
 
-    res.json({
+    const invoices = invoicesRes.data || [];
+    const total_revenue = invoices.reduce((s, inv) => {
+      const amt = Number(inv.total_amount || 0);
+      return s + amt;
+    }, 0);
+
+    console.log("Revenue calculated:", total_revenue, "from", invoices.length, "invoices");
+
+    const result = {
       total_revenue,
-      revenue: total_revenue, // alias for safety
+      revenue: total_revenue,
       total_invoices: invoices.length,
+      invoices: invoices.length,
       total_customers: (customersRes.data || []).length,
+      customers: (customersRes.data || []).length,
       total_products: (productsRes.data || []).length,
-    });
+      products: (productsRes.data || []).length,
+    };
+
+    console.log("getDashboard response:", JSON.stringify(result));
+    res.json(result);
   } catch (err) {
     console.error("getDashboard error:", err);
     res.status(500).json({ error: err.message });
@@ -37,7 +53,6 @@ const getRevenueChart = async (req, res) => {
 
     if (error) throw error;
 
-    // Group by month
     const monthly = {};
     (data || []).forEach((inv) => {
       const d = new Date(inv.created_at);
@@ -75,11 +90,7 @@ const getTopProducts = async (req, res) => {
       agg[k].revenue += Number(item.total_price || 0);
     });
 
-    const top = Object.values(agg)
-      .sort((a, b) => b.revenue - a.revenue)
-      .slice(0, 5);
-
-    res.json(top);
+    res.json(Object.values(agg).sort((a, b) => b.revenue - a.revenue).slice(0, 5));
   } catch (err) {
     console.error("getTopProducts error:", err);
     res.status(500).json({ error: err.message });
@@ -118,12 +129,12 @@ const getShopSales = async (req, res) => {
       agg[k] = (agg[k] || 0) + Number(inv.total_amount || 0);
     });
 
-    const shops = Object.entries(agg)
-      .map(([name, revenue]) => ({ name, revenue }))
-      .sort((a, b) => b.revenue - a.revenue)
-      .slice(0, 10);
-
-    res.json(shops);
+    res.json(
+      Object.entries(agg)
+        .map(([name, revenue]) => ({ name, revenue }))
+        .sort((a, b) => b.revenue - a.revenue)
+        .slice(0, 10)
+    );
   } catch (err) {
     console.error("getShopSales error:", err);
     res.status(500).json({ error: err.message });
