@@ -19,199 +19,172 @@ export default function ReceiptGenerator() {
   const total       = items.reduce((s, it) => s + (Number(it.qty)||1) * (Number(it.price)||0), 0);
   const paid        = Number(amtPaid) || 0;
   const change      = paid - total;
-
-  const rcpNum = () => "RCP-" + Math.floor(100000 + Math.random() * 900000);
+  const rcpNum      = () => "RCP-" + Math.floor(100000 + Math.random() * 900000);
 
   const generatePDF = () => {
     if (!filledItems.length) return;
     setGenerating(true);
     try {
-      const doc  = new jsPDF({ unit: "mm", format: "a5" });
-      const W    = doc.internal.pageSize.getWidth();
-      const H    = doc.internal.pageSize.getHeight();
-      const M    = 13;
-      const rcp  = rcpNum();
-      let y      = 0;
+      const doc = new jsPDF({ unit: "mm", format: "a5" });
+      const W   = doc.internal.pageSize.getWidth();
+      const H   = doc.internal.pageSize.getHeight();
+      const L   = 14;   // left margin
+      const R   = W - 14; // right edge
+      const rcp = rcpNum();
+      let y     = 0;
 
-      // ── Full page background ──
-      doc.setFillColor(247, 248, 252);
+      // ── Background ──────────────────────────────────────
+      doc.setFillColor(255, 255, 255);
       doc.rect(0, 0, W, H, "F");
 
-      // ── Top accent stripe ──
+      // ── Header ──────────────────────────────────────────
+      doc.setFillColor(20, 28, 48);
+      doc.rect(0, 0, W, 30, "F");
+
+      // left orange accent line
       doc.setFillColor(232, 93, 36);
-      doc.rect(0, 0, W, 4, "F");
+      doc.rect(0, 0, 3, 30, "F");
 
-      // ── Header block ──
-      doc.setFillColor(15, 23, 42);
-      doc.rect(0, 4, W, 38, "F");
-
-      // Logo circle
-      doc.setFillColor(232, 93, 36);
-      doc.circle(W / 2, 16, 6, "F");
       doc.setTextColor(255, 255, 255);
-      doc.setFontSize(8);
+      doc.setFontSize(13);
       doc.setFont("helvetica", "bold");
-      doc.text("M", W / 2, 18.5, { align: "center" });
+      doc.text("Mahalaxmi Mobile Accessories", W / 2, 13, { align: "center" });
 
-      doc.setFontSize(14);
-      doc.setFont("helvetica", "bold");
-      doc.setTextColor(255, 255, 255);
-      doc.text("MAHALAXMI", W / 2, 28, { align: "center" });
       doc.setFontSize(7);
       doc.setFont("helvetica", "normal");
-      doc.setTextColor(160, 175, 200);
-      doc.text("MOBILE ACCESSORIES", W / 2, 33, { align: "center" });
+      doc.setTextColor(180, 192, 210);
+      doc.text("Walk-in Receipt", W / 2, 21, { align: "center" });
 
-      // Receipt badge
-      doc.setFillColor(232, 93, 36);
-      doc.roundedRect(W / 2 - 18, 36, 36, 8, 2, 2, "F");
-      doc.setFontSize(6.5);
-      doc.setFont("helvetica", "bold");
-      doc.setTextColor(255, 255, 255);
-      doc.text("WALK-IN RECEIPT", W / 2, 41.2, { align: "center" });
+      y = 38;
 
-      y = 52;
-
-      // ── Receipt meta row ──
+      // ── Receipt number + date ────────────────────────────
       doc.setFontSize(7.5);
       doc.setFont("helvetica", "normal");
-      doc.setTextColor(100, 116, 139);
-      doc.text(rcp, M, y);
-      doc.text(new Date().toLocaleString("en-IN"), W - M, y, { align: "right" });
-      y += 2;
-      doc.setDrawColor(226, 232, 240);
+      doc.setTextColor(140, 155, 175);
+      doc.text(rcp, L, y);
+      doc.text(new Date().toLocaleString("en-IN"), R, y, { align: "right" });
+      y += 5;
+      doc.setDrawColor(220, 225, 235);
       doc.setLineWidth(0.3);
-      doc.line(M, y, W - M, y);
-      y += 7;
-
-      // ── Customer info card ──
-      if (customerName || customerPhone) {
-        doc.setFillColor(255, 255, 255);
-        doc.setDrawColor(226, 232, 240);
-        doc.setLineWidth(0.25);
-        const rows = (customerName ? 1 : 0) + (customerPhone ? 1 : 0);
-        const bh   = rows * 8 + 10;
-        doc.roundedRect(M, y, W - M * 2, bh, 3, 3, "FD");
-
-        // left orange bar inside card
-        doc.setFillColor(232, 93, 36);
-        doc.roundedRect(M, y, 2.5, bh, 1, 1, "F");
-
-        let cy = y + 8;
-        const drawInfo = (label, value) => {
-          doc.setFontSize(7); doc.setFont("helvetica", "bold"); doc.setTextColor(148, 163, 184);
-          doc.text(label.toUpperCase(), M + 6, cy);
-          doc.setFontSize(8.5); doc.setFont("helvetica", "bold"); doc.setTextColor(15, 23, 42);
-          doc.text(value, M + 6, cy + 5.5);
-          cy += 8;
-        };
-        if (customerName)  drawInfo("Customer", customerName);
-        if (customerPhone) drawInfo("Phone", customerPhone);
-        y += bh + 6;
-      }
-
-      // ── Payment mode pill ──
-      doc.setFillColor(232, 93, 36);
-      doc.roundedRect(M, y, 28, 7, 2, 2, "F");
-      doc.setFontSize(7); doc.setFont("helvetica", "bold"); doc.setTextColor(255, 255, 255);
-      doc.text(paymentMode.toUpperCase(), M + 14, y + 5, { align: "center" });
-      y += 12;
-
-      // ── Table header ──
-      doc.setFillColor(15, 23, 42);
-      doc.roundedRect(M, y, W - M * 2, 10, 2, 2, "F");
-      doc.setFontSize(7); doc.setFont("helvetica", "bold"); doc.setTextColor(232, 93, 36);
-      const cItem = M + 4;
-      const cQty  = W - 55;
-      const cRate = W - 36;
-      const cAmt  = W - M - 2;
-      doc.text("ITEM",   cItem, y + 7);
-      doc.text("QTY",    cQty,  y + 7, { align: "right" });
-      doc.text("RATE",   cRate, y + 7, { align: "right" });
-      doc.text("AMOUNT", cAmt,  y + 7, { align: "right" });
-      y += 12;
-
-      // ── Table rows ──
-      filledItems.forEach((it, idx) => {
-        const amt  = (Number(it.qty) || 1) * Number(it.price);
-        const rowH = 9;
-        // alternating row bg
-        if (idx % 2 === 0) {
-          doc.setFillColor(255, 255, 255);
-          doc.rect(M, y - 2, W - M * 2, rowH, "F");
-        }
-        // subtle row border bottom
-        doc.setDrawColor(226, 232, 240); doc.setLineWidth(0.2);
-        doc.line(M, y + rowH - 2, W - M, y + rowH - 2);
-
-        doc.setFontSize(8.5); doc.setFont("helvetica", "normal"); doc.setTextColor(30, 41, 59);
-        doc.text(it.name.length > 26 ? it.name.slice(0, 24) + ".." : it.name, cItem, y + 4.5);
-        doc.setTextColor(71, 85, 105);
-        doc.text(String(it.qty || 1),               cQty,  y + 4.5, { align: "right" });
-        doc.text("Rs." + Number(it.price).toFixed(0), cRate, y + 4.5, { align: "right" });
-        doc.setFont("helvetica", "bold"); doc.setTextColor(15, 23, 42);
-        doc.text("Rs." + amt.toFixed(0),             cAmt,  y + 4.5, { align: "right" });
-        y += rowH;
-      });
-
-      // gap before total
-      y += 4;
-
-      // ── Total row ──
-      doc.setFillColor(232, 93, 36);
-      doc.roundedRect(M, y, W - M * 2, 12, 3, 3, "F");
-      // inner shine
-      doc.setFillColor(255, 255, 255, 0.08);
-      doc.roundedRect(M, y, W - M * 2, 6, 3, 3, "F");
-      doc.setFontSize(10); doc.setFont("helvetica", "bold"); doc.setTextColor(255, 255, 255);
-      doc.text("TOTAL",              cItem, y + 8.5);
-      doc.text("Rs." + total.toFixed(0), cAmt, y + 8.5, { align: "right" });
-      y += 17;
-
-      // ── Payment summary block ──
-      if (paid > 0) {
-        doc.setFillColor(255, 255, 255);
-        doc.setDrawColor(226, 232, 240); doc.setLineWidth(0.25);
-        doc.roundedRect(M, y, W - M * 2, 20, 3, 3, "FD");
-        doc.setFontSize(8); doc.setFont("helvetica", "normal"); doc.setTextColor(71, 85, 105);
-        doc.text("Amount Paid:", M + 4, y + 8);
-        doc.setFont("helvetica", "bold"); doc.setTextColor(15, 23, 42);
-        doc.text("Rs." + paid.toFixed(0), cAmt, y + 8, { align: "right" });
-
-        doc.setDrawColor(232, 232, 240); doc.line(M + 4, y + 11, W - M - 4, y + 11);
-
-        if (change >= 0) {
-          doc.setFont("helvetica", "normal"); doc.setTextColor(71, 85, 105);
-          doc.text("Change:", M + 4, y + 17);
-          doc.setFont("helvetica", "bold"); doc.setTextColor(21, 128, 61);
-          doc.text("Rs." + change.toFixed(0), cAmt, y + 17, { align: "right" });
-        } else {
-          doc.setFont("helvetica", "normal"); doc.setTextColor(71, 85, 105);
-          doc.text("Balance Due:", M + 4, y + 17);
-          doc.setFont("helvetica", "bold"); doc.setTextColor(185, 28, 28);
-          doc.text("Rs." + Math.abs(change).toFixed(0), cAmt, y + 17, { align: "right" });
-        }
-        y += 24;
-      }
-
-      // ── Divider dots ──
-      doc.setFontSize(7); doc.setFont("helvetica", "normal"); doc.setTextColor(200, 210, 220);
-      doc.text("- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -", W / 2, y + 2, { align: "center" });
+      doc.line(L, y, R, y);
       y += 8;
 
-      // ── Thank you ──
-      doc.setFontSize(9); doc.setFont("helvetica", "bold"); doc.setTextColor(15, 23, 42);
-      doc.text("Thank You!", W / 2, y, { align: "center" });
-      doc.setFontSize(7); doc.setFont("helvetica", "normal"); doc.setTextColor(100, 116, 139);
-      doc.text("Visit us again for the best mobile accessories.", W / 2, y + 6, { align: "center" });
+      // ── Customer row ────────────────────────────────────
+      if (customerName || customerPhone || paymentMode) {
+        doc.setFontSize(7.5);
+        doc.setFont("helvetica", "normal");
+        doc.setTextColor(140, 155, 175);
+        if (customerName) {
+          doc.text("Customer", L, y);
+          doc.setTextColor(20, 28, 48); doc.setFont("helvetica", "bold");
+          doc.text(customerName, R, y, { align: "right" });
+          y += 7;
+        }
+        if (customerPhone) {
+          doc.setFont("helvetica", "normal"); doc.setTextColor(140, 155, 175);
+          doc.text("Phone", L, y);
+          doc.setTextColor(20, 28, 48); doc.setFont("helvetica", "bold");
+          doc.text(customerPhone, R, y, { align: "right" });
+          y += 7;
+        }
+        doc.setFont("helvetica", "normal"); doc.setTextColor(140, 155, 175);
+        doc.text("Payment", L, y);
+        doc.setTextColor(232, 93, 36); doc.setFont("helvetica", "bold");
+        doc.text(paymentMode, R, y, { align: "right" });
+        y += 5;
+        doc.setDrawColor(220, 225, 235); doc.setLineWidth(0.3);
+        doc.line(L, y, R, y);
+        y += 8;
+      }
 
-      // ── Bottom footer ──
-      doc.setFillColor(15, 23, 42);
-      doc.rect(0, H - 14, W, 14, "F");
+      // ── Table header ────────────────────────────────────
+      // column x positions
+      const xItem = L;
+      const xQty  = W - 55;
+      const xRate = W - 34;
+      const xAmt  = R;
+
+      doc.setFillColor(20, 28, 48);
+      doc.rect(L, y, W - L * 2, 8, "F");
+      doc.setFontSize(7);
+      doc.setFont("helvetica", "bold");
+      doc.setTextColor(232, 93, 36);
+      doc.text("ITEM",   xItem + 2,  y + 5.5);
+      doc.text("QTY",    xQty,       y + 5.5, { align: "right" });
+      doc.text("RATE",   xRate,      y + 5.5, { align: "right" });
+      doc.text("AMOUNT", xAmt,       y + 5.5, { align: "right" });
+      y += 10;
+
+      // ── Table rows ──────────────────────────────────────
+      filledItems.forEach((it, idx) => {
+        const amt = (Number(it.qty) || 1) * Number(it.price);
+        // alternating row
+        if (idx % 2 === 0) {
+          doc.setFillColor(248, 250, 253);
+          doc.rect(L, y - 2, W - L * 2, 9, "F");
+        }
+        doc.setDrawColor(230, 235, 242); doc.setLineWidth(0.2);
+        doc.line(L, y + 7, R, y + 7);
+
+        doc.setFontSize(8.5);
+        const nm = it.name.length > 27 ? it.name.slice(0, 25) + ".." : it.name;
+        doc.setFont("helvetica", "normal"); doc.setTextColor(20, 28, 48);
+        doc.text(nm, xItem + 2, y + 4.5);
+        doc.setTextColor(100, 115, 135);
+        doc.text(String(it.qty || 1), xQty, y + 4.5, { align: "right" });
+        doc.text("Rs." + Number(it.price).toFixed(0), xRate, y + 4.5, { align: "right" });
+        doc.setFont("helvetica", "bold"); doc.setTextColor(20, 28, 48);
+        doc.text("Rs." + amt.toFixed(0), xAmt, y + 4.5, { align: "right" });
+        y += 9;
+      });
+
+      // ── Subtotal / Total ─────────────────────────────────
+      y += 3;
+      doc.setDrawColor(220, 225, 235); doc.setLineWidth(0.3);
+      doc.line(L, y, R, y);
+      y += 5;
+
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "bold");
+      doc.setTextColor(20, 28, 48);
+      doc.text("Total", L, y);
+      doc.setTextColor(232, 93, 36);
+      doc.text("Rs." + total.toFixed(0), R, y, { align: "right" });
+      y += 4;
+      doc.setDrawColor(232, 93, 36); doc.setLineWidth(0.6);
+      doc.line(L, y, R, y);
+      y += 9;
+
+      // ── Payment summary ──────────────────────────────────
+      if (paid > 0) {
+        doc.setFontSize(8);
+        doc.setFont("helvetica", "normal"); doc.setTextColor(100, 115, 135);
+        doc.text("Amount Paid", L, y);
+        doc.setFont("helvetica", "bold"); doc.setTextColor(20, 28, 48);
+        doc.text("Rs." + paid.toFixed(0), R, y, { align: "right" });
+        y += 7;
+
+        doc.setFont("helvetica", "normal"); doc.setTextColor(100, 115, 135);
+        doc.text(change >= 0 ? "Change" : "Balance Due", L, y);
+        doc.setFont("helvetica", "bold");
+        doc.setTextColor(change >= 0 ? 21 : 185, change >= 0 ? 128 : 28, change >= 0 ? 61 : 28);
+        doc.text("Rs." + Math.abs(change).toFixed(0), R, y, { align: "right" });
+        y += 10;
+        doc.setDrawColor(220, 225, 235); doc.setLineWidth(0.3);
+        doc.line(L, y, R, y);
+        y += 8;
+      }
+
+      // ── Thank you ────────────────────────────────────────
+      doc.setFontSize(8);
+      doc.setFont("helvetica", "bold"); doc.setTextColor(20, 28, 48);
+      doc.text("Thank you for your purchase!", W / 2, y, { align: "center" });
+      doc.setFontSize(7); doc.setFont("helvetica", "normal"); doc.setTextColor(150, 165, 185);
+      doc.text("Mahalaxmi Mobile Accessories  |  " + rcp, W / 2, y + 6, { align: "center" });
+
+      // ── Bottom bar ───────────────────────────────────────
       doc.setFillColor(232, 93, 36);
       doc.rect(0, H - 3, W, 3, "F");
-      doc.setFontSize(7); doc.setFont("helvetica", "normal"); doc.setTextColor(160, 175, 200);
-      doc.text("Mahalaxmi Mobile Accessories  |  " + rcp, W / 2, H - 7, { align: "center" });
 
       doc.save("Receipt-" + rcp + ".pdf");
     } catch (err) { alert("PDF error: " + err.message); }
@@ -309,32 +282,30 @@ export default function ReceiptGenerator() {
           ))}
         </div>
 
-        {/* Live total table */}
+        {/* Live breakdown table */}
         {items.some(it => it.name && it.price) && (
           <div style={{ marginTop: 12, borderRadius: 11, border: "0.5px solid var(--border-md)", overflow: "hidden" }}>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr auto auto", background: "var(--bg-input)", padding: "6px 14px", borderBottom: "0.5px solid var(--border-md)" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 50px 80px", background: "var(--bg-input)", padding: "6px 14px", borderBottom: "0.5px solid var(--border-md)" }}>
               <span style={{ fontSize: 10, fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase" }}>Item</span>
-              <span style={{ fontSize: 10, fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", width: 50, textAlign: "center" }}>Qty</span>
-              <span style={{ fontSize: 10, fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", width: 80, textAlign: "right" }}>Amount</span>
+              <span style={{ fontSize: 10, fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", textAlign: "center" }}>Qty</span>
+              <span style={{ fontSize: 10, fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", textAlign: "right" }}>Amount</span>
             </div>
-            {items.filter(it => it.name && it.price).map((it, i) => (
-              <div key={i} style={{ display: "grid", gridTemplateColumns: "1fr auto auto", padding: "7px 14px", borderBottom: "0.5px solid var(--border-md)", background: i % 2 === 0 ? "transparent" : "var(--bg-input)" }}>
+            {items.filter(it => it.name && it.price).map((it, i, arr) => (
+              <div key={i} style={{ display: "grid", gridTemplateColumns: "1fr 50px 80px", padding: "8px 14px", borderBottom: i < arr.length - 1 ? "0.5px solid var(--border-md)" : "none", background: i % 2 === 0 ? "transparent" : "var(--bg-input)" }}>
                 <span style={{ fontSize: 12, color: "var(--text)", fontWeight: 500 }}>{it.name}</span>
-                <span style={{ fontSize: 12, color: "var(--text-sub)", width: 50, textAlign: "center" }}>×{it.qty || 1}</span>
-                <span style={{ fontSize: 12, color: "var(--brand)", fontWeight: 700, width: 80, textAlign: "right" }}>Rs.{((Number(it.qty) || 1) * Number(it.price)).toFixed(0)}</span>
+                <span style={{ fontSize: 12, color: "var(--text-sub)", textAlign: "center" }}>×{it.qty || 1}</span>
+                <span style={{ fontSize: 12, color: "var(--brand)", fontWeight: 700, textAlign: "right" }}>Rs.{((Number(it.qty) || 1) * Number(it.price)).toFixed(0)}</span>
               </div>
             ))}
-            <div style={{ display: "flex", justifyContent: "space-between", padding: "9px 14px", background: "var(--brand)" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", padding: "10px 14px", background: "var(--brand)", borderTop: "none" }}>
               <span style={{ fontSize: 13, fontWeight: 800, color: "#fff" }}>TOTAL</span>
               <span style={{ fontSize: 14, fontWeight: 900, color: "#fff" }}>Rs.{total.toFixed(0)}</span>
             </div>
           </div>
         )}
 
-        <button onClick={addItem} style={{
-          marginTop: 10, width: "100%", border: "1.5px dashed var(--border-md)", background: "transparent",
-          borderRadius: 11, padding: "11px 0", color: "var(--text-muted)", fontSize: 13, cursor: "pointer", fontFamily: "inherit", fontWeight: 600,
-        }}
+        <button onClick={addItem}
+          style={{ marginTop: 10, width: "100%", border: "1.5px dashed var(--border-md)", background: "transparent", borderRadius: 11, padding: "11px 0", color: "var(--text-muted)", fontSize: 13, cursor: "pointer", fontFamily: "inherit", fontWeight: 600 }}
           onMouseEnter={(e) => { e.currentTarget.style.borderColor = "var(--brand)"; e.currentTarget.style.color = "var(--brand)"; }}
           onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--border-md)"; e.currentTarget.style.color = "var(--text-muted)"; }}
         >+ Add Item</button>
@@ -350,8 +321,7 @@ export default function ReceiptGenerator() {
         {paid > 0 && total > 0 && (
           <div style={{ marginTop: 10, padding: "10px 14px", borderRadius: 11, display: "flex", justifyContent: "space-between", alignItems: "center",
             background: change >= 0 ? "var(--success-bg)" : "var(--danger-bg)",
-            border: change >= 0 ? "0.5px solid var(--success-bdr)" : "0.5px solid var(--danger-bdr)",
-          }}>
+            border: change >= 0 ? "0.5px solid var(--success-bdr)" : "0.5px solid var(--danger-bdr)" }}>
             <span style={{ fontSize: 12, fontWeight: 700, color: change >= 0 ? "var(--success)" : "var(--danger)" }}>{change >= 0 ? "Change to return" : "Balance due"}</span>
             <span style={{ fontSize: 16, fontWeight: 900, color: change >= 0 ? "var(--success)" : "var(--danger)" }}>Rs.{Math.abs(change).toFixed(0)}</span>
           </div>
