@@ -4,12 +4,12 @@ const getDashboard = async (req, res) => {
   try {
     const userId = req.user.id;
     const [invRes, cusRes, proRes] = await Promise.all([
-      supabase.from('invoices').select('id,total_amount').eq('user_id', userId),
+      supabase.from('invoices').select('id,grand_total,subtotal').eq('user_id', userId),
       supabase.from('customers').select('id').eq('user_id', userId),
       supabase.from('products').select('id,available_stock').eq('user_id', userId),
     ]);
     const invoices = invRes.data || [];
-    const total_revenue = invoices.reduce((s,i) => s + Number(i.total_amount||0), 0);
+    const total_revenue = invoices.reduce((s,i) => s + Number(i.grand_total||i.subtotal||0), 0);
     const low_stock = (proRes.data||[]).filter(p => Number(p.available_stock||0) < 5).length;
     const inv = invoices.length;
     const cus = (cusRes.data||[]).length;
