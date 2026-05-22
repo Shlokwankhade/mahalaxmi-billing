@@ -1,7 +1,7 @@
 ﻿{
   "name": "Mahalaxmi Mobile Accessories",
   "short_name": "Mahalaxmi",
-  "description": "Billing and inventory management for Mahalaxmi Mobile Accessories",
+  "description": "Billing and inventory management",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
@@ -9,13 +9,13 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "/logo.png",
+      "src": "/icon192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/logo.png",
+      "src": "/icon512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
