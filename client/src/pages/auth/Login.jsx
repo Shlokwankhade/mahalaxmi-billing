@@ -1,103 +1,118 @@
 ﻿import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { useForm } from "react-hook-form";
-import toast from "react-hot-toast";
-import { Eye, EyeOff, ArrowRight } from "lucide-react";
-import { authAPI } from "../../services/api";
+import { useNavigate, Link } from "react-router-dom";
 import useAuthStore from "../../store/authStore";
-import useThemeStore from "../../store/themeStore";
-import { AppLogo, AppLogoIcon } from "../../components/AppLogo";
-import ThemeToggle from "../../components/ThemeToggle";
+import axios from "axios";
+
+const API = import.meta.env.VITE_API_URL || "https://mahalaxmi-billing-api.onrender.com/api";
 
 export default function Login() {
-  const [showPass, setShowPass] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const { register, handleSubmit, formState:{ errors } } = useForm();
+  const [email,    setEmail]    = useState("");
+  const [password, setPassword] = useState("");
+  const [showPwd,  setShowPwd]  = useState(false);
+  const [loading,  setLoading]  = useState(false);
+  const [error,    setError]    = useState("");
   const { setAuth } = useAuthStore();
-  const { theme } = useThemeStore();
   const navigate = useNavigate();
-  const dk = theme === "dark";
 
-  const onSubmit = async (data) => {
-    setLoading(true);
+  const submit = async (e) => {
+    e.preventDefault();
+    setError(""); setLoading(true);
     try {
-      const res = await authAPI.login(data);
-      setAuth(res.data.user, res.data.token);
-      toast.success("Welcome back!");
-      navigate("/dashboard");
-    } catch(err) {
-      toast.error(err.response?.data?.message || "Invalid credentials");
+      const { data } = await axios.post(API + "/auth/login", { email, password });
+      setAuth(data.user, data.token);
+      navigate("/dashboard", { replace: true });
+    } catch (err) {
+      setError(err.response?.data?.error || "Invalid email or password");
     } finally { setLoading(false); }
   };
 
-  const bg      = dk ? "#060609" : "#f2f2f8";
-  const cardBg  = dk ? "#111120" : "#ffffff";
-  const border  = dk ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)";
-  const text    = dk ? "white" : "#111118";
-  const muted   = dk ? "rgba(255,255,255,0.4)" : "#8888a8";
-  const inputBg = dk ? "rgba(255,255,255,0.05)" : "#ffffff";
-  const inputBdr= dk ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.12)";
+  const S = {
+    page: { minHeight:"100vh", background:"var(--bg)", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:"24px 16px", fontFamily:"Inter,system-ui,sans-serif" },
+    card: { width:"100%", maxWidth:420, background:"var(--bg-card)", border:"0.5px solid var(--border)", borderRadius:20, padding:"36px 32px", boxShadow:"0 20px 60px rgba(0,0,0,0.2)" },
+    inp:  { width:"100%", background:"var(--bg-input)", border:"0.5px solid var(--border-md)", borderRadius:11, padding:"13px 14px", color:"var(--text)", fontSize:14, outline:"none", boxSizing:"border-box", fontFamily:"inherit", transition:"border-color 0.15s" },
+    lbl:  { fontSize:12, fontWeight:600, color:"var(--text-muted)", marginBottom:6, display:"block" },
+  };
 
   return (
-    <div style={{ minHeight:"100vh", background:bg, fontFamily:"Inter,system-ui,sans-serif", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:16 }}>
-      <style>{`
-        @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
-        .li:focus{border-color:rgba(232,93,36,0.5) !important;box-shadow:0 0 0 3px rgba(232,93,36,0.1) !important;}
-      `}</style>
-
-      {/* Theme toggle top right */}
-      <div style={{ position:"fixed", top:14, right:16, zIndex:10 }}>
-        <ThemeToggle size="sm" />
-      </div>
+    <div style={S.page}>
 
       {/* Logo */}
-      <div style={{ marginBottom:24, animation:"fadeUp 0.4s ease both", textAlign:"center" }}>
-        <AppLogoIcon size={56} />
-        <p style={{ fontSize:13, fontWeight:700, color:text, margin:"10px 0 2px" }}>Mahalaxmi Mobile Accessories</p>
-        <p style={{ fontSize:10, color:muted, margin:0 }}>U&i Authorised Distributor</p>
+      <div style={{ textAlign:"center", marginBottom:28 }}>
+        <div style={{ width:56,height:56,borderRadius:16,background:"var(--brand)",display:"inline-flex",alignItems:"center",justifyContent:"center",fontSize:28,marginBottom:14,boxShadow:"0 8px 24px rgba(234,88,12,0.4)" }}>
+          M
+        </div>
+        <h2 style={{ fontSize:16,fontWeight:800,color:"var(--text)",margin:"0 0 4px" }}>Mahalaxmi Mobile Accessories</h2>
+        <p style={{ fontSize:12,color:"var(--text-muted)",margin:0 }}>U&amp;i Authorised Distributor</p>
       </div>
 
-      {/* Card */}
-      <div style={{ width:"100%", maxWidth:400, background:cardBg, border:`0.5px solid ${border}`, borderRadius:18, padding:24, boxShadow:dk?"0 20px 60px rgba(0,0,0,0.4)":"0 8px 40px rgba(0,0,0,0.08)", animation:"fadeUp 0.5s ease 0.1s both" }}>
-        <h2 style={{ fontSize:20, fontWeight:800, color:text, margin:"0 0 4px" }}>Owner Sign In</h2>
-        <p style={{ fontSize:12, color:muted, margin:"0 0 20px" }}>Access your billing dashboard</p>
+      <div style={S.card}>
+        <h1 style={{ fontSize:22,fontWeight:900,color:"var(--text)",margin:"0 0 6px",letterSpacing:"-0.4px" }}>Owner Sign In</h1>
+        <p style={{ fontSize:13,color:"var(--text-muted)",margin:"0 0 24px" }}>Access your billing dashboard</p>
 
-        <form onSubmit={handleSubmit(onSubmit)} style={{ display:"flex", flexDirection:"column", gap:14 }}>
-          <div>
-            <label style={{ fontSize:12, fontWeight:600, color:muted, display:"block", marginBottom:7 }}>Email</label>
-            <input type="email" placeholder="owner@mahalaxmi.com" className="li"
-              style={{ width:"100%", background:inputBg, border:`0.5px solid ${inputBdr}`, borderRadius:10, padding:"13px 14px", fontSize:14, color:text, outline:"none", fontFamily:"inherit", transition:"all 0.2s" }}
-              {...register("email", { required:"Email required" })} />
-            {errors.email && <p style={{ color:"#ef4444", fontSize:11, marginTop:4 }}>{errors.email.message}</p>}
+        {error && (
+          <div style={{ background:"var(--danger-bg)",border:"0.5px solid var(--danger-bdr)",borderRadius:10,padding:"10px 14px",marginBottom:18,fontSize:13,color:"var(--danger)",fontWeight:500 }}>
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={submit}>
+          <div style={{ marginBottom:16 }}>
+            <label style={S.lbl}>Email</label>
+            <input
+              style={S.inp}
+              type="email"
+              placeholder="owner@mahalaxmi.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              autoComplete="email"
+            />
           </div>
 
-          <div>
-            <label style={{ fontSize:12, fontWeight:600, color:muted, display:"block", marginBottom:7 }}>Password</label>
+          <div style={{ marginBottom:24 }}>
+            <label style={S.lbl}>Password</label>
             <div style={{ position:"relative" }}>
-              <input type={showPass?"text":"password"} placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" className="li"
-                style={{ width:"100%", background:inputBg, border:`0.5px solid ${inputBdr}`, borderRadius:10, padding:"13px 48px 13px 14px", fontSize:14, color:text, outline:"none", fontFamily:"inherit", transition:"all 0.2s" }}
-                {...register("password", { required:"Password required" })} />
-              <button type="button" onClick={()=>setShowPass(!showPass)}
-                style={{ position:"absolute", right:14, top:"50%", transform:"translateY(-50%)", border:"none", background:"transparent", cursor:"pointer", color:muted, display:"flex", padding:4 }}>
-                {showPass ? <EyeOff style={{ width:18,height:18 }} /> : <Eye style={{ width:18,height:18 }} />}
+              <input
+                style={{ ...S.inp, paddingRight:44 }}
+                type={showPwd ? "text" : "password"}
+                placeholder="Enter your password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                autoComplete="current-password"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPwd(!showPwd)}
+                style={{ position:"absolute",right:12,top:"50%",transform:"translateY(-50%)",background:"none",border:"none",cursor:"pointer",color:"var(--text-muted)",padding:4,display:"flex",alignItems:"center" }}
+              >
+                {showPwd ? (
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                ) : (
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                )}
               </button>
             </div>
-            {errors.password && <p style={{ color:"#ef4444", fontSize:11, marginTop:4 }}>{errors.password.message}</p>}
           </div>
 
-          <button type="submit" disabled={loading}
-            style={{ width:"100%", padding:"14px", background:loading?"rgba(232,93,36,0.5)":"#e85d24", color:"white", border:"none", borderRadius:12, fontSize:15, fontWeight:800, cursor:loading?"not-allowed":"pointer", fontFamily:"inherit", display:"flex", alignItems:"center", justifyContent:"center", gap:8, marginTop:4 }}>
-            {loading ? "Signing in..." : <><ArrowRight style={{ width:18,height:18 }} /> Sign In</>}
+          <button
+            type="submit"
+            disabled={loading}
+            style={{ width:"100%",padding:"13px",borderRadius:12,background:"var(--brand)",border:"none",color:"#fff",fontSize:15,fontWeight:700,cursor:loading?"not-allowed":"pointer",fontFamily:"inherit",opacity:loading?0.75:1,boxShadow:"0 4px 14px rgba(234,88,12,0.4)",transition:"all 0.15s" }}
+          >
+            {loading ? "Signing in..." : "Sign In"}
           </button>
         </form>
 
+        <div style={{ marginTop:20, display:"flex", flexDirection:"column", gap:10, alignItems:"center" }}>
+          <Link to="/register" style={{ fontSize:13,color:"var(--text-muted)",textDecoration:"none" }}>
+            New business? <span style={{ color:"var(--brand)",fontWeight:700 }}>Start free trial</span>
+          </Link>
+          <Link to="/customer/login" style={{ fontSize:13,color:"var(--brand)",fontWeight:600,textDecoration:"none" }}>
+            Customer Portal
+          </Link>
+        </div>
       </div>
-
-      {/* Customer portal link */}
-      <button onClick={()=>navigate("/customer/login")}
-        style={{ marginTop:20, fontSize:13, fontWeight:600, color:"#e85d24", background:"none", border:"none", cursor:"pointer", fontFamily:"inherit", animation:"fadeUp 0.5s ease 0.2s both" }}>
-        Customer Portal â†’ 
-      </button>
     </div>
   );
 }
