@@ -11,11 +11,15 @@ const getDashboard = async (req, res) => {
     const invoices = invRes.data || [];
     const total_revenue = invoices.reduce((s,i) => s + Number(i.total_amount||0), 0);
     const low_stock = (proRes.data||[]).filter(p => Number(p.available_stock||0) < 5).length;
+    const inv = invoices.length;
+    const cus = (cusRes.data||[]).length;
+    const pro = (proRes.data||[]).length;
+    console.log("Dashboard response:", { total_revenue, inv, cus, pro });
     res.json({
       total_revenue, revenue: total_revenue,
-      total_invoices: invoices.length, invoices: invoices.length,
-      total_customers: (cusRes.data||[]).length, customers: (cusRes.data||[]).length,
-      total_products: (proRes.data||[]).length, products: (proRes.data||[]).length,
+      total_invoices: inv, invoices: inv, invoice_count: inv,
+      total_customers: cus, customers: cus, customer_count: cus,
+      total_products: pro, products: pro, product_count: pro,
       low_stock,
     });
   } catch (err) { res.status(500).json({ error: err.message }); }

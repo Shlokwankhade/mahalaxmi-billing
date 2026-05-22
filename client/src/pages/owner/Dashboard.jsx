@@ -66,9 +66,9 @@ export default function Dashboard() {
   };
 
   const revenue  = extractRevenue(stats);
-  const invCount = stats ? (Number(stats.total_invoices  || stats.invoices  || stats.invoice_count)  || 0) : 0;
-  const cusCount = stats ? (Number(stats.total_customers || stats.customers || stats.customer_count) || 0) : 0;
-  const proCount = stats ? (Number(stats.total_products  || stats.products  || stats.product_count)  || 0) : 0;
+  const invCount = stats ? (Number(stats.total_invoices || stats.invoices || stats.invoice_count || stats.invoiceCount) || 0) : 0;
+  const cusCount = stats ? (Number(stats.total_customers || stats.customers || stats.customer_count || stats.customerCount) || 0) : 0;
+  const proCount = stats ? (Number(stats.total_products || stats.products || stats.product_count || stats.productCount) || 0) : 0;
 
   const hour     = new Date().getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
