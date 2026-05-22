@@ -75,7 +75,7 @@ export default function OrderRequests() {
     setLoading(true);
     try {
       const res = await orderAPI.getAll();
-      setOrders(res.data.data || []);
+      const d = res.data; setOrders(Array.isArray(d) ? d : Array.isArray(d?.data) ? d.data : []);
     } catch { toast.error("Failed to load orders"); }
     finally { setLoading(false); }
   };
@@ -128,9 +128,9 @@ export default function OrderRequests() {
   const reject = async (id) => {
     try {
       await orderAPI.updateStatus(id, "rejected");
+      setOrders(prev => prev.map(o => o.id === id ? { ...o, status: "rejected" } : o));
       toast.success("Order rejected.");
-      load();
-    } catch(e) { toast.error(e.response?.data?.message || "Failed"); }
+    } catch(e) { toast.error(e.response?.data?.error || "Failed"); }
   };
 
   const tc  = dk ? "white" : "#111118";
