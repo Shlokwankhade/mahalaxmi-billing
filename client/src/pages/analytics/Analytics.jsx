@@ -131,8 +131,8 @@ export default function Analytics() {
             ))}
           </div>
 
-          {/* Chart + Inventory */}
-          <div style={{ display:"grid",gridTemplateColumns:"1fr",gap:window.innerWidth<768?8:12,marginBottom:window.innerWidth<768?8:12 }}>
+          {/* Chart + Inventory - chart hidden */}
+          <div style={{ display:"grid",gridTemplateColumns:"1fr",gap:window.innerWidth<768?8:12,marginBottom:window.innerWidth<768?8:12,display:'none' }}>
             {/* Revenue Bar Chart */}
             <div style={{ background:cbg,border:`0.5px solid ${cbr}`,borderRadius:14,padding:18 }}>
               <p style={{ fontSize:13,fontWeight:700,color:tc,margin:"0 0 16px",display:"none" }}>Monthly Revenue (Last 6 Months)</p>
