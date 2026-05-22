@@ -1,22 +1,24 @@
 ﻿{
   "name": "Mahalaxmi Mobile Accessories",
   "short_name": "Mahalaxmi",
-  "description": "Billing and inventory management for U&i mobile accessories distributors",
+  "description": "Billing and inventory management for Mahalaxmi Mobile Accessories",
   "start_url": "/",
-  "scope": "/",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
-  "background_color": "#060609",
-  "theme_color": "#e85d24",
-  "orientation": "portrait-primary",
-  "categories": ["business", "productivity", "finance"],
+  "background_color": "#ffffff",
+  "theme_color": "#ea580c",
+  "orientation": "portrait",
   "icons": [
-    { "src": "/logo.png", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
-  ],
-  "shortcuts": [
-    { "name": "New Invoice", "url": "/billing",   "description": "Create new invoice"  },
-    { "name": "Inventory",   "url": "/inventory", "description": "View inventory"      },
-    { "name": "Orders",      "url": "/orders",    "description": "View order requests" }
-  ],
-  "prefer_related_applications": false
+    {
+      "src": "/logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }

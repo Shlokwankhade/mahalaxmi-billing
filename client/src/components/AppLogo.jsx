@@ -1,17 +1,28 @@
 ﻿export function AppLogoIcon({ size = 40 }) {
   return (
-    <img
-      src="/logo.png"
-      alt="Mahalaxmi"
-      style={{
-        width: size,
-        height: size,
-        objectFit: "cover",
-        borderRadius: "50%",
-        display: "block",
-        flexShrink: 0,
-      }}
-    />
+    <div style={{
+      width: size,
+      height: size,
+      borderRadius: "50%",
+      overflow: "hidden",
+      flexShrink: 0,
+      background: "#fff",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      boxShadow: "0 2px 8px rgba(0,0,0,0.25)",
+    }}>
+      <img
+        src="/logo.png"
+        alt="Mahalaxmi"
+        style={{
+          width: "92%",
+          height: "92%",
+          objectFit: "contain",
+          display: "block",
+        }}
+      />
+    </div>
   );
 }
 
