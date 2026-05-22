@@ -2,8 +2,15 @@
   return (
     <img
       src="/logo.png"
-      alt="Mahalaxmi Mobile Accessories"
-      style={{ width:size, height:size, objectFit:"contain", borderRadius: size > 50 ? 16 : 10 }}
+      alt="Mahalaxmi"
+      style={{
+        width: size,
+        height: size,
+        objectFit: "cover",
+        borderRadius: "50%",
+        display: "block",
+        flexShrink: 0,
+      }}
     />
   );
 }

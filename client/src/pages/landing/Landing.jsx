@@ -245,7 +245,7 @@ export default function Landing() {
       <footer style={{ padding:isMobile?"24px 24px":"36px 52px",borderTop:`0.5px solid ${bdr}`,background:bg }}>
         <div style={{ maxWidth:1100,margin:"0 auto",display:"flex",alignItems:isMobile?"flex-start":"center",justifyContent:"space-between",flexDirection:isMobile?"column":"row",gap:isMobile?16:0 }}>
           <div style={{ display:"flex",alignItems:"center",gap:10 }}>
-            <AppLogoIcon size={30}/>
+            <AppLogoIcon size={120}/>
             <div>
               <p style={{ fontSize:13,fontWeight:800,color:tc,margin:0 }}>Mahalaxmi Mobile Accessories</p>
               <p style={{ fontSize:10,color:sc,margin:"2px 0 0" }}>U&i Authorised Distributor · Warud, Maharashtra</p>
