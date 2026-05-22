@@ -29,6 +29,12 @@ import CustomerInvoices from "./pages/customer-portal/CustomerInvoices";
 import CustomerOrders from "./pages/customer-portal/CustomerOrders";
 import CustomerAccount from "./pages/customer-portal/CustomerAccount";
 
+const PublicRoute = ({ children }) => {
+  const { isAuthenticated } = useAuthStore();
+  if (isAuthenticated) return <Navigate to="/dashboard" replace />;
+  return children;
+};
+
 const ProtectedRoute = ({ children }) => {
   const { isAuthenticated } = useAuthStore();
   return isAuthenticated ? children : <Navigate to="/login" replace />;
@@ -56,7 +62,7 @@ export default function App() {
       <Toaster position="top-right" toastOptions={{ duration:3000, style:toastStyle }} />
         <Routes>
           <Route path="/" element={<Landing />} />
-          <Route path="/login" element={<Login />} />
+          <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/customer/login" element={<CustomerLogin />} />
