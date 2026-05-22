@@ -46,7 +46,7 @@ const getDashboard = async (req, res) => {
       low_stock: lowStockCount,
     };
 
-    res.json(result);
+    res.json({ data: result });
   } catch (err) { res.status(500).json({ error: err.message }); }
 };
 
