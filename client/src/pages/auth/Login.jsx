@@ -2,6 +2,7 @@
 import { useNavigate, Link } from "react-router-dom";
 import useAuthStore from "../../store/authStore";
 import axios from "axios";
+import AppLogo from "../../components/AppLogo";
 
 const API = import.meta.env.VITE_API_URL || "https://mahalaxmi-billing-api.onrender.com/api";
 

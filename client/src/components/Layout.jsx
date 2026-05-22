@@ -1,4 +1,5 @@
-﻿import { useState, useEffect } from "react";
+﻿import AppLogo from "./AppLogo";
+import { useState, useEffect } from "react";
 import { Outlet, NavLink, useNavigate, useLocation } from "react-router-dom";
 import { LayoutDashboard, FileText, Package, Users, LogOut, ShoppingBag, DollarSign, ClipboardList, Menu, X, BarChart2, ChevronRight , Receipt } from "lucide-react";
 import { AppLogoIcon } from "./AppLogo";

@@ -11,7 +11,7 @@
   "orientation": "portrait-primary",
   "categories": ["business", "productivity", "finance"],
   "icons": [
-    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    { "src": "/logo.png", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ],
   "shortcuts": [
     { "name": "New Invoice", "url": "/billing",   "description": "Create new invoice"  },
