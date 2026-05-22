@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
@@ -74,7 +74,7 @@ export default function Login() {
           <div>
             <label style={{ fontSize:12, fontWeight:600, color:muted, display:"block", marginBottom:7 }}>Password</label>
             <div style={{ position:"relative" }}>
-              <input type={showPass?"text":"password"} placeholder="••••••••" className="li"
+              <input type={showPass?"text":"password"} placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" className="li"
                 style={{ width:"100%", background:inputBg, border:`0.5px solid ${inputBdr}`, borderRadius:10, padding:"13px 48px 13px 14px", fontSize:14, color:text, outline:"none", fontFamily:"inherit", transition:"all 0.2s" }}
                 {...register("password", { required:"Password required" })} />
               <button type="button" onClick={()=>setShowPass(!showPass)}
@@ -96,7 +96,7 @@ export default function Login() {
       {/* Customer portal link */}
       <button onClick={()=>navigate("/customer/login")}
         style={{ marginTop:20, fontSize:13, fontWeight:600, color:"#e85d24", background:"none", border:"none", cursor:"pointer", fontFamily:"inherit", animation:"fadeUp 0.5s ease 0.2s both" }}>
-        Customer Portal → 
+        Customer Portal â†’ 
       </button>
     </div>
   );

@@ -8,6 +8,7 @@ import PWAInstall from "./components/PWAInstall";
 
 import Landing from "./pages/landing/Landing";
 import Login from "./pages/auth/Login";
+import Signup from "./pages/auth/Signup";
 import Privacy from "./pages/legal/Privacy";
 import Terms from "./pages/legal/Terms";
 import CustomerLogin from "./pages/customer-portal/CustomerLogin";
@@ -62,7 +63,8 @@ export default function App() {
       <Toaster position="top-right" toastOptions={{ duration:3000, style:toastStyle }} />
         <Routes>
           <Route path="/" element={<Landing />} />
-          <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
+          <Route path="/register" element={<PublicRoute><Signup /></PublicRoute>} />
+        <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/customer/login" element={<CustomerLogin />} />
