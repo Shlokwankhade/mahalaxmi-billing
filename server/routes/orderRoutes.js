@@ -1,11 +1,16 @@
 ﻿const router = require("express").Router();
-const ctrl = require("../controllers/orderRequestController");
 const { protect } = require("../middleware/auth");
 const { customerProtect } = require("../middleware/customerAuth");
+const {
+  getAll,
+  getMy,
+  create,
+  updateStatus,
+} = require("../controllers/orderRequestController");
 
-router.get("/my",           customerProtect, ctrl.getMy);
-router.post("/",            customerProtect, ctrl.create);
-router.get("/",             protect,         ctrl.getAll);
-router.patch("/:id/status", protect,         ctrl.updateStatus);
+router.get("/my",           customerProtect, getMy);
+router.post("/",            customerProtect, create);
+router.get("/",             protect,         getAll);
+router.patch("/:id/status", protect,         updateStatus);
 
 module.exports = router;
