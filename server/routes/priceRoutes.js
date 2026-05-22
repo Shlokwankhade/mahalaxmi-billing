@@ -1,10 +1,12 @@
 ﻿const router = require("express").Router();
 const ctrl = require("../controllers/priceController");
-const { protect, ownerOnly } = require("../middleware/auth");
-router.use(protect, ownerOnly);
-router.get("/global", ctrl.getGlobalPrices);
-router.patch("/global/:productId", ctrl.updateGlobalPrice);
-router.get("/customer/:customer_id", ctrl.getCustomerPrices);
-router.post("/customer", ctrl.setCustomerPrice);
-router.delete("/customer/:customer_id/:product_id", ctrl.removeCustomerPrice);
+const { protect } = require("../middleware/auth");
+
+router.use(protect);
+router.get("/global",                          ctrl.getGlobal);
+router.patch("/global/:id",                    ctrl.updateGlobal);
+router.get("/customer/:id",                    ctrl.getCustomer);
+router.post("/customer",                       ctrl.setCustomer);
+router.delete("/customer/:cid/:pid",           ctrl.removeCustomer);
+
 module.exports = router;

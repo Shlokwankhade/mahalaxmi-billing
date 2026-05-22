@@ -1,8 +1,9 @@
 ﻿const router = require("express").Router();
-const ctrl = require("../controllers/reportsController");
-const { protect, ownerOnly } = require("../middleware/auth");
-router.use(protect, ownerOnly);
-router.get("/sales", ctrl.generateSalesReport);
-router.get("/stock", ctrl.generateStockReport);
-router.get("/dues", ctrl.generateDueReport);
+const { protect } = require("../middleware/auth");
+
+router.use(protect);
+router.get("/sales", (req, res) => res.json({ success:true, data:[] }));
+router.get("/stock", (req, res) => res.json({ success:true, data:[] }));
+router.get("/dues",  (req, res) => res.json({ success:true, data:[] }));
+
 module.exports = router;
