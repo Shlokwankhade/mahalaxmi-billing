@@ -60,7 +60,11 @@ const create = async (req, res) => {
 
 const updateStatus = async (req, res) => {
   try {
-    const { status, invoice_id } = req.body;
+    console.log('updateStatus body:', req.body, 'params:', req.params, 'user:', req.user?.id);
+    const status = req.body.status || req.body;
+    const invoice_id = req.body.invoice_id || null;
+
+    if (!status || typeof status !== 'string') return res.status(400).json({ error: 'Status required' });
 
     let { data, error } = await supabase
       .from('order_requests')
