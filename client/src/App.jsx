@@ -1,4 +1,4 @@
-﻿import { useEffect } from "react";
+﻿import { useEffect, lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import useAuthStore, { useCustomerAuthStore } from "./store/authStore";
@@ -13,13 +13,13 @@ import Terms from "./pages/legal/Terms";
 import CustomerLogin from "./pages/customer-portal/CustomerLogin";
 
 import Layout from "./components/Layout";
-import Dashboard from "./pages/owner/Dashboard";
-import CreateInvoice from "./pages/billing/CreateInvoice";
-import Invoices from "./pages/invoices/Invoices";
-import Inventory from "./pages/inventory/Inventory";
+const Dashboard = lazy(() => import("./pages/owner/Dashboard"));
+const CreateInvoice = lazy(() => import("./pages/billing/CreateInvoice"));
+const Invoices = lazy(() => import("./pages/invoices/Invoices"));
+const Inventory = lazy(() => import("./pages/inventory/Inventory"));
 import Customers from "./pages/customers/Customers";
 import PriceManager from "./pages/pricing/PriceManager";
-import Analytics from "./pages/analytics/Analytics";
+const Analytics = lazy(() => import("./pages/analytics/Analytics"));
 import ReceiptGenerator from "./pages/receipts/ReceiptGenerator";
 import OrderRequests from "./pages/orders/OrderRequests";
 
@@ -60,7 +60,7 @@ export default function App() {
       <BrowserRouter>
         <PWAInstall />
       <Toaster position="top-right" toastOptions={{ duration:3000, style:toastStyle }} />
-        <Routes>
+        <Suspense fallback={<div style={{display:"flex",alignItems:"center",justifyContent:"center",height:"100vh",background:"var(--bg)"}}><div style={{width:32,height:32,borderRadius:"50%",border:"3px solid #ea580c",borderTopColor:"transparent",animation:"spin 0.7s linear infinite"}}/><style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style></div>}><Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
           <Route path="/privacy" element={<Privacy />} />
@@ -88,7 +88,7 @@ export default function App() {
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        </Routes></Suspense>
       </BrowserRouter>
     </ErrorBoundary>
   );
