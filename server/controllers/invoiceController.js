@@ -256,16 +256,16 @@ exports.getInvoicePDF = async (req, res) => {
     // Payment status badge
     const statusLabel = invoice.payment_status === "paid" ? "FULLY PAID" : invoice.payment_status === "partial" ? "PARTIAL PAYMENT" : "PAYMENT PENDING";
     const statusColor = invoice.payment_status === "paid" ? "#16a34a" : invoice.payment_status === "partial" ? "#d97706" : ORANGE;
-    doc.rect(32, rowY-4, 220, 28).fill(invoice.payment_status==="paid"?"#dcfce7":ORANGE_LIGHT).stroke(statusColor);
+    doc.rect(32, rowY, 220, 28).fill(invoice.payment_status==="paid"?"#dcfce7":ORANGE_LIGHT).stroke(statusColor);
     doc.font("Helvetica-Bold").fontSize(11).fillColor(statusColor)
-       .text(statusLabel, 32, rowY+7, { width:220, align:"center" });
+       .text(statusLabel, 32, rowY+8, { width:220, align:"center" });
 
 
 
     // Notes
     if (invoice.notes) {
-      doc.font("Helvetica-Bold").fontSize(9).fillColor(ORANGE).text("NOTES", 32, rowY);
-      doc.font("Helvetica").fontSize(9).fillColor(MID_GRAY).text(invoice.notes, 32, rowY+13, { width:W-64 });
+      doc.font("Helvetica-Bold").fontSize(9).fillColor(ORANGE).text("NOTES", 32, rowY+44);
+      doc.font("Helvetica").fontSize(9).fillColor(MID_GRAY).text(invoice.notes, 32, rowY+58, { width:W-64 });
     }
 
     // ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ FOOTER ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬
