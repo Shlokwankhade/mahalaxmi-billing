@@ -29,7 +29,7 @@ function OrderDetailModal({ order, onClose, onConfirm, onReject }) {
                 <Package style={{ width:18,height:18,color:mc }}/>
               </div>
               <div style={{ flex:1 }}>
-                <p style={{ fontSize:13,fontWeight:700,color:tc,margin:0 }}>{item.product_name||item.name}</p>
+                <p style={{ fontSize:13,fontWeight:700,color:tc,margin:0 }}>{item.product_name || item.name || item.product_id?.slice(0,8) || "Product"}</p>
                 <p style={{ fontSize:11,color:mc,margin:"2px 0 0" }}>Qty: {item.quantity} × Rs.{item.unit_price||item.price||item.effective_price||0}</p>
               </div>
               <p style={{ fontSize:13,fontWeight:700,color:"#e85d24",margin:0 }}>Rs.{((item.quantity)*(item.unit_price||item.price||item.effective_price||0)).toFixed(0)}</p>
@@ -199,7 +199,7 @@ export default function OrderRequests() {
             <div style={{ background:dk?"rgba(255,255,255,0.03)":"rgba(0,0,0,0.03)", borderRadius:10, padding:"10px 12px", marginBottom:12 }}>
               {(order.items||[]).slice(0,3).map((item,j) => (
                 <div key={j} style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"3px 0" }}>
-                  <span style={{ fontSize:12, color:tc, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap", flex:1 }}>{item.product_name||item.name}</span>
+                  <span style={{ fontSize:12, color:tc, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap", flex:1 }}>{item.product_name || item.name || item.product_id?.slice(0,8) || "Product"}</span>
                   <span style={{ fontSize:12, color:mc, flexShrink:0, marginLeft:8 }}>×{item.quantity}</span>
                 </div>
               ))}
