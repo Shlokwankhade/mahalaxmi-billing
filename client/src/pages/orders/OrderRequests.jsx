@@ -30,9 +30,9 @@ function OrderDetailModal({ order, onClose, onConfirm, onReject }) {
               </div>
               <div style={{ flex:1 }}>
                 <p style={{ fontSize:13,fontWeight:700,color:tc,margin:0 }}>{item.product_name||item.name}</p>
-                <p style={{ fontSize:11,color:mc,margin:"2px 0 0" }}>Qty: {item.quantity} × Rs.{item.unit_price||item.price}</p>
+                <p style={{ fontSize:11,color:mc,margin:"2px 0 0" }}>Qty: {item.quantity} × Rs.{item.unit_price||item.price||item.effective_price||0}</p>
               </div>
-              <p style={{ fontSize:13,fontWeight:700,color:"#e85d24",margin:0 }}>Rs.{((item.quantity)*(item.unit_price||item.price)).toFixed(0)}</p>
+              <p style={{ fontSize:13,fontWeight:700,color:"#e85d24",margin:0 }}>Rs.{((item.quantity)*(item.unit_price||item.price||item.effective_price||0)).toFixed(0)}</p>
             </div>
           ))}
           <div style={{ display:"flex",justifyContent:"space-between",alignItems:"center",padding:"14px 0 0" }}>
@@ -92,13 +92,13 @@ export default function OrderRequests() {
       const invoiceItems = (o.items || []).map(item => ({
         product_id: item.product_id,
         quantity: item.quantity,
-        unit_price: item.unit_price,
+        unit_price: item.unit_price || item.price || item.effective_price || 0,
       }));
 
       const invoiceRes = await invoiceAPI.create({
         customer_id: o.customer_id,
         items: invoiceItems,
-        payment_method: "CASH",
+        payment_method: "cash",
         amount_paid: 0,
         notes: `Created from Order #${o.id.slice(-6).toUpperCase()}`,
       });
