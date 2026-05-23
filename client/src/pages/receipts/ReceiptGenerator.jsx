@@ -26,120 +26,117 @@ export default function ReceiptGenerator() {
     setGenerating(true);
     try {
       const doc = new jsPDF({ unit: "mm", format: "a4" });
-      const W = 210; const ML = 14; const MR = 188; const CW = 174;
+      const W = 210; const ML = 20; const MR = 190; const CW = 170;
       const rcp = makeRcp();
-
+      const now = new Date();
       const tc = (r,g,b) => doc.setTextColor(r,g,b);
       const fc = (r,g,b) => doc.setFillColor(r,g,b);
-      const dc = (r,g,b,w) => { doc.setDrawColor(r,g,b); doc.setLineWidth(w||0.3); };
+      const dc = (r,g,b,w) => { doc.setDrawColor(r,g,b); doc.setLineWidth(w||0.2); };
 
-      // HEADER - dark left, orange right
-      fc(15,23,42); doc.rect(0,0,W,45,"F");
-      fc(234,88,12); doc.rect(W-52,0,52,45,"F");
-      tc(255,255,255); doc.setFontSize(16); doc.setFont("helvetica","bold");
-      doc.text("Mahalaxmi Mobile Accessories", ML, 16);
-      tc(180,190,200); doc.setFontSize(8); doc.setFont("helvetica","normal");
-      doc.text("U&i Authorised Distributor", ML, 23);
-      doc.text("Warud, Maharashtra - 444906", ML, 29);
+      // HEADER
+      fc(13,20,38); doc.rect(0,0,W,52,"F");
+      fc(234,88,12); doc.rect(0,48,W,4,"F");
+      tc(255,255,255); doc.setFontSize(17); doc.setFont("helvetica","bold");
+      doc.text("Mahalaxmi Mobile Accessories", ML, 20);
+      tc(180,190,205); doc.setFontSize(8); doc.setFont("helvetica","normal");
+      doc.text("U&i Authorised Distributor  |  Warud, Maharashtra - 444906", ML, 28);
       doc.text("Ph: 9359540810  |  mahalaxmi@gmail.com", ML, 35);
-      tc(255,255,255); doc.setFontSize(18); doc.setFont("helvetica","bold");
-      doc.text("RECEIPT", W-26, 18, {align:"center"});
-      doc.setFontSize(9); doc.setFont("helvetica","normal");
-      doc.text(rcp, W-26, 28, {align:"center"});
-      doc.setFontSize(7.5);
-      doc.text(new Date().toLocaleDateString("en-IN"), W-26, 36, {align:"center"});
+      tc(234,88,12); doc.setFontSize(22); doc.setFont("helvetica","bold");
+      doc.text("RECEIPT", MR, 20, {align:"right"});
+      tc(255,255,255); doc.setFontSize(9); doc.setFont("helvetica","normal");
+      doc.text(rcp, MR, 29, {align:"right"});
+      tc(180,190,205); doc.setFontSize(8);
+      doc.text(now.toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"}), MR, 37, {align:"right"});
 
-      let y = 58;
+      let y = 68;
 
-      // BILL TO box
-      fc(255,247,243); dc(220,228,240,0.3); doc.rect(ML,y,85,34,"FD");
-      tc(234,88,12); doc.setFontSize(7); doc.setFont("helvetica","bold");
-      doc.text("CUSTOMER", ML+4, y+8, {charSpace:1});
-      tc(15,23,42); doc.setFontSize(13); doc.setFont("helvetica","bold");
-      doc.text(customerName||"Walk-in", ML+4, y+18, {maxWidth:77});
-      tc(107,114,128); doc.setFontSize(8); doc.setFont("helvetica","normal");
-      if(customerPhone) doc.text(customerPhone, ML+4, y+27);
+      // CUSTOMER INFO
+      tc(234,88,12); doc.setFontSize(7.5); doc.setFont("helvetica","bold");
+      doc.text("BILL TO", ML, y, {charSpace:1.5});
+      tc(13,20,38); doc.setFontSize(14); doc.setFont("helvetica","bold");
+      doc.text(customerName||"Walk-in Customer", ML, y+9);
+      tc(120,130,145); doc.setFontSize(8.5); doc.setFont("helvetica","normal");
+      if(customerPhone) doc.text(customerPhone, ML, y+17);
 
-      // INFO box
-      fc(248,249,250); dc(220,228,240,0.3); doc.rect(W-99,y,85,34,"FD");
-      [["Receipt No:", rcp],["Date:", new Date().toLocaleDateString("en-IN")],["Payment:", paymentMode]].forEach(([lbl,val],i) => {
-        const ry = y+9+(i*9);
-        tc(107,114,128); doc.setFontSize(8); doc.setFont("helvetica","normal"); doc.text(lbl, W-95, ry);
-        tc(15,23,42); doc.setFont("helvetica","bold"); doc.text(val, MR, ry, {align:"right"});
+      // RIGHT INFO
+      [["Receipt No", rcp],["Date", now.toLocaleDateString("en-IN")],["Payment", paymentMode]].forEach(([lbl,val],i) => {
+        const ry = y + (i*9);
+        tc(150,160,175); doc.setFontSize(7.5); doc.setFont("helvetica","normal"); doc.text(lbl, MR-60, ry+1);
+        tc(13,20,38); doc.setFont("helvetica","bold"); doc.setFontSize(8.5); doc.text(val, MR, ry+1, {align:"right"});
       });
 
-      y += 46;
+      y += 28;
+      dc(220,225,235,0.5); doc.line(ML,y,MR,y);
+      y += 10;
 
       // TABLE HEADER
-      fc(15,23,42); doc.rect(ML,y,CW,9,"F");
-      tc(234,88,12); doc.setFontSize(8); doc.setFont("helvetica","bold");
-      doc.text("#", ML+2, y+6);
-      doc.text("PRODUCT", ML+10, y+6);
-      doc.text("QTY", MR-50, y+6, {align:"right"});
-      doc.text("UNIT PRICE", MR-22, y+6, {align:"right"});
-      doc.text("AMOUNT", MR, y+6, {align:"right"});
-      y += 10;
+      tc(150,160,175); doc.setFontSize(7.5); doc.setFont("helvetica","bold");
+      doc.text("ITEM", ML, y, {charSpace:1});
+      doc.text("QTY", MR-62, y, {align:"right", charSpace:1});
+      doc.text("RATE", MR-30, y, {align:"right", charSpace:1});
+      doc.text("AMOUNT", MR, y, {align:"right", charSpace:1});
+      y += 4; dc(220,225,235,0.4); doc.line(ML,y,MR,y); y += 7;
 
       // TABLE ROWS
       filledItems.forEach((it,i) => {
         const amt = (Number(it.qty)||1) * Number(it.price);
-        if(i%2===1) { fc(248,249,250); doc.rect(ML,y,CW,9,"F"); }
-        dc(220,228,240,0.2); doc.line(ML,y+9,MR,y+9);
-        tc(107,114,128); doc.setFontSize(8); doc.setFont("helvetica","normal"); doc.text(String(i+1), ML+2, y+6);
-        tc(15,23,42); doc.setFont("helvetica","bold"); doc.setFontSize(9);
-        doc.text(it.name.length>34?it.name.slice(0,32)+"..":it.name, ML+10, y+6);
-        tc(107,114,128); doc.setFont("helvetica","normal"); doc.setFontSize(8);
-        doc.text(String(it.qty||1), MR-50, y+6, {align:"right"});
-        doc.text("Rs."+Number(it.price).toFixed(0), MR-22, y+6, {align:"right"});
-        tc(15,23,42); doc.setFont("helvetica","bold");
-        doc.text("Rs."+amt.toFixed(0), MR, y+6, {align:"right"});
-        y += 9;
+        if(i%2===1) { fc(248,250,252); doc.rect(ML-2,y-5,CW+4,9,"F"); }
+        tc(13,20,38); doc.setFont("helvetica","bold"); doc.setFontSize(9.5);
+        doc.text(it.name.length>38?it.name.slice(0,36)+"..":it.name, ML, y);
+        tc(100,112,130); doc.setFont("helvetica","normal"); doc.setFontSize(8.5);
+        doc.text(String(it.qty||1), MR-62, y, {align:"right"});
+        doc.text("Rs."+Number(it.price).toFixed(0), MR-30, y, {align:"right"});
+        tc(13,20,38); doc.setFont("helvetica","bold");
+        doc.text("Rs."+amt.toFixed(0), MR, y, {align:"right"});
+        y += 10;
       });
 
-      y += 6;
+      y += 4; dc(220,225,235,0.5); doc.line(ML,y,MR,y); y += 10;
 
-      // GRAND TOTAL bar
-      fc(15,23,42); doc.rect(MR-72,y,72,10,"F");
-      tc(255,255,255); doc.setFontSize(11); doc.setFont("helvetica","bold");
-      doc.text("GRAND TOTAL", MR-70, y+7);
-      doc.text("Rs."+total.toFixed(0), MR, y+7, {align:"right"});
-      y += 14;
+      // TOTALS
+      const totX = MR - 70;
+      tc(13,20,38); doc.setFontSize(11); doc.setFont("helvetica","bold");
+      doc.text("Total", totX, y);
+      doc.text("Rs."+total.toFixed(0), MR, y, {align:"right"});
+      y += 9;
 
-      // CHANGE/DUE row
       if(paid > 0) {
+        tc(120,130,145); doc.setFontSize(9); doc.setFont("helvetica","normal");
+        doc.text("Amount paid", totX, y);
+        tc(13,20,38); doc.setFont("helvetica","bold");
+        doc.text("Rs."+paid.toFixed(0), MR, y, {align:"right"});
+        y += 9;
         const isChange = change >= 0;
-        fc(...(isChange ? [220,252,231] : [255,247,243]));
-        dc(...(isChange ? [22,163,74] : [234,88,12]), 0.4);
-        doc.rect(MR-72,y,72,10,"FD");
-        tc(...(isChange ? [22,163,74] : [234,88,12]));
-        doc.setFontSize(10); doc.setFont("helvetica","bold");
-        doc.text(isChange?"CHANGE":"BALANCE DUE", MR-70, y+7);
-        doc.text("Rs."+Math.abs(change).toFixed(0), MR, y+7, {align:"right"});
-        y += 14;
+        const cr = isChange?22:(paid>0?220:234);
+        const cg = isChange?163:(paid>0?38:88);
+        const cb = isChange?74:(paid>0?38:12);
+        tc(cr,cg,cb); doc.setFontSize(10); doc.setFont("helvetica","bold");
+        doc.text(isChange?"Change":"Balance due", totX, y);
+        doc.text("Rs."+Math.abs(change).toFixed(0), MR, y, {align:"right"});
+        y += 9;
       }
 
-      // STATUS BADGE
+      y += 6; dc(220,225,235,0.5); doc.line(ML,y,MR,y); y += 10;
+
+      // STATUS
       const isPaid = paid >= total && paid > 0;
-      fc(...(isPaid ? [220,252,231] : [255,247,243]));
-      dc(...(isPaid ? [22,163,74] : [234,88,12]), 0.4);
-      doc.rect(ML,y,70,10,"FD");
-      tc(...(isPaid ? [22,163,74] : [234,88,12]));
-      doc.setFontSize(10); doc.setFont("helvetica","bold");
-      doc.text(isPaid?"FULLY PAID":paid>0?"PARTIAL PAYMENT":"PAYMENT PENDING", ML+35, y+7, {align:"center"});
-      y += 20;
+      const pr = isPaid?22:(paid>0?217:234);
+      const pg = isPaid?163:(paid>0?119:88);
+      const pb = isPaid?74:(paid>0?6:12);
+      tc(pr,pg,pb); doc.setFontSize(10); doc.setFont("helvetica","bold");
+      const statusText = isPaid?"FULLY PAID":paid>0?"PARTIAL PAYMENT":"PAYMENT PENDING";
+      doc.text(statusText, ML, y);
+      y += 16;
 
-      // FOOTER divider
-      dc(220,228,240,0.4); doc.line(ML,y,MR,y); y+=8;
-      tc(15,23,42); doc.setFontSize(11); doc.setFont("helvetica","bold");
+      // FOOTER
+      tc(180,190,205); doc.setFontSize(7.5); doc.setFont("helvetica","normal");
       doc.text("Thank you for your purchase!", W/2, y, {align:"center"});
-      y+=6; tc(107,114,128); doc.setFontSize(7); doc.setFont("helvetica","normal");
-      doc.text("Mahalaxmi Mobile Accessories  |  "+rcp, W/2, y, {align:"center"});
+      y += 6;
+      tc(210,215,225); doc.setFontSize(7);
+      doc.text("Mahalaxmi Mobile Accessories  .  "+rcp+"  .  "+now.toLocaleDateString("en-IN"), W/2, y, {align:"center"});
 
-      // Bottom bar
-      fc(15,23,42); doc.rect(0,282,W,12,"F");
-      fc(234,88,12); doc.rect(0,291,W,3,"F");
-      tc(180,190,200); doc.setFontSize(7);
-      doc.text("Warud, Maharashtra  |  9359540810  |  "+new Date().toLocaleDateString("en-IN"), W/2, 289, {align:"center"});
+      fc(234,88,12); doc.rect(0,290,W,4,"F");
+      fc(13,20,38); doc.rect(0,286,W,4,"F");
 
       doc.save("Receipt-"+rcp+".pdf");
     } catch(err) { alert("PDF error: "+err.message); }
@@ -157,7 +154,8 @@ export default function ReceiptGenerator() {
     window.open("https://wa.me/"+(customerPhone?customerPhone.replace(/\D/g,""):"")+"?text="+encodeURIComponent(msg),"_blank");
   };
 
-  const V = { page:{padding:"20px 14px",minHeight:"100%",background:"var(--bg)",fontFamily:"Inter,system-ui,sans-serif"},
+  const V = {
+    page:{padding:"20px 14px",minHeight:"100%",background:"var(--bg)",fontFamily:"Inter,system-ui,sans-serif"},
     card:{background:"var(--bg-card)",border:"0.5px solid var(--border)",borderRadius:16,padding:"16px",marginBottom:14},
     lbl:{fontSize:11,fontWeight:700,color:"var(--text-muted)",textTransform:"uppercase",letterSpacing:"0.06em",marginBottom:6,display:"block"},
     inp:{width:"100%",background:"var(--bg-input)",border:"0.5px solid var(--border-md)",borderRadius:10,padding:"12px 14px",color:"var(--text)",fontSize:15,outline:"none",boxSizing:"border-box",fontFamily:"inherit"},
@@ -168,8 +166,6 @@ export default function ReceiptGenerator() {
 
   return (
     <div style={V.page}>
-
-      {/* Header */}
       <div style={{marginBottom:20}}>
         <h1 style={{fontSize:22,fontWeight:800,color:"var(--text)",margin:0}}>Receipt Generator</h1>
         <p style={{fontSize:12,color:"var(--text-muted)",margin:"4px 0 0"}}>
@@ -178,11 +174,10 @@ export default function ReceiptGenerator() {
         </p>
       </div>
 
-      {/* Stat cards */}
       <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:10,marginBottom:16}}>
         {[
-          {label:"Items",  val:filledItems.length,  color:"var(--brand)",  bg:"var(--brand-bg)",  bdr:"var(--brand-border)"},
-          {label:"Total",  val:"Rs."+total.toLocaleString("en-IN"), color:"var(--info)", bg:"var(--info-bg)", bdr:"var(--info-bdr)"},
+          {label:"Items", val:filledItems.length, color:"var(--brand)", bg:"var(--brand-bg)", bdr:"var(--brand-border)"},
+          {label:"Total", val:"Rs."+total.toLocaleString("en-IN"), color:"var(--info)", bg:"var(--info-bg)", bdr:"var(--info-bdr)"},
           {label:paid>0&&change>=0?"Change":paid>0?"Due":"Balance",
            val:paid>0?"Rs."+Math.abs(change).toFixed(0):"Rs.0",
            color:paid>0&&change>=0?"var(--success)":paid>0?"var(--danger)":"var(--text-muted)",
@@ -196,7 +191,6 @@ export default function ReceiptGenerator() {
         ))}
       </div>
 
-      {/* Customer */}
       <div style={V.card}>
         <div style={V.secBar}><div style={V.dot}/><span style={V.sec}>Customer Info</span></div>
         <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,marginBottom:12}}>
@@ -211,28 +205,19 @@ export default function ReceiptGenerator() {
               border:paymentMode===m?"none":"0.5px solid var(--border-md)",
               background:paymentMode===m?"var(--brand)":"var(--bg-input)",
               color:paymentMode===m?"#fff":"var(--text-sub)",
-              boxShadow:paymentMode===m?"0 4px 14px rgba(234,88,12,0.3)":"none",
             }}>{m}</button>
           ))}
         </div>
       </div>
 
-      {/* Items */}
       <div style={V.card}>
         <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:14}}>
           <div style={V.secBar}><div style={V.dot}/><span style={V.sec}>Items</span></div>
-          <span style={{fontSize:12,color:"var(--text-muted)",background:"var(--bg-input)",border:"0.5px solid var(--border-md)",padding:"4px 12px",borderRadius:99,fontWeight:700}}>
-            {filledItems.length} filled
-          </span>
         </div>
         <div style={{display:"flex",flexDirection:"column",gap:10}}>
           {items.map((it,i)=>(
             <div key={i} style={{background:"var(--bg-input)",border:"0.5px solid var(--border-md)",borderRadius:14,padding:"14px"}}>
-              <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:8}}>
-                <span style={{fontSize:10,fontWeight:700,color:"var(--text-muted)",textTransform:"uppercase",letterSpacing:"0.05em"}}>Product / Item</span>
-                {it.name&&it.price&&<span style={{fontSize:14,fontWeight:800,color:"var(--brand)"}}>Rs.{((Number(it.qty)||1)*Number(it.price)).toFixed(0)}</span>}
-              </div>
-              <input style={{...V.inp,fontSize:16,fontWeight:600,marginBottom:10}} placeholder="e.g. Charger 65W, Cover, Cable..." value={it.name} onChange={(e)=>updateItem(i,"name",e.target.value)}/>
+              <input style={{...V.inp,fontSize:16,fontWeight:600,marginBottom:10}} placeholder="e.g. Charger 65W, Cover..." value={it.name} onChange={(e)=>updateItem(i,"name",e.target.value)}/>
               <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,marginBottom:items.length>1?10:0}}>
                 <div>
                   <span style={{fontSize:10,fontWeight:700,color:"var(--text-muted)",textTransform:"uppercase",letterSpacing:"0.05em",display:"block",marginBottom:5}}>QTY</span>
@@ -250,8 +235,6 @@ export default function ReceiptGenerator() {
             </div>
           ))}
         </div>
-
-        {/* Live breakdown */}
         {filledItems.length>0&&(
           <div style={{marginTop:12,borderRadius:12,border:"0.5px solid var(--border-md)",overflow:"hidden"}}>
             {filledItems.map((it,i)=>(
@@ -266,14 +249,9 @@ export default function ReceiptGenerator() {
             </div>
           </div>
         )}
-        <button onClick={addItem}
-          style={{marginTop:12,width:"100%",border:"1.5px dashed var(--border-md)",background:"transparent",borderRadius:12,padding:"14px 0",color:"var(--text-muted)",fontSize:14,cursor:"pointer",fontFamily:"inherit",fontWeight:700}}
-          onMouseEnter={(e)=>{e.currentTarget.style.borderColor="var(--brand)";e.currentTarget.style.color="var(--brand)";}}
-          onMouseLeave={(e)=>{e.currentTarget.style.borderColor="var(--border-md)";e.currentTarget.style.color="var(--text-muted)";}}
-        >+ Add Item</button>
+        <button onClick={addItem} style={{marginTop:12,width:"100%",border:"1.5px dashed var(--border-md)",background:"transparent",borderRadius:12,padding:"14px 0",color:"var(--text-muted)",fontSize:14,cursor:"pointer",fontFamily:"inherit",fontWeight:700}}>+ Add Item</button>
       </div>
 
-      {/* Amount paid */}
       <div style={V.card}>
         <div style={V.secBar}><div style={V.dot}/><span style={V.sec}>Amount Paid</span></div>
         <div style={{position:"relative"}}>
@@ -293,81 +271,16 @@ export default function ReceiptGenerator() {
         )}
       </div>
 
-      {/* ── TOTAL BILL — rich card like Invoices ── */}
-      <div style={{
-        background:"var(--bg-card)", border:"0.5px solid var(--border)",
-        borderRadius:18, overflow:"hidden", marginBottom:14,
-        boxShadow:"0 4px 20px rgba(0,0,0,0.15)",
-      }}>
-        {/* top orange stripe */}
-        <div style={{height:4,background:"linear-gradient(90deg,#ea580c,#f97316)"}}/>
-        <div style={{padding:"20px 20px 0"}}>
-          <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",marginBottom:16}}>
-            <div>
-              <p style={{fontSize:11,color:"var(--text-muted)",fontWeight:700,textTransform:"uppercase",letterSpacing:"0.08em",margin:"0 0 6px"}}>Total Bill</p>
-              <p style={{fontSize:38,fontWeight:900,color:"var(--text)",letterSpacing:"-1.5px",margin:0,lineHeight:1}}>Rs.{total.toLocaleString("en-IN")}</p>
-              {paid>0&&<p style={{fontSize:12,color:"var(--text-muted)",margin:"6px 0 0"}}>Paid Rs.{paid.toFixed(0)} {change>=0?"· Change Rs."+change.toFixed(0):"· Due Rs."+Math.abs(change).toFixed(0)}</p>}
-            </div>
-            <span style={{background:"var(--brand)",color:"#fff",padding:"8px 16px",borderRadius:99,fontSize:13,fontWeight:700,flexShrink:0,boxShadow:"0 4px 12px rgba(234,88,12,0.4)"}}>{paymentMode}</span>
-          </div>
-        </div>
-        {/* bottom row — stat pills like invoice card */}
-        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",borderTop:"0.5px solid var(--border)"}}>
-          {[
-            {lbl:"Items", val:filledItems.length, c:"var(--text)"},
-            {lbl:"Total",  val:"Rs."+total.toFixed(0), c:"var(--brand)"},
-            {lbl: paid>0&&change>=0?"Change":paid>0?"Due":"Unpaid",
-             val: paid>0?"Rs."+Math.abs(change).toFixed(0):"—",
-             c: paid>0&&change>=0?"var(--success)":paid>0?"var(--danger)":"var(--text-muted)"},
-          ].map((p,i)=>(
-            <div key={i} style={{padding:"12px 14px",borderRight:i<2?"0.5px solid var(--border)":"none",textAlign:"center"}}>
-              <p style={{fontSize:10,color:"var(--text-muted)",fontWeight:600,textTransform:"uppercase",letterSpacing:"0.05em",margin:"0 0 4px"}}>{p.lbl}</p>
-              <p style={{fontSize:14,fontWeight:800,color:p.c,margin:0}}>{p.val}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* ── BUTTONS — exact Invoices PDF + WhatsApp style ── */}
       <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,marginBottom:24}}>
-
-        {/* PDF — matches Invoices PDF button: icon + label, bordered card style */}
-        <button onClick={generatePDF} disabled={generating||!filledItems.length} style={{
-          padding:"0", borderRadius:14, overflow:"hidden",
-          border:"0.5px solid var(--border-md)",
-          background:"var(--bg-card)",
-          cursor:filledItems.length?"pointer":"not-allowed",
-          opacity:filledItems.length?1:0.4,
-          fontFamily:"inherit",
-        }}>
-          <div style={{background:"rgba(239,68,68,0.12)",padding:"14px 0",display:"flex",alignItems:"center",justifyContent:"center",gap:10}}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
-              <line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/>
-            </svg>
-            <span style={{fontSize:15,fontWeight:700,color:"#ef4444"}}>{generating?"Saving...":"PDF"}</span>
-          </div>
+        <button onClick={generatePDF} disabled={generating||!filledItems.length} style={{padding:"14px",borderRadius:14,border:"0.5px solid var(--border-md)",background:"var(--bg-card)",cursor:filledItems.length?"pointer":"not-allowed",opacity:filledItems.length?1:0.4,fontFamily:"inherit",display:"flex",alignItems:"center",justifyContent:"center",gap:10}}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>
+          <span style={{fontSize:15,fontWeight:700,color:"#ef4444"}}>{generating?"Saving...":"PDF"}</span>
         </button>
-
-        {/* WhatsApp — rich green with icon */}
-        <button onClick={shareWhatsApp} disabled={!filledItems.length} style={{
-          padding:"0", borderRadius:14, overflow:"hidden",
-          border:"none", background:"#25d366",
-          cursor:filledItems.length?"pointer":"not-allowed",
-          opacity:filledItems.length?1:0.4,
-          fontFamily:"inherit",
-          boxShadow:"0 6px 20px rgba(37,211,102,0.4)",
-        }}>
-          <div style={{padding:"14px 0",display:"flex",alignItems:"center",justifyContent:"center",gap:10}}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="#fff">
-              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/>
-            </svg>
-            <span style={{fontSize:15,fontWeight:700,color:"#fff"}}>WhatsApp</span>
-          </div>
+        <button onClick={shareWhatsApp} disabled={!filledItems.length} style={{padding:"14px",borderRadius:14,border:"none",background:"#25d366",cursor:filledItems.length?"pointer":"not-allowed",opacity:filledItems.length?1:0.4,fontFamily:"inherit",display:"flex",alignItems:"center",justifyContent:"center",gap:10,boxShadow:"0 4px 14px rgba(37,211,102,0.35)"}}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.941 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+          <span style={{fontSize:15,fontWeight:700,color:"#fff"}}>WhatsApp</span>
         </button>
-
       </div>
-
     </div>
   );
 }
