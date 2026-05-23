@@ -21,8 +21,11 @@ const getMy = async (req, res) => {
 
 const create = async (req, res) => {
   try {
-    const { items, total_amount, notes } = req.body;
+    const { items, notes } = req.body;
     if (!items || !items.length) return res.status(400).json({ error: 'Items required' });
+    // Calculate total from items if not provided
+    const total_amount = req.body.total_amount ||
+      items.reduce((s, i) => s + (Number(i.quantity||1) * Number(i.unit_price||i.price||0)), 0);
 
     const customerId = req.customer.customer_id;
 
