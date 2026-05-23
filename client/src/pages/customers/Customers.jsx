@@ -7,7 +7,7 @@ import toast from "react-hot-toast";
 function AddCustomerModal({ onClose, onSave }) {
   const { theme } = useThemeStore();
   const dk = theme === "dark";
-  const [form, setForm] = useState({ name:"", phone:"", email:"", shop_name:"", city:"", address:"", type:"retailer" });
+  const [form, setForm] = useState({ name:"", phone:"", email:"", shop_name:"", city:"", address:"", type:"retail" });
   const [loading, setLoading] = useState(false);
   const cbg = dk?"#111120":"#fff"; const cbr = dk?"rgba(255,255,255,0.08)":"rgba(0,0,0,0.08)"; const tc = dk?"white":"#111118"; const mc = dk?"rgba(255,255,255,0.4)":"#8888a8";
 
@@ -36,8 +36,8 @@ function AddCustomerModal({ onClose, onSave }) {
           <div>
             <label style={{ fontSize:12,fontWeight:600,color:mc,display:"block",marginBottom:6 }}>Type</label>
             <select className="input" value={form.type} onChange={e=>setForm({...form,type:e.target.value})} style={{ fontSize:15 }}>
-              <option value="retailer">Retailer</option>
-              <option value="wholesaler">Wholesaler</option>
+              <option value="retail">Retailer</option>
+              <option value="wholesale">Wholesaler</option>
             </select>
           </div>
         </div>
