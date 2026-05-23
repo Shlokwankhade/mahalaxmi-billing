@@ -23,9 +23,20 @@ const create = async (req, res) => {
   try {
     const { items, notes } = req.body;
     if (!items || !items.length) return res.status(400).json({ error: 'Items required' });
-    // Calculate total from items if not provided
+
+    // Enrich items with product details and calculate total
+    const enrichedItems = await Promise.all(items.map(async (item) => {
+      if (item.unit_price && item.product_name) return item;
+      const { data: product } = await supabase.from('products').select('name,selling_price').eq('id', item.product_id).single();
+      return {
+        ...item,
+        product_name: item.product_name || product?.name || 'Unknown',
+        unit_price: item.unit_price || item.price || item.effective_price || product?.selling_price || 0,
+      };
+    }));
+
     const total_amount = req.body.total_amount ||
-      items.reduce((s, i) => s + (Number(i.quantity||1) * Number(i.unit_price||i.price||0)), 0);
+      enrichedItems.reduce((s, i) => s + (Number(i.quantity||1) * Number(i.unit_price||0)), 0);
 
     const customerId = req.customer.customer_id;
 
@@ -41,7 +52,7 @@ const create = async (req, res) => {
         customer_id:   customerId,
         customer_name: customer?.shop_name || customer?.name || 'Unknown',
         user_id:       customer?.user_id,
-        items,
+        items: enrichedItems,
         total_amount,
         notes,
         status: 'pending'
