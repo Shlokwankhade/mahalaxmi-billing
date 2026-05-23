@@ -36,7 +36,7 @@ exports.createInvoice = async (req, res) => {
     // Generate invoice number
     const { count } = await supabase.from("invoices").select("*", { count:"exact", head:true });
     const invoice_number = `MAA-${String((count||0)+1).padStart(4,"0")}`;
-
+      invoice_number, customer_id, customer_name:customer.name, user_id:req.user.id,
     // Create invoice
     const { data:invoice, error } = await supabase.from("invoices").insert({
       invoice_number, customer_id, customer_name:customer.name,
