@@ -25,85 +25,126 @@ export default function ReceiptGenerator() {
     if (!filledItems.length) return;
     setGenerating(true);
     try {
-      const doc = new jsPDF({ unit: "mm", format: "a5" });
-      const W = doc.internal.pageSize.getWidth();
-      const H = doc.internal.pageSize.getHeight();
-      const ML = 10, MR = W - 10, CW = W - 20;
+      const doc = new jsPDF({ unit: "mm", format: "a4" });
+      const W = 210; const ML = 14; const MR = W - 14; const CW = W - 28;
       const rcp = makeRcp();
-      let y = 0;
-      const tc=(r,g,b)=>doc.setTextColor(r,g,b);
-      const fc=(r,g,b)=>doc.setFillColor(r,g,b);
-      const dc=(r,g,b,w)=>{doc.setDrawColor(r,g,b);doc.setLineWidth(w||0.3);};
-      fc(255,255,255);doc.rect(0,0,W,H,"F");
-      fc(15,23,42);doc.rect(0,0,W,34,"F");
-      fc(234,88,12);doc.rect(0,0,4,34,"F");
-      fc(234,88,12);doc.rect(0,31,W,3,"F");
-      tc(255,255,255);doc.setFontSize(15);doc.setFont("helvetica","bold");
-      doc.text("Mahalaxmi Mobile Accessories",W/2,15,{align:"center"});
-      tc(156,163,175);doc.setFontSize(8);doc.setFont("helvetica","normal");
-      doc.text("Walk-in Receipt",W/2,24,{align:"center"});
-      y=42;
-      tc(234,88,12);doc.setFontSize(8);doc.setFont("helvetica","bold");
-      doc.text(rcp,ML,y);
-      tc(156,163,175);doc.setFont("helvetica","normal");doc.setFontSize(7.5);
-      doc.text(new Date().toLocaleString("en-IN"),MR,y,{align:"right"});
-      y+=3;dc(220,228,240,0.4);doc.line(ML,y,MR,y);y+=7;
-      const kvRow=(label,value,vR,vG,vB)=>{
-        tc(156,163,175);doc.setFontSize(8);doc.setFont("helvetica","normal");doc.text(label,ML,y);
-        tc(vR,vG,vB);doc.setFont("helvetica","bold");doc.text(value,MR,y,{align:"right"});
-        y+=4;dc(235,238,244,0.25);doc.line(ML,y,MR,y);y+=5;
-      };
-      if(customerName)  kvRow("Customer",customerName,15,23,42);
-      if(customerPhone) kvRow("Phone",customerPhone,15,23,42);
-      kvRow("Payment Mode",paymentMode,234,88,12);
-      y+=2;
-      const XN=ML+2,XQ=MR-46,XR=MR-22,XA=MR;
-      fc(15,23,42);doc.rect(ML,y,CW,9,"F");
-      tc(234,88,12);doc.setFontSize(7.5);doc.setFont("helvetica","bold");
-      doc.text("ITEM",XN,y+6);doc.text("QTY",XQ,y+6,{align:"right"});
-      doc.text("RATE",XR,y+6,{align:"right"});doc.text("AMOUNT",XA,y+6,{align:"right"});
-      y+=10;
-      filledItems.forEach((it,idx)=>{
-        const amt=(Number(it.qty)||1)*Number(it.price);const rh=9;
-        if(idx%2===1){fc(247,248,250);doc.rect(ML,y,CW,rh,"F");}
-        dc(228,233,242,0.2);doc.line(ML,y+rh,MR,y+rh);
-        const nm=it.name.length>28?it.name.slice(0,26)+"..":it.name;
-        tc(15,23,42);doc.setFontSize(9);doc.setFont("helvetica","bold");doc.text(nm,XN,y+6);
-        tc(107,114,128);doc.setFont("helvetica","normal");doc.setFontSize(8.5);
-        doc.text(String(it.qty||1),XQ,y+6,{align:"right"});
-        doc.text("Rs."+Number(it.price).toFixed(0),XR,y+6,{align:"right"});
-        tc(15,23,42);doc.setFont("helvetica","bold");
-        doc.text("Rs."+amt.toFixed(0),XA,y+6,{align:"right"});
-        y+=rh;
+      const DARK = [15,23,42]; const ORANGE = [234,88,12]; const WHITE = [255,255,255];
+      const GRAY = [107,114,128]; const LIGHT = [248,249,250]; const BORDER = [220,228,240];
+      const ORANGE_LIGHT = [255,247,243]; const GREEN = [22,163,74]; const GREEN_BG = [220,252,231];
+
+      const tc = (r,g,b) => doc.setTextColor(r,g,b);
+      const fc = (r,g,b) => doc.setFillColor(r,g,b);
+      const dc = (r,g,b,w) => { doc.setDrawColor(r,g,b); doc.setLineWidth(w||0.3); };
+
+      // ── HEADER ──
+      fc(...DARK); doc.rect(0,0,W,45,"F");
+      fc(...ORANGE); doc.rect(W-52,0,52,45,"F");
+      tc(...WHITE); doc.setFontSize(16); doc.setFont("helvetica","bold");
+      doc.text("Mahalaxmi Mobile Accessories", ML, 16);
+      doc.setFontSize(8); doc.setFont("helvetica","normal"); tc(180,190,200);
+      doc.text("U&i Authorised Distributor", ML, 24);
+      doc.text("Warud, Maharashtra - 444906", ML, 30);
+      doc.text("Ph: 9359540810  |  mahalaxmi@gmail.com", ML, 36);
+      // right orange block
+      tc(...WHITE); doc.setFontSize(18); doc.setFont("helvetica","bold");
+      doc.text("RECEIPT", W-26, 18, { align:"center" });
+      doc.setFontSize(10); doc.setFont("helvetica","normal");
+      doc.text(rcp, W-26, 28, { align:"center" });
+      doc.setFontSize(8);
+      doc.text(new Date().toLocaleDateString("en-IN"), W-26, 36, { align:"center" });
+
+      let y = 58;
+
+      // ── BILL TO + INFO ──
+      fc(...ORANGE_LIGHT); dc(...BORDER,0.3); doc.rect(ML,y,85,36,"FD");
+      tc(...ORANGE); doc.setFontSize(7); doc.setFont("helvetica","bold");
+      doc.text("CUSTOMER", ML+4, y+9, { charSpace:1 });
+      tc(...DARK); doc.setFontSize(13); doc.setFont("helvetica","bold");
+      doc.text(customerName||"Walk-in Customer", ML+4, y+19, { maxWidth:77 });
+      tc(...GRAY); doc.setFontSize(8); doc.setFont("helvetica","normal");
+      if(customerPhone) doc.text(customerPhone, ML+4, y+28);
+
+      fc(...LIGHT); dc(...BORDER,0.3); doc.rect(W-99,y,85,36,"FD");
+      const infoRows = [["Receipt No:", rcp], ["Date:", new Date().toLocaleDateString("en-IN")], ["Payment:", paymentMode]];
+      infoRows.forEach(([lbl,val],i) => {
+        const ry = y+10+(i*9);
+        tc(...GRAY); doc.setFontSize(8); doc.setFont("helvetica","normal"); doc.text(lbl, W-95, ry);
+        tc(...DARK); doc.setFont("helvetica","bold"); doc.text(val, W-16, ry, { align:"right" });
       });
-      fc(234,88,12);doc.rect(ML,y,CW,11,"F");
-      tc(255,255,255);doc.setFontSize(10.5);doc.setFont("helvetica","bold");
-      doc.text("TOTAL",XN,y+7.5);doc.text("Rs."+total.toFixed(0),XA,y+7.5,{align:"right"});
-      y+=14;
-      if(paid>0){
-        const ph=28;fc(249,250,252);dc(220,228,240,0.3);doc.roundedRect(ML,y,CW,ph,2,2,"FD");
-        let py=y+9;
-        const pRow=(label,value,vR,vG,vB)=>{
-          tc(156,163,175);doc.setFontSize(8);doc.setFont("helvetica","normal");doc.text(label,ML+3,py);
-          tc(vR,vG,vB);doc.setFont("helvetica","bold");doc.setFontSize(9);doc.text(value,MR-2,py,{align:"right"});
-          py+=11;
-        };
-        pRow("Amount Paid","Rs."+paid.toFixed(0),15,23,42);
-        if(change>=0)pRow("Change to Return","Rs."+change.toFixed(0),22,163,74);
-        else pRow("Balance Due","Rs."+Math.abs(change).toFixed(0),185,28,28);
-        y+=ph+8;
-      }else{y+=4;}
-      dc(220,228,240,0.4);doc.line(ML,y,MR,y);y+=8;
-      tc(15,23,42);doc.setFontSize(10);doc.setFont("helvetica","bold");
-      doc.text("Thank you for your purchase!",W/2,y,{align:"center"});
-      y+=6;tc(156,163,175);doc.setFontSize(7);doc.setFont("helvetica","normal");
-      doc.text("Mahalaxmi Mobile Accessories  |  "+rcp,W/2,y,{align:"center"});
-      fc(15,23,42);doc.rect(0,H-12,W,12,"F");
-      fc(234,88,12);doc.rect(0,H-3,W,3,"F");
-      tc(156,163,175);doc.setFontSize(7);
-      doc.text(new Date().toLocaleDateString("en-IN")+"  |  "+rcp,W/2,H-6,{align:"center"});
+
+      y += 48;
+
+      // ── TABLE HEADER ──
+      fc(...DARK); doc.rect(ML,y,CW,9,"F");
+      tc(...ORANGE); doc.setFontSize(8); doc.setFont("helvetica","bold");
+      const XN=ML+3; const XQ=MR-52; const XR=MR-24; const XA=MR;
+      doc.text("#", ML+1, y+6); doc.text("PRODUCT", XN+6, y+6);
+      doc.text("QTY", XQ, y+6, { align:"right" });
+      doc.text("UNIT PRICE", XR, y+6, { align:"right" });
+      doc.text("AMOUNT", XA, y+6, { align:"right" });
+      y += 10;
+
+      // ── TABLE ROWS ──
+      filledItems.forEach((it,i) => {
+        const amt = (Number(it.qty)||1) * Number(it.price);
+        if(i%2===1) { fc(...LIGHT); doc.rect(ML,y,CW,9,"F"); }
+        dc(...BORDER,0.2); doc.line(ML,y+9,MR,y+9);
+        tc(...GRAY); doc.setFontSize(8); doc.setFont("helvetica","normal"); doc.text(String(i+1), ML+2, y+6);
+        tc(...DARK); doc.setFont("helvetica","bold"); doc.setFontSize(9);
+        doc.text(it.name.length>35?it.name.slice(0,33)+"..":it.name, XN+6, y+6);
+        tc(...GRAY); doc.setFont("helvetica","normal"); doc.setFontSize(8);
+        doc.text(String(it.qty||1), XQ, y+6, { align:"right" });
+        doc.text("Rs."+Number(it.price).toFixed(0), XR, y+6, { align:"right" });
+        tc(...DARK); doc.setFont("helvetica","bold");
+        doc.text("Rs."+amt.toFixed(0), XA, y+6, { align:"right" });
+        y += 9;
+      });
+
+      y += 8;
+
+      // ── TOTALS ──
+      const TOT_X = MR - 70; const TOT_W = 70;
+      fc(...DARK); doc.rect(TOT_X,y,TOT_W,10,"F");
+      tc(...WHITE); doc.setFontSize(11); doc.setFont("helvetica","bold");
+      doc.text("GRAND TOTAL", TOT_X+3, y+7);
+      doc.text("Rs."+total.toFixed(0), MR, y+7, { align:"right" });
+      y += 14;
+
+      // payment row
+      if(paid > 0) {
+        fc(...(change>=0 ? GREEN_BG : ORANGE_LIGHT));
+        dc(...(change>=0 ? GREEN : ORANGE),0.4);
+        doc.rect(TOT_X,y,TOT_W,10,"FD");
+        tc(...(change>=0 ? GREEN : ORANGE)); doc.setFontSize(10); doc.setFont("helvetica","bold");
+        doc.text(change>=0?"CHANGE":"BALANCE DUE", TOT_X+3, y+7);
+        doc.text("Rs."+Math.abs(change).toFixed(0), MR, y+7, { align:"right" });
+        y += 14;
+      }
+
+      // paid badge
+      fc(...(paid>=total && paid>0 ? GREEN_BG : ORANGE_LIGHT));
+      dc(...(paid>=total && paid>0 ? GREEN : ORANGE),0.4);
+      doc.rect(ML,y,70,10,"FD");
+      tc(...(paid>=total && paid>0 ? GREEN : ORANGE));
+      doc.setFontSize(10); doc.setFont("helvetica","bold");
+      doc.text(paid>=total && paid>0 ? "FULLY PAID" : paid>0 ? "PARTIAL PAYMENT" : "PAYMENT PENDING", ML+35, y+7, { align:"center" });
+      y += 20;
+
+      // ── FOOTER ──
+      dc(...BORDER,0.3); doc.line(ML,y,MR,y); y+=8;
+      tc(...DARK); doc.setFontSize(11); doc.setFont("helvetica","bold");
+      doc.text("Thank you for your purchase!", W/2, y, { align:"center" });
+      y+=6; tc(...GRAY); doc.setFontSize(7); doc.setFont("helvetica","normal");
+      doc.text("Mahalaxmi Mobile Accessories  |  "+rcp, W/2, y, { align:"center" });
+
+      // dark footer bar
+      fc(...DARK); doc.rect(0,285,W,12,"F");
+      fc(...ORANGE); doc.rect(0,294,W,3,"F");
+      tc(180,190,200); doc.setFontSize(7);
+      doc.text("Warud, Maharashtra  |  9359540810  |  "+new Date().toLocaleDateString("en-IN"), W/2, 291, { align:"center" });
+
       doc.save("Receipt-"+rcp+".pdf");
-    }catch(err){alert("PDF error: "+err.message);}
+    } catch(err) { alert("PDF error: "+err.message); }
     setGenerating(false);
   };
 
