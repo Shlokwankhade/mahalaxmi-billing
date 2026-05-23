@@ -22,32 +22,43 @@ const getMy = async (req, res) => {
 const create = async (req, res) => {
   try {
     const { items, total_amount, notes } = req.body;
+    if (!items || !items.length) return res.status(400).json({ error: 'Items required' });
+
     const customerId = req.customer.customer_id;
-    const { data: customer } = await supabase.from('customers').select('name,shop_name,user_id').eq('id', customerId).single();
-    const { data, error } = await supabase.from('order_requests').insert({
-      customer_id: customerId,
-      customer_name: customer?.shop_name || customer?.name || 'Unknown',
-      user_id: customer?.user_id,
-      items, total_amount, notes, status: 'pending'
-    }).select().single();
+
+    const { data: customer } = await supabase
+      .from('customers')
+      .select('name,shop_name,user_id')
+      .eq('id', customerId)
+      .single();
+
+    const { data, error } = await supabase
+      .from('order_requests')
+      .insert({
+        customer_id:   customerId,
+        customer_name: customer?.shop_name || customer?.name || 'Unknown',
+        user_id:       customer?.user_id,
+        items,
+        total_amount,
+        notes,
+        status: 'pending'
+      })
+      .select()
+      .single();
+
     if (error) throw error;
-    await supabase.from('notifications').insert({
-      user_id: customer?.user_id,
-      type: 'new_order',
-      title: 'New Order Request',
-      message: (customer?.shop_name||customer?.name) + ' placed an order for Rs.' + total_amount,
-      data: { order_id: data.id }
-    });
+
     res.status(201).json(data);
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) {
+    console.error('Order create error:', err);
+    res.status(500).json({ error: err.message });
+  }
 };
 
 const updateStatus = async (req, res) => {
   try {
     const { status, invoice_id } = req.body;
-    console.log('updateStatus called:', req.params.id, status, 'user:', req.user.id);
 
-    // Try with user_id first
     let { data, error } = await supabase
       .from('order_requests')
       .update({ status, invoice_id, updated_at: new Date().toISOString() })
@@ -56,9 +67,7 @@ const updateStatus = async (req, res) => {
       .select()
       .single();
 
-    // If no row matched (user_id mismatch on old data), update without user_id filter
     if (!data && !error) {
-      console.log('No match with user_id, trying without...');
       const result = await supabase
         .from('order_requests')
         .update({ status, invoice_id, user_id: req.user.id, updated_at: new Date().toISOString() })
@@ -72,7 +81,6 @@ const updateStatus = async (req, res) => {
     if (error) throw error;
     if (!data) return res.status(404).json({ error: 'Order not found' });
 
-    console.log('updateStatus success:', data.id, data.status);
     res.json(data);
   } catch (err) {
     console.error('updateStatus error:', err);
