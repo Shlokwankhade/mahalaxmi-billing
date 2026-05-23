@@ -26,7 +26,7 @@ export default function ReceiptGenerator() {
     setGenerating(true);
     try {
       const doc = new jsPDF({ unit: "mm", format: "a4" });
-      const W = 210; const ML = 14; const MR = 196; const CW = 182;
+      const W = 210; const ML = 14; const MR = 188; const CW = 174;
       const rcp = makeRcp();
 
       const tc = (r,g,b) => doc.setTextColor(r,g,b);
