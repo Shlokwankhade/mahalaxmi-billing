@@ -106,7 +106,7 @@ export default function OrderRequests() {
       const invoiceId = invoiceRes.data.data?.id;
 
       // Update order status to invoiced
-      await orderAPI.updateStatus(id, "invoiced", invoiceId);
+      await orderAPI.updateStatus(id, { status: "invoiced", invoice_id: invoiceId });
       toast.success("Invoice created successfully!");
 
       // Open PDF
@@ -127,7 +127,7 @@ export default function OrderRequests() {
 
   const reject = async (id) => {
     try {
-      await orderAPI.updateStatus(id, "rejected");
+      await orderAPI.updateStatus(id, { status: "rejected" });
       setOrders(prev => prev.map(o => o.id === id ? { ...o, status: "rejected" } : o));
       toast.success("Order rejected.");
     } catch(e) { toast.error(e.response?.data?.error || "Failed"); }
