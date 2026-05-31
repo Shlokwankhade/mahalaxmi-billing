@@ -21,7 +21,7 @@ const getCustomer = async (req, res) => {
   try {
     const { data, error } = await supabase.from('customer_prices').select('*,products(name,selling_price)').eq('customer_id', req.params.id);
     if (error) throw error;
-    res.json(data||[]);
+    res.json({ data: data||[] });
   } catch (err) { res.status(500).json({ error: err.message }); }
 };
 

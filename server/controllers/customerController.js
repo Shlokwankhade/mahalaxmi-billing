@@ -4,7 +4,7 @@ const getAll = async (req, res) => {
   try {
     const { data, error } = await supabase.from('customers').select('*').eq('user_id', req.user.id).order('created_at', { ascending: false });
     if (error) throw error;
-    res.json(data || []);
+    res.json({ success: true, data: data || [] });
   } catch (err) { res.status(500).json({ error: err.message }); }
 };
 
@@ -16,7 +16,7 @@ const create = async (req, res) => {
       user_id: req.user.id, name, shop_name, phone, email, city, type: type||'retailer'
     }).select().single();
     if (error) throw error;
-    res.status(201).json(data);
+    res.status(201).json({ success: true, data });
   } catch (err) { res.status(500).json({ error: err.message }); }
 };
 
@@ -24,7 +24,7 @@ const update = async (req, res) => {
   try {
     const { data, error } = await supabase.from('customers').update(req.body).eq('id', req.params.id).eq('user_id', req.user.id).select().single();
     if (error) throw error;
-    res.json(data);
+    res.json({ success: true, data });
   } catch (err) { res.status(500).json({ error: err.message }); }
 };
 
@@ -40,7 +40,7 @@ const getInvoices = async (req, res) => {
   try {
     const { data, error } = await supabase.from('invoices').select('*').eq('customer_id', req.params.id).eq('user_id', req.user.id).order('created_at', { ascending: false });
     if (error) throw error;
-    res.json(data || []);
+    res.json({ success: true, data: data || [] });
   } catch (err) { res.status(500).json({ error: err.message }); }
 };
 

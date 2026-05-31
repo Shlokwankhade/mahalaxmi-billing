@@ -101,7 +101,7 @@ export default function CreateInvoice() {
     if (items.length === 0) return toast.error("Add at least one product");
     setLoading(true);
     try {
-      await invoiceAPI.create({
+      const res = await invoiceAPI.create({
         customer_id: selectedCustomer.id,
         items: items.map(i => ({ product_id: i.product_id, quantity: i.quantity, unit_price: i.unit_price })),
         payment_method: paymentMethod,
