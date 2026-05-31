@@ -65,7 +65,7 @@ export default function CustomerLayout() {
   };
 
   return (
-    <div style={{ minHeight:"100vh", background:"var(--bg)", fontFamily:"Inter,system-ui,sans-serif" }}>
+    <div style={{ minheight:"100dvh", background:"var(--bg)", fontFamily:"Inter,system-ui,sans-serif" }}>
       <style>{`@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}`}</style>
 
       {/* Top Nav */}

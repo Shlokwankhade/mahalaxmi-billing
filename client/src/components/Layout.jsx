@@ -98,7 +98,7 @@ export default function Layout() {
 
   // ── MOBILE LAYOUT ──
   if (isMobile) return (
-    <div style={{ display:"flex", flexDirection:"column", height:"100vh", background:"var(--bg)", fontFamily:"Inter,system-ui,sans-serif", overflow:"hidden" }}>
+    <div style={{ display:"flex", flexDirection:"column", height:"100dvh", minHeight:"100vh", background:"var(--bg)", fontFamily:"Inter,system-ui,sans-serif", overflow:"hidden" }}>
       <style>{`
         @keyframes slideLeft{from{transform:translateX(-100%)}to{transform:translateX(0)}}
         @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
@@ -166,8 +166,7 @@ export default function Layout() {
       )}
 
       {/* Main content */}
-      <main style={{ flex:1, overflowY:"auto", overflowX:"hidden", background:"var(--bg)", paddingBottom:64 }}>
-        <Outlet />
+      <main style={{ flex:1, overflowY:"auto", overflowX:"hidden", background:"var(--bg)", paddingBottom:"calc(70px + env(safe-area-inset-bottom, 16px))" }}><Outlet />
       </main>
 
       {/* Bottom Tab Bar */}
@@ -225,7 +224,7 @@ export default function Layout() {
   // ── TABLET / DESKTOP LAYOUT ──
   const collapsed = isTablet;
   return (
-    <div style={{ display:"flex", height:"100vh", overflow:"hidden", fontFamily:"Inter,system-ui,sans-serif", background:"var(--bg)" }}>
+    <div style={{ display:"flex", height:"100dvh", minHeight:"100vh", overflow:"hidden", fontFamily:"Inter,system-ui,sans-serif", background:"var(--bg)" }}>
       <style>{`@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}} .nav-hover:hover{background:var(--bg-hover) !important;opacity:1 !important;}`}</style>
 
       {/* Sidebar */}
