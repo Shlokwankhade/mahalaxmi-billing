@@ -171,7 +171,7 @@ export default function Layout() {
       </main>
 
       {/* Bottom Tab Bar */}
-      <div style={{ position:"fixed", bottom:0, left:0, right:0, height:60, background:bnav.bg, borderTop:`0.5px solid ${bnav.border}`, display:"flex", zIndex:100, paddingBottom:"env(safe-area-inset-bottom,0px)" }}>
+      <div style={{ position:"fixed", bottom:0, left:0, right:0, height:60, background:bnav.bg, borderTop:`0.5px solid ${bnav.border}`, display:"flex", zIndex:100, paddingBottom:"env(safe-area-inset-bottom, 16px)" }}>
         {NAV.slice(0,4).map(({ to, icon:Icon, short }) => (
           <NavLink key={to} to={to}
             style={({ isActive }) => ({

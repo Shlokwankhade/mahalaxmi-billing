@@ -175,7 +175,7 @@ export default function Dashboard() {
                 </div>
                 <Spark data={c.spark} color="rgba(255,255,255,0.7)" />
               </div>
-              <div style={{ fontSize:26,fontWeight:900,color:"#fff",letterSpacing:"-0.8px",marginBottom:4,lineHeight:1 }}>{c.value}</div>
+              <div style={{ fontSize:"clamp(18px, 5vw, 26px)",fontWeight:900,color:"#fff",letterSpacing:"-0.8px",marginBottom:4,lineHeight:1 }}>{c.value}</div>
               <div style={{ fontSize:10,color:"rgba(255,255,255,0.8)",fontWeight:700,textTransform:"uppercase",letterSpacing:"0.07em",marginBottom:2 }}>{c.label}</div>
               <div style={{ fontSize:10,color:"rgba(255,255,255,0.5)" }}>{c.sub}</div>
             </div>
