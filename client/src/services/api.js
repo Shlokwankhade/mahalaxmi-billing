@@ -23,7 +23,11 @@ CAPI.interceptors.request.use((config) => {
 API.interceptors.response.use(
   r => r,
   err => {
-    if (err.response?.status === 401 && err.config?.url?.includes('/auth/')) { localStorage.removeItem('token'); window.location.href = '/login'; }
+    if (err.response?.status === 401) {
+      localStorage.removeItem("token");
+      localStorage.removeItem("owner-auth");
+      window.location.href = "/login";
+    }
     return Promise.reject(err);
   }
 );
@@ -31,7 +35,11 @@ API.interceptors.response.use(
 CAPI.interceptors.response.use(
   r => r,
   err => {
-    if (err.response?.status === 401 && err.config?.url?.includes('/auth/')) { localStorage.removeItem('token'); window.location.href = '/login'; }
+    if (err.response?.status === 401) {
+      localStorage.removeItem("customer_token");
+      localStorage.removeItem("customer-auth");
+      window.location.href = "/customer/login";
+    }
     return Promise.reject(err);
   }
 );
