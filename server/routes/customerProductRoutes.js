@@ -8,7 +8,7 @@ router.get("/", async (req, res) => {
     const customer_id = req.customer.customer_id;
     const { search, category } = req.query;
 
-    let query = supabase.from("products").select("id, name, sku, brand, category, selling_price, available_stock, low_stock_alert, image_url, images, description").eq("is_active", true).gt("available_stock", 0);
+    let query = supabase.from("products").select("id, name, sku, brand, category, selling_price, available_stock, low_stock_alert, image_url, images, description").eq("is_active", true);
     if (category) query = query.eq("category", category);
     if (search) query = query.or("name.ilike.%" + search + "%,sku.ilike.%" + search + "%");
 
