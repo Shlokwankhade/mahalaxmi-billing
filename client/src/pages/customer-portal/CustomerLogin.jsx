@@ -21,11 +21,13 @@ export default function CustomerLogin() {
     setLoading(true);
     try {
       const res = await customerAuthAPI.login(data);
-      setAuth(res.data.customer, res.data.token);
-      toast.success("Welcome " + (res.data.customer?.name || "") + "!");
-      navigate("/customer/products");
+      const user = res.data.user || res.data.customer;
+      if (!res.data.token) throw new Error("No token in response");
+      setAuth(user, res.data.token);
+      toast.success("Welcome " + (user?.name || "") + "!");
+      navigate("/customer/products", { replace: true });
     } catch(err) {
-      toast.error(err.response?.data?.message || "Invalid credentials");
+      toast.error(err.response?.data?.message || err.message || "Invalid credentials");
     } finally { setLoading(false); }
   };
 
@@ -39,13 +41,11 @@ export default function CustomerLogin() {
 
   return (
     <div style={{ minHeight:"100vh", background:bg, fontFamily:"Inter,system-ui,sans-serif", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:"16px", width:"100%", boxSizing:"border-box", overflowX:"hidden" }}>
-      <style>{`@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}} *{box-sizing:border-box}`}</style>
-
       <div style={{ position:"fixed", top:14, right:16, zIndex:10 }}>
         <ThemeToggle size="sm" />
       </div>
 
-      <div style={{ marginBottom:24, animation:"fadeUp 0.4s ease both", textAlign:"center" }}>
+      <div style={{ marginBottom:24, textAlign:"center" }}>
         <div style={{ width:60, height:60, background:"linear-gradient(135deg,#7c3aed,#6d28d9)", borderRadius:16, display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 12px" }}>
           <ShoppingBag style={{ width:28, height:28, color:"white" }} />
         </div>
@@ -53,7 +53,7 @@ export default function CustomerLogin() {
         <p style={{ fontSize:11, color:muted, margin:"4px 0 0" }}>Customer Portal</p>
       </div>
 
-      <div style={{ width:"100%", maxWidth:400, background:cardBg, border:`0.5px solid ${border}`, borderRadius:18, padding:24, boxShadow:dk?"0 20px 60px rgba(0,0,0,0.4)":"0 8px 40px rgba(0,0,0,0.08)", animation:"fadeUp 0.5s ease 0.1s both" }}>
+      <div style={{ width:"100%", maxWidth:400, background:cardBg, border:`0.5px solid ${border}`, borderRadius:18, padding:24 }}>
         <h2 style={{ fontSize:20, fontWeight:800, color:text, margin:"0 0 4px" }}>Shop Login</h2>
         <p style={{ fontSize:12, color:muted, margin:"0 0 20px" }}>Enter credentials provided by Mahalaxmi store</p>
 

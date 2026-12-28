@@ -23,7 +23,9 @@ CAPI.interceptors.request.use((config) => {
 API.interceptors.response.use(
   r => r,
   err => {
-    if (err.response?.status === 401) {
+    const url = err.config?.url || "";
+    const isAuthAttempt = url.includes("/auth/login") || url.includes("/auth/register");
+    if (err.response?.status === 401 && !isAuthAttempt) {
       localStorage.removeItem("token");
       localStorage.removeItem("owner-auth");
       window.location.href = "/login";
@@ -35,7 +37,9 @@ API.interceptors.response.use(
 CAPI.interceptors.response.use(
   r => r,
   err => {
-    if (err.response?.status === 401) {
+    const url = err.config?.url || "";
+    const isAuthAttempt = url.includes("/customer-auth/login");
+    if (err.response?.status === 401 && !isAuthAttempt) {
       localStorage.removeItem("customer_token");
       localStorage.removeItem("customer-auth");
       window.location.href = "/customer/login";
@@ -95,7 +99,7 @@ export const analyticsAPI = {
   getTopProducts:       () => API.get("/analytics/top-products"),
   getCategoryBreakdown: () => API.get("/analytics/categories"),
   getShopSales:         () => API.get("/analytics/shop-sales"),
-};;
+};
 
 // ── Prices ────────────────────────────────────────────────────
 export const priceAPI = {
