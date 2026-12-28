@@ -248,4 +248,4 @@ mahalaxmi-billing/
 ## Author
 
 **Shlok Wankhade**
-[GitHub](https://github.com/Shlokwankhade) · LinkedIn: `<LINKEDIN_URL>` · Email: `<EMAIL>`
+[GitHub](https://github.com/Shlokwankhade) · LinkedIn: `<https://www.linkedin.com/in/shlok-wankhede-3a5218269/>` · Email: `<shlokwankhede77@gmail.com>`
