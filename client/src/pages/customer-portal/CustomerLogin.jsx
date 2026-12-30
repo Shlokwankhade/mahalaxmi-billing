@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
@@ -85,11 +85,6 @@ export default function CustomerLogin() {
             {loading ? "Signing in..." : <><ArrowRight style={{ width:18,height:18 }} /> Access My Shop Portal</>}
           </button>
         </form>
-
-        <div style={{ marginTop:16, padding:"12px 14px", background:dk?"rgba(255,255,255,0.03)":"rgba(0,0,0,0.03)", border:`0.5px solid ${border}`, borderRadius:10, textAlign:"center" }}>
-          <p style={{ fontSize:11, color:muted, margin:0 }}>Do not have access? Contact Mahalaxmi store.</p>
-          <a href="tel:9359540810" style={{ fontSize:13, fontWeight:700, color:"#7c3aed", textDecoration:"none", display:"block", marginTop:4 }}>Call: 9359540810</a>
-        </div>
       </div>
 
       <button onClick={()=>navigate("/login")}
