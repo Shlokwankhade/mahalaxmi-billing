@@ -133,7 +133,7 @@ Status: ${inv.payment_status.toUpperCase()}
 
 Thank you for your business!
 Mahalaxmi Mobile Accessories
-Ph: 9359540810`);
+Mahalaxmi Mobile Accessories`);
     window.open("https://wa.me/"+p+"?text="+msg,"_blank");
   };
 

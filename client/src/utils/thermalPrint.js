@@ -5,7 +5,7 @@
   <body>
   <div class="sn">Mahalaxmi Mobile</div>
   <div class="center">U&i Authorised Distributor</div>
-  <div class="center">Warud, Maharashtra | 9359540810</div>
+  <div class="center">Warud, Maharashtra</div>
   <div class="line"></div>
   <div class="in">${invoice.invoice_number}</div>
   <div class="row"><span>${new Date(invoice.created_at).toLocaleDateString("en-IN")}</span><span>${new Date(invoice.created_at).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"})}</span></div>

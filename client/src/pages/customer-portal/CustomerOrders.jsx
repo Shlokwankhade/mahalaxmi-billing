@@ -56,7 +56,7 @@ export default function CustomerOrders() {
       `Status: ${order.status.toUpperCase()}\n\n` +
       `Items:\n${itemList}\n\n` +
       `Total: Rs.${Number(order.total_amount).toLocaleString("en-IN")}\n\n` +
-      `Contact: 9359540810`
+      `Contact Mahalaxmi store`
     );
     window.open("https://wa.me/?text=" + msg, "_blank");
   };
@@ -150,7 +150,7 @@ export default function CustomerOrders() {
                 {order.status !== "pending" && (
                   <div style={{ padding:"8px 18px",borderTop:`0.5px solid ${cbr}`,background:order.status==="confirmed"?dk?"rgba(74,222,128,0.05)":"#f0fdf4":order.status==="rejected"?dk?"rgba(248,113,113,0.05)":"#fef2f2":hbg }}>
                     {order.status==="confirmed" && <p style={{ fontSize:11,color:"#4ade80",margin:0,fontWeight:600 }}>✅ Order confirmed — invoice will be created by Mahalaxmi store</p>}
-                    {order.status==="rejected"  && <p style={{ fontSize:11,color:"#f87171",margin:0,fontWeight:600 }}>❌ Order rejected — please contact Mahalaxmi store: 9359540810</p>}
+                    {order.status==="rejected"  && <p style={{ fontSize:11,color:"#f87171",margin:0,fontWeight:600 }}>❌ Order rejected — please contact Mahalaxmi store.</p>}
                     {order.status==="invoiced"  && <p style={{ fontSize:11,color:"#60a5fa",margin:0,fontWeight:600 }}>🧾 Invoice created — check your Invoices tab</p>}
                   </div>
                 )}

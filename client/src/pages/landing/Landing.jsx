@@ -222,9 +222,9 @@ export default function Landing() {
                 style={{ display:"flex",alignItems:"center",justifyContent:"center",gap:8,padding:isMobile?"15px 32px":"17px 40px",background:"#e85d24",color:"white",border:"none",borderRadius:14,fontSize:isMobile?15:17,fontWeight:800,cursor:"pointer",fontFamily:"inherit",boxShadow:"0 8px 40px rgba(232,93,36,0.4)" }}>
                 <ArrowRight style={{ width:18,height:18 }}/> Get Started Free
               </button>
-              <a href="tel:9359540810"
+              <a href="#"
                 style={{ display:"flex",alignItems:"center",justifyContent:"center",gap:8,padding:isMobile?"13px 28px":"15px 32px",background:dk?"rgba(255,255,255,0.07)":"rgba(0,0,0,0.05)",color:tc,border:`0.5px solid ${bdr}`,borderRadius:14,fontSize:isMobile?14:15,fontWeight:600,textDecoration:"none" }}>
-                <Phone style={{ width:16,height:16 }}/> 9359540810
+                <Phone style={{ width:16,height:16 }}/> Contact Store
               </a>
             </div>
             <div style={{ display:"flex",alignItems:"center",justifyContent:"center",gap:isMobile?14:24,flexWrap:"wrap" }}>
@@ -254,7 +254,7 @@ export default function Landing() {
           <div style={{ display:"flex",gap:20,flexWrap:"wrap",alignItems:"center" }}>
             <a href="/privacy" style={{ fontSize:12,color:sc,textDecoration:"none" }}>Privacy Policy</a>
             <a href="/terms"   style={{ fontSize:12,color:sc,textDecoration:"none" }}>Terms of Service</a>
-            <a href="tel:9359540810" style={{ fontSize:12,color:sc,textDecoration:"none" }}>9359540810</a>
+            <a href="#" style={{ fontSize:12,color:sc,textDecoration:"none" }}>Contact Store</a>
           </div>
           <p style={{ fontSize:11,color:sc,margin:0 }}>© 2026 Mahalaxmi Mobile Accessories</p>
         </div>

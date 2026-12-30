@@ -40,7 +40,7 @@ export default function ReceiptGenerator() {
       doc.text("Mahalaxmi Mobile Accessories", ML, 20);
       tc(180,190,205); doc.setFontSize(8); doc.setFont("helvetica","normal");
       doc.text("U&i Authorised Distributor  |  Warud, Maharashtra - 444906", ML, 28);
-      doc.text("Ph: 9359540810  |  mahalaxmi@gmail.com", ML, 35);
+      doc.text("Mahalaxmi Mobile Accessories  |  mahalaxmi@gmail.com", ML, 35);
       tc(234,88,12); doc.setFontSize(22); doc.setFont("helvetica","bold");
       doc.text("RECEIPT", MR, 20, {align:"right"});
       tc(255,255,255); doc.setFontSize(9); doc.setFont("helvetica","normal");

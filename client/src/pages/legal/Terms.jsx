@@ -3,7 +3,7 @@ import { Package, ArrowLeft } from "lucide-react";
 
 const APP = "Mahalaxmi Mobile Accessories";
 const EMAIL = "owner@mahalaxmi.com";
-const PHONE = "9359540810";
+const PHONE = "Mahalaxmi Mobile Accessories";
 const DATE = "1 May 2026";
 
 export default function Terms() {
